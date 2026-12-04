@@ -32,7 +32,11 @@ public class ExportDeckViewModel {
         support.removePropertyChangeListener(listener);
     }
 
-    public String getMessage() { return message; }
+    public String getMessage() {
+        return message;
+    }
 
-    public String getError() { return error; }
+    public String getError() {
+        return error;
+    }
 }

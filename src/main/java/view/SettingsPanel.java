@@ -23,11 +23,16 @@ public class SettingsPanel extends JPanel {
     private final SettingsGroup[] groups = new SettingsGroup[3];
 
     /** Hook for attaching an action to a settings row. */
-    public void setRowAction(int group, int row, Runnable r) { groups[group].setAction(row, r); }
+    public void setRowAction(int group, int row, Runnable r) {
+        groups[group].setAction(row, r);
+    }
 
-    private int sc(double v) { return (int) Math.round(v * s); }
+    private int sc(double v) {
+        return (int) Math.round(v * s);
+    }
 
-    private void styleAndFit(OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
+    private void styleAndFit(
+            OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
         label.setFont(f);
         label.setStrokeWidth((float) (strokeW * s));
         label.setShadowColor(new Color(0, 20, 40, 150));
@@ -49,7 +54,14 @@ public class SettingsPanel extends JPanel {
         Font f1 = FontLoader.loadDamion((float) (26f * s));
         styleAndFit(titleFlash, 0.9, f1, 2, 3);
         titleFlash.setLocation(0, 0);
-        LabelHoverZoom.attach(titleFlash, f1, (float) (0.9 * s), sc(2), sc(3), sc(8), 1.08,
+        LabelHoverZoom.attach(
+                titleFlash,
+                f1,
+                (float) (0.9 * s),
+                sc(2),
+                sc(3),
+                sc(8),
+                1.08,
                 () -> viewManagerModel.navigate(HomeViewModel.VIEW_NAME, false));
 
         // --- Heading (centered) ---
@@ -59,14 +71,14 @@ public class SettingsPanel extends JPanel {
 
         // --- Three pill groups ---
         String[][] rows = {
-                {"PROFILE", "DARK MODE"},
-                {"MANAGE PERMISSIONS", "MANAGE DECKS"},
-                {"WRITE A REVIEW", "SUPPORT"}
+            {"PROFILE", "DARK MODE"},
+            {"MANAGE PERMISSIONS", "MANAGE DECKS"},
+            {"WRITE A REVIEW", "SUPPORT"}
         };
         int groupW = (int) Math.round(width * 0.50);
         int groupH = (int) Math.round(height * 0.135);
-        int gap    = (int) Math.round(height * 0.035);
-        int x  = (width - groupW) / 2;
+        int gap = (int) Math.round(height * 0.035);
+        int x = (width - groupW) / 2;
         int y0 = (int) Math.round(height * 0.25);
         Font rowFont = FontLoader.loadAdlam((float) (groupH * 0.26)).deriveFont(Font.BOLD);
 
@@ -84,7 +96,8 @@ public class SettingsPanel extends JPanel {
         ImageIcon cardsRaw = IconLoader.load("cards2.jpeg");
         int cardsW = (int) Math.round(width * 0.14);
         int cardsH = cardsRaw.getIconHeight() * cardsW / cardsRaw.getIconWidth();
-        Image cardsScaled = cardsRaw.getImage().getScaledInstance(cardsW, cardsH, Image.SCALE_SMOOTH);
+        Image cardsScaled =
+                cardsRaw.getImage().getScaledInstance(cardsW, cardsH, Image.SCALE_SMOOTH);
         JLabel cardsLabel = new JLabel(new ImageIcon(cardsScaled));
         cardsLabel.setSize(cardsW, cardsH);
         cardsLabel.setLocation(width - sc(30) - cardsW, height - sc(30) - cardsH);
@@ -93,8 +106,8 @@ public class SettingsPanel extends JPanel {
         add(heading);
         add(cardsLabel);
 
-        Theme.addListener(this::applyTheme);   // restyle whenever the theme changes
-        applyTheme();                          // and once now
+        Theme.addListener(this::applyTheme); // restyle whenever the theme changes
+        applyTheme(); // and once now
     }
 
     private void applyTheme() {
@@ -103,7 +116,8 @@ public class SettingsPanel extends JPanel {
         titleFlash.setStrokeColor(Theme.flashStroke());
         heading.setForeground(Theme.headingFill());
         heading.setStrokeColor(Theme.headingStroke());
-        groups[0].setLabel(1, Theme.isDark() ? "LIGHT MODE" : "DARK MODE");   // names what it will switch to
+        groups[0].setLabel(
+                1, Theme.isDark() ? "LIGHT MODE" : "DARK MODE"); // names what it will switch to
         repaint();
     }
 }

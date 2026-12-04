@@ -16,13 +16,12 @@ public class FontLoader {
     // shared loading logic
     private static Font load(String path, float size) {
         try {
-            return Font.createFont(Font.TRUETYPE_FONT, new File(path))
-                    .deriveFont(size);
+            return Font.createFont(Font.TRUETYPE_FONT, new File(path)).deriveFont(size);
         } catch (Exception e) {
             e.printStackTrace();
-            return new Font(Font.SERIF, Font.PLAIN, (int) size);   // fallback if loading fails
+            return new Font(Font.SERIF, Font.PLAIN, (int) size); // fallback if loading fails
         }
     }
 }
 
-//have to change the way loading happens if we were to create a jar file
+// have to change the way loading happens if we were to create a jar file

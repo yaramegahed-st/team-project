@@ -8,8 +8,7 @@ public class EditCardViewModel {
     public static final String ERROR = "error";
     public static final String VIEW_NAME = "editCard";
 
-    private final PropertyChangeSupport support =
-            new PropertyChangeSupport(this);
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
 
     private int deckId;
     private int cardId;
@@ -19,9 +18,8 @@ public class EditCardViewModel {
     private String message = "";
     private String error = "";
 
-    public void setSuccess(int deckId, int cardId,
-                           String title, String question, String answer,
-                           String message) {
+    public void setSuccess(
+            int deckId, int cardId, String title, String question, String answer, String message) {
         this.deckId = deckId;
         this.cardId = cardId;
         this.title = title;
@@ -40,13 +38,11 @@ public class EditCardViewModel {
         support.firePropertyChange(ERROR, null, error);
     }
 
-    public void addPropertyChangeListener(
-            PropertyChangeListener listener) {
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);
     }
 
-    public void removePropertyChangeListener(
-            PropertyChangeListener listener) {
+    public void removePropertyChangeListener(PropertyChangeListener listener) {
         support.removePropertyChangeListener(listener);
     }
 
@@ -62,7 +58,9 @@ public class EditCardViewModel {
         return cardId;
     }
 
-    public String getTitle() { return title; }
+    public String getTitle() {
+        return title;
+    }
 
     public String getQuestion() {
         return question;

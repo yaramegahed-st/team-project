@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Members (people who opened a deck with its permission code) can edit cards. */
 class InMemoryDeckRepositoryMemberTest {
 
-    private Deck deck1;   // owned by alice, dave is a member
-    private Deck deck2;   // owned by bob
+    private Deck deck1; // owned by alice, dave is a member
+    private Deck deck2; // owned by bob
     private InMemoryDeckRepository repo;
 
     @BeforeEach
@@ -56,14 +56,16 @@ class InMemoryDeckRepositoryMemberTest {
 
     @Test
     void saveCard_nonMemberStillRejected() {
-        assertThrows(DeckPermissionException.class,
+        assertThrows(
+                DeckPermissionException.class,
                 () -> repo.saveCard(1, new Card(100, "q", "a"), "erin"));
         assertEquals(1, deck1.getCards().size());
     }
 
     @Test
     void updateCard_nonMemberStillRejected() {
-        assertThrows(DeckPermissionException.class,
+        assertThrows(
+                DeckPermissionException.class,
                 () -> repo.updateCard(1, new Card(4, "hacked", "hacked"), "erin"));
         assertEquals("q4", deck1.getCards().get(0).getQuestion());
     }

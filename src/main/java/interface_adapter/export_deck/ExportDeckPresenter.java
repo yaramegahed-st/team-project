@@ -13,8 +13,14 @@ public class ExportDeckPresenter implements ExportDeckOutputBoundary {
     @Override
     public void prepareSuccessView(ExportDeckOutputData outputData) {
         int count = outputData.getCardCount();
-        viewModel.setSuccess("Exported \"" + outputData.getDeckName() + "\" ("
-                + count + (count == 1 ? " card" : " cards") + ") to:\n" + outputData.getFilePath());
+        viewModel.setSuccess(
+                "Exported \""
+                        + outputData.getDeckName()
+                        + "\" ("
+                        + count
+                        + (count == 1 ? " card" : " cards")
+                        + ") to:\n"
+                        + outputData.getFilePath());
     }
 
     @Override

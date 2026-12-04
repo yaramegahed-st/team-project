@@ -17,14 +17,12 @@ import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 
-public class InMemoryDeckRepository 
-    implements 
-    AddCardDataAccessInterface, 
-    EditCardDataAccessInterface, 
-    AddDeckDataAccessInterface,
-    EditDeckDataAccessInterface,
-    DeckPermissionAccess
-    {
+public class InMemoryDeckRepository
+        implements AddCardDataAccessInterface,
+                EditCardDataAccessInterface,
+                AddDeckDataAccessInterface,
+                EditDeckDataAccessInterface,
+                DeckPermissionAccess {
 
     private final Map<Integer, Deck> decks = new HashMap<>();
     private int nextCardId = 1;
@@ -56,8 +54,7 @@ public class InMemoryDeckRepository
     @Override
     public void saveDeck(Deck deck) {
         if (decks.containsKey(deck.getId())) {
-            throw new AddDeckDataAccessInterfaceException(
-                "id " + deck.getId() + " already exists");
+            throw new AddDeckDataAccessInterfaceException("id " + deck.getId() + " already exists");
         }
         decks.put(deck.getId(), deck);
     }
@@ -71,19 +68,11 @@ public class InMemoryDeckRepository
             return Optional.empty();
         }
 
-        Deck snapshot = new Deck(
-                stored.getId(),
-                stored.getName(),
-                stored.getOwner()
-        );
+        Deck snapshot = new Deck(stored.getId(), stored.getName(), stored.getOwner());
 
         for (Card card : stored.getCards()) {
-            snapshot.add_card(new Card(
-                    card.getId(),
-                    card.getTitle(),
-                    card.getQuestion(),
-                    card.getAnswer()
-            ));
+            snapshot.add_card(
+                    new Card(card.getId(), card.getTitle(), card.getQuestion(), card.getAnswer()));
         }
 
         snapshot.getEditors().addAll(stored.getEditors());
@@ -97,15 +86,11 @@ public class InMemoryDeckRepository
         Deck stored = decks.get(deckId);
 
         if (stored == null) {
-            throw new EditDeckDataAccessException(
-                    "Deck no longer exists."
-            );
+            throw new EditDeckDataAccessException("Deck no longer exists.");
         }
 
         if (!stored.getOwner().equals(actingUsername)) {
-            throw new EditDeckDataAccessException(
-                    "User is no longer allowed to rename this deck."
-            );
+            throw new EditDeckDataAccessException("User is no longer allowed to rename this deck.");
         }
 
         stored.rename(name);
@@ -129,15 +114,12 @@ public class InMemoryDeckRepository
         }
 
         // editors and people who opened the deck with its permission code can edit cards
-        return deck.getEditors().contains(username)
-                || deck.getMembers().contains(username);
+        return deck.getEditors().contains(username) || deck.getMembers().contains(username);
     }
 
     private void requireEditPermission(int deckId, String username) {
         if (!canEditDeck(deckId, username)) {
-            throw new DeckPermissionException(
-                    "You do not have permission to edit this deck."
-            );
+            throw new DeckPermissionException("You do not have permission to edit this deck.");
         }
     }
 
@@ -156,21 +138,20 @@ public class InMemoryDeckRepository
 
         for (Card card : deck.getCards()) {
             if (card.getId() == cardId) {
-                return Optional.of(new Card(
-                        card.getId(),
-                        card.getTitle(),
-                        card.getQuestion(),
-                        card.getAnswer()
-                ));
+                return Optional.of(
+                        new Card(
+                                card.getId(),
+                                card.getTitle(),
+                                card.getQuestion(),
+                                card.getAnswer()));
             }
         }
 
         return Optional.empty();
-
     }
 
     @Override
-    public void updateCard(int deckId,Card updatedCard, String actingUsername) {
+    public void updateCard(int deckId, Card updatedCard, String actingUsername) {
         requireEditPermission(deckId, actingUsername);
         Deck deck = decks.get(deckId);
 
@@ -181,16 +162,13 @@ public class InMemoryDeckRepository
         for (Card existingCard : deck.getCards()) {
             if (existingCard.getId() == updatedCard.getId()) {
                 existingCard.updateContent(
-                        updatedCard.getTitle(),
-                        updatedCard.getQuestion(),
-                        updatedCard.getAnswer()
-                );
+                        updatedCard.getTitle(), updatedCard.getQuestion(), updatedCard.getAnswer());
                 return;
             }
         }
 
-        throw new EditCardDataAccessException("Card with id " + updatedCard.getId() + " not found in deck");
-
+        throw new EditCardDataAccessException(
+                "Card with id " + updatedCard.getId() + " not found in deck");
     }
 
     @Override
@@ -212,6 +190,5 @@ public class InMemoryDeckRepository
         }
 
         deck.add_card(card);
-
     }
 }

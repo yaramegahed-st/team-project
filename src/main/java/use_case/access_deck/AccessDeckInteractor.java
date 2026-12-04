@@ -6,17 +6,18 @@ import use_case.session.CurrentUserAccess;
 import java.util.List;
 
 /**
- * Lets a signed-in user open somebody else's private deck by entering its permission.
- * The deck is added to their account, so it stays on their home screen next time.
+ * Lets a signed-in user open somebody else's private deck by entering its permission. The deck is
+ * added to their account, so it stays on their home screen next time.
  */
 public class AccessDeckInteractor implements AccessDeckInputBoundary {
     private final AccessDeckDataAccessInterface dataAccess;
     private final AccessDeckOutputBoundary presenter;
     private final CurrentUserAccess currentUserAccess;
 
-    public AccessDeckInteractor(AccessDeckDataAccessInterface dataAccess,
-                                AccessDeckOutputBoundary presenter,
-                                CurrentUserAccess currentUserAccess) {
+    public AccessDeckInteractor(
+            AccessDeckDataAccessInterface dataAccess,
+            AccessDeckOutputBoundary presenter,
+            CurrentUserAccess currentUserAccess) {
         this.dataAccess = dataAccess;
         this.presenter = presenter;
         this.currentUserAccess = currentUserAccess;
@@ -30,7 +31,8 @@ public class AccessDeckInteractor implements AccessDeckInputBoundary {
             return;
         }
 
-        String permission = inputData.getPermission() == null ? "" : inputData.getPermission().trim();
+        String permission =
+                inputData.getPermission() == null ? "" : inputData.getPermission().trim();
         if (permission.isEmpty()) {
             presenter.prepareFailView("Please enter a deck permission.");
             return;
@@ -43,7 +45,8 @@ public class AccessDeckInteractor implements AccessDeckInputBoundary {
         }
         if (matches.size() > 1) {
             presenter.prepareFailView(
-                    "More than one deck uses that permission. Ask the owner to choose a different one.");
+                    "More than one deck uses that permission. Ask the owner to choose a different"
+                        + " one.");
             return;
         }
 
@@ -53,8 +56,8 @@ public class AccessDeckInteractor implements AccessDeckInputBoundary {
             return;
         }
 
-        boolean alreadyHadAccess = deck.getEditors().contains(username)
-                || deck.getMembers().contains(username);
+        boolean alreadyHadAccess =
+                deck.getEditors().contains(username) || deck.getMembers().contains(username);
         if (!alreadyHadAccess) {
             try {
                 dataAccess.addMember(deck.getId(), username);

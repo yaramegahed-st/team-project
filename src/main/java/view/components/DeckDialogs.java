@@ -6,15 +6,15 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class DeckDialogs {
-    private static final Color BG    = new Color(0x93B5D1);
+    private static final Color BG = new Color(0x93B5D1);
     private static final Color FIELD = new Color(0xD9D9D9);
-    private static final Color TEXT  = new Color(0x1F3A4D);
+    private static final Color TEXT = new Color(0x1F3A4D);
 
     /** What the Create dialog returns. */
     public static class NewDeck {
         public final String name;
         public final boolean isPublic;
-        public final String permission;          // empty when the deck is public
+        public final String permission; // empty when the deck is public
 
         NewDeck(String name, boolean isPublic, String permission) {
             this.name = name;
@@ -31,7 +31,7 @@ public class DeckDialogs {
         JPanel content = newContent();
         JTextField nameField = field();
         JTextField permField = field();
-        ToggleSwitch toggle = new ToggleSwitch();                // off = private
+        ToggleSwitch toggle = new ToggleSwitch(); // off = private
         JLabel permLabel = label("Create A Deck Permission:");
 
         content.add(label("Create a Deck Name:"));
@@ -52,37 +52,40 @@ public class DeckDialogs {
         content.add(buttonRow(cancel, create));
 
         // the permission field only applies to private decks
-        Runnable refresh = () -> {
-            boolean showPerm = !toggle.isOn();
-            permLabel.setVisible(showPerm);
-            permField.setVisible(showPerm);
-            dialog.pack();
-        };
+        Runnable refresh =
+                () -> {
+                    boolean showPerm = !toggle.isOn();
+                    permLabel.setVisible(showPerm);
+                    permField.setVisible(showPerm);
+                    dialog.pack();
+                };
         toggle.setOnChange(refresh);
 
         cancel.addActionListener(e -> dialog.dispose());
-        create.addActionListener(e -> {
-            String name = nameField.getText().trim();
-            boolean isPublic = toggle.isOn();
-            String perm = permField.getText().trim();
-            if (name.isEmpty()) {
-                JOptionPane.showMessageDialog(dialog, "Please enter a deck name.");
-                return;
-            }
-            if (!isPublic && perm.isEmpty()) {
-                JOptionPane.showMessageDialog(dialog, "Please enter a permission for a private deck.");
-                return;
-            }
-            result[0] = new NewDeck(name, isPublic, isPublic ? "" : perm);
-            dialog.dispose();
-        });
+        create.addActionListener(
+                e -> {
+                    String name = nameField.getText().trim();
+                    boolean isPublic = toggle.isOn();
+                    String perm = permField.getText().trim();
+                    if (name.isEmpty()) {
+                        JOptionPane.showMessageDialog(dialog, "Please enter a deck name.");
+                        return;
+                    }
+                    if (!isPublic && perm.isEmpty()) {
+                        JOptionPane.showMessageDialog(
+                                dialog, "Please enter a permission for a private deck.");
+                        return;
+                    }
+                    result[0] = new NewDeck(name, isPublic, isPublic ? "" : perm);
+                    dialog.dispose();
+                });
 
         dialog.setContentPane(content);
         dialog.getRootPane().setDefaultButton(create);
         dialog.setResizable(false);
-        refresh.run();                                           // hides/shows the permission field, then packs
+        refresh.run(); // hides/shows the permission field, then packs
         dialog.setLocationRelativeTo(owner);
-        dialog.setVisible(true);                                 // blocks until closed
+        dialog.setVisible(true); // blocks until closed
         return result[0];
     }
 
@@ -104,15 +107,16 @@ public class DeckDialogs {
         content.add(buttonRow(cancel, access));
 
         cancel.addActionListener(e -> dialog.dispose());
-        access.addActionListener(e -> {
-            String perm = permField.getText().trim();
-            if (perm.isEmpty()) {
-                JOptionPane.showMessageDialog(dialog, "Please enter a deck permission.");
-                return;
-            }
-            result[0] = perm;
-            dialog.dispose();
-        });
+        access.addActionListener(
+                e -> {
+                    String perm = permField.getText().trim();
+                    if (perm.isEmpty()) {
+                        JOptionPane.showMessageDialog(dialog, "Please enter a deck permission.");
+                        return;
+                    }
+                    result[0] = perm;
+                    dialog.dispose();
+                });
 
         dialog.setContentPane(content);
         dialog.getRootPane().setDefaultButton(access);
@@ -124,14 +128,20 @@ public class DeckDialogs {
     }
 
     // ---------- Set permission dialog ----------
-    /** Asks for the permission of a private deck. Returns the permission typed, or null if cancelled. */
+    /**
+     * Asks for the permission of a private deck. Returns the permission typed, or null if
+     * cancelled.
+     */
     public static String showSetPermission(Window owner, String current) {
-        JDialog dialog = new JDialog(owner, "Deck permission", Dialog.ModalityType.APPLICATION_MODAL);
+        JDialog dialog =
+                new JDialog(owner, "Deck permission", Dialog.ModalityType.APPLICATION_MODAL);
         final String[] result = {null};
 
         JPanel content = newContent();
         JTextField permField = field();
-        if (current != null) permField.setText(current);
+        if (current != null) {
+            permField.setText(current);
+        }
         content.add(label("Create A Deck Permission:"));
         content.add(Box.createVerticalStrut(4));
         content.add(permField);
@@ -142,15 +152,17 @@ public class DeckDialogs {
         content.add(buttonRow(cancel, save));
 
         cancel.addActionListener(e -> dialog.dispose());
-        save.addActionListener(e -> {
-            String perm = permField.getText().trim();
-            if (perm.isEmpty()) {
-                JOptionPane.showMessageDialog(dialog, "Please enter a permission for a private deck.");
-                return;
-            }
-            result[0] = perm;
-            dialog.dispose();
-        });
+        save.addActionListener(
+                e -> {
+                    String perm = permField.getText().trim();
+                    if (perm.isEmpty()) {
+                        JOptionPane.showMessageDialog(
+                                dialog, "Please enter a permission for a private deck.");
+                        return;
+                    }
+                    result[0] = perm;
+                    dialog.dispose();
+                });
 
         dialog.setContentPane(content);
         dialog.getRootPane().setDefaultButton(save);
@@ -191,7 +203,9 @@ public class DeckDialogs {
     private static JPanel buttonRow(JButton... buttons) {
         JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
         row.setOpaque(false);
-        for (JButton b : buttons) row.add(b);
+        for (JButton b : buttons) {
+            row.add(b);
+        }
         row.setAlignmentX(Component.CENTER_ALIGNMENT);
         return row;
     }
@@ -208,17 +222,26 @@ public class DeckDialogs {
             setMaximumSize(d);
             setAlignmentX(Component.CENTER_ALIGNMENT);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            addMouseListener(new MouseAdapter() {
-                @Override public void mouseClicked(MouseEvent e) {
-                    on = !on;
-                    repaint();
-                    if (onChange != null) onChange.run();
-                }
-            });
+            addMouseListener(
+                    new MouseAdapter() {
+                        @Override
+                        public void mouseClicked(MouseEvent e) {
+                            on = !on;
+                            repaint();
+                            if (onChange != null) {
+                                onChange.run();
+                            }
+                        }
+                    });
         }
 
-        boolean isOn() { return on; }
-        void setOnChange(Runnable r) { this.onChange = r; }
+        boolean isOn() {
+            return on;
+        }
+
+        void setOnChange(Runnable r) {
+            this.onChange = r;
+        }
 
         @Override
         protected void paintComponent(Graphics g) {

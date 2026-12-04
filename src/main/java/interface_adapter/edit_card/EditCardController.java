@@ -10,10 +10,7 @@ public class EditCardController {
         this.interactor = interactor;
     }
 
-    public void execute(int deckId, int cardId, String title,
-                        String question, String answer) {
-        interactor.execute(
-                new EditCardInputData(deckId, cardId, title, question, answer)
-        );
+    public void execute(int deckId, int cardId, String title, String question, String answer) {
+        interactor.execute(new EditCardInputData(deckId, cardId, title, question, answer));
     }
 }

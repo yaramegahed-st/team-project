@@ -1,4 +1,3 @@
 package use_case.ask_assistant;
 
-public class AskAssistantInteractor {
-}
+public class AskAssistantInteractor {}

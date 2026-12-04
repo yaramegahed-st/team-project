@@ -21,10 +21,16 @@ class ChangePasswordAdapterTest {
     void setUp() {
         vm = new LoggedInViewModel();
         presenter = new ChangePasswordPresenter(vm);
-        vm.addListener(new LoggedInViewModelListener() {
-            public void stateChanged() { stateChanged++; }
-            public void passwordChanged() { passwordChanged++; }
-        });
+        vm.addListener(
+                new LoggedInViewModelListener() {
+                    public void stateChanged() {
+                        stateChanged++;
+                    }
+
+                    public void passwordChanged() {
+                        passwordChanged++;
+                    }
+                });
     }
 
     @Test
@@ -69,12 +75,14 @@ class ChangePasswordAdapterTest {
         InMemoryUserDataAccessObject dao = new InMemoryUserDataAccessObject();
         dao.save(new User("alice", "old"));
         ChangePasswordController controller =
-                new ChangePasswordController(new ChangePasswordInteractor(dao, presenter, new UserFactory()));
+                new ChangePasswordController(
+                        new ChangePasswordInteractor(dao, presenter, new UserFactory()));
 
         controller.execute("newpw", "alice");
 
         assertTrue(dao.existsByName("alice"), "alice should still exist");
         assertEquals("newpw", dao.get("alice").getPassword());
-        assertFalse(dao.existsByName("newpw"), "a user named after the password must not be created");
+        assertFalse(
+                dao.existsByName("newpw"), "a user named after the password must not be created");
     }
 }

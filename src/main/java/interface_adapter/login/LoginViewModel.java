@@ -3,9 +3,7 @@ package interface_adapter.login;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The View Model for the Login View.
- */
+/** The View Model for the Login View. */
 public class LoginViewModel {
 
     private final List<LoginViewModelListener> listeners = new ArrayList<>();
@@ -31,5 +29,4 @@ public class LoginViewModel {
             listener.stateChanged();
         }
     }
-
 }

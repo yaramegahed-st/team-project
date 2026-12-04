@@ -27,9 +27,12 @@ class EditCardInteractorTest {
         presenter = new FakePresenter();
         currentUser = "alice";
         editors = new HashSet<>(Set.of("alice"));
-        interactor = new EditCardInteractor(dao, presenter,
-                () -> currentUser,
-                (deckId, username) -> editors.contains(username));
+        interactor =
+                new EditCardInteractor(
+                        dao,
+                        presenter,
+                        () -> currentUser,
+                        (deckId, username) -> editors.contains(username));
     }
 
     @Test
@@ -149,14 +152,22 @@ class EditCardInteractorTest {
         boolean failOnUpdate;
         boolean failWithPermission;
 
-        public boolean deckExists(int id) { return id == deckId; }
+        public boolean deckExists(int id) {
+            return id == deckId;
+        }
+
         public Optional<Card> findCard(int id, int cardId) {
             return (id == deckId && card.getId() == cardId) ? Optional.of(card) : Optional.empty();
         }
+
         public void updateCard(int id, Card c, String actingUsername) {
             updateCalls++;
-            if (failWithPermission) throw new DeckPermissionException("You do not have permission to edit this deck.");
-            if (failOnUpdate) throw new EditCardDataAccessException("boom");
+            if (failWithPermission) {
+                throw new DeckPermissionException("You do not have permission to edit this deck.");
+            }
+            if (failOnUpdate) {
+                throw new EditCardDataAccessException("boom");
+            }
             updated = c;
             actingUser = actingUsername;
         }
@@ -165,7 +176,13 @@ class EditCardInteractorTest {
     private static class FakePresenter implements EditCardOutputBoundary {
         EditCardOutputData success;
         String error;
-        public void prepareSuccessView(EditCardOutputData d) { success = d; }
-        public void prepareFailView(String e) { error = e; }
+
+        public void prepareSuccessView(EditCardOutputData d) {
+            success = d;
+        }
+
+        public void prepareFailView(String e) {
+            error = e;
+        }
     }
 }

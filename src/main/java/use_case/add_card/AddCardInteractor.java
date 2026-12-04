@@ -12,10 +12,10 @@ public class AddCardInteractor implements AddCardInputBoundary {
     private final DeckPermissionAccess deckPermissionAccess;
 
     public AddCardInteractor(
-        AddCardDataAccessInterface dataAccess, 
-        AddCardOutputBoundary presenter, 
-        CurrentUserAccess currentUserAccess, 
-        DeckPermissionAccess deckPermissionAccess) {
+            AddCardDataAccessInterface dataAccess,
+            AddCardOutputBoundary presenter,
+            CurrentUserAccess currentUserAccess,
+            DeckPermissionAccess deckPermissionAccess) {
         this.dataAccess = dataAccess;
         this.presenter = presenter;
         this.currentUserAccess = currentUserAccess;
@@ -47,18 +47,18 @@ public class AddCardInteractor implements AddCardInputBoundary {
         // create the new card
         Card card;
         try {
-            card = new Card(
-                dataAccess.generateCardId(),
-                inputData.getTitle(),
-                inputData.getQuestion(),
-                inputData.getAnswer()
-            );
+            card =
+                    new Card(
+                            dataAccess.generateCardId(),
+                            inputData.getTitle(),
+                            inputData.getQuestion(),
+                            inputData.getAnswer());
         } catch (IllegalArgumentException exception) {
             presenter.prepareFailView(exception.getMessage());
             return;
         }
 
-        // save the card through data access interface 
+        // save the card through data access interface
         try {
             dataAccess.saveCard(inputData.getDeckId(), card, username);
         } catch (DeckPermissionException exception) {
@@ -67,13 +67,13 @@ public class AddCardInteractor implements AddCardInputBoundary {
         }
 
         // send our result to output boundary
-        AddCardOutputData outputData = new AddCardOutputData(
-            card.getId(),
-            inputData.getDeckId(),
-            card.getTitle(),
-            card.getQuestion(),
-            card.getAnswer()
-        );
+        AddCardOutputData outputData =
+                new AddCardOutputData(
+                        card.getId(),
+                        inputData.getDeckId(),
+                        card.getTitle(),
+                        card.getQuestion(),
+                        card.getAnswer());
 
         // notify presenter of okay
         presenter.prepareSuccessView(outputData);

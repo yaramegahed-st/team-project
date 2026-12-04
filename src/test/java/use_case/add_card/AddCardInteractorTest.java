@@ -27,9 +27,12 @@ class AddCardInteractorTest {
         presenter = new FakePresenter();
         currentUser = "alice";
         editors = new HashSet<>(Set.of("alice"));
-        interactor = new AddCardInteractor(dao, presenter,
-                () -> currentUser,
-                (deckId, username) -> editors.contains(username));
+        interactor =
+                new AddCardInteractor(
+                        dao,
+                        presenter,
+                        () -> currentUser,
+                        (deckId, username) -> editors.contains(username));
     }
 
     @Test
@@ -150,10 +153,19 @@ class AddCardInteractorTest {
         int generateCalls;
         boolean failWithPermission;
 
-        public boolean deckExists(int deckId) { return decks.contains(deckId); }
-        public int generateCardId() { generateCalls++; return nextId++; }
+        public boolean deckExists(int deckId) {
+            return decks.contains(deckId);
+        }
+
+        public int generateCardId() {
+            generateCalls++;
+            return nextId++;
+        }
+
         public void saveCard(int deckId, Card card, String actingUsername) {
-            if (failWithPermission) throw new DeckPermissionException("You do not have permission to edit this deck.");
+            if (failWithPermission) {
+                throw new DeckPermissionException("You do not have permission to edit this deck.");
+            }
             savedDeckIds.add(deckId);
             actingUsers.add(actingUsername);
             saved.add(card);
@@ -164,7 +176,12 @@ class AddCardInteractorTest {
         AddCardOutputData success;
         String error;
 
-        public void prepareSuccessView(AddCardOutputData outputData) { success = outputData; }
-        public void prepareFailView(String error) { this.error = error; }
+        public void prepareSuccessView(AddCardOutputData outputData) {
+            success = outputData;
+        }
+
+        public void prepareFailView(String error) {
+            this.error = error;
+        }
     }
 }

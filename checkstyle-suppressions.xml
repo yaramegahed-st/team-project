@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<suppressions>
+    <!-- Suppress Javadoc-related checks. -->
+    <suppress checks=".*Javadoc.*|AtclauseOrder|NonEmptyAtclauseDescription|RequireEmptyLineBeforeBlockTagGroup"/>
+    <suppress checks="CustomImportOrder"/>
+    <suppress checks="PackageName"/>
+    <suppress checks="AvoidStarImport"/>
+    <suppress checks="VariableDeclarationUsageDistance"/>
+    <suppress checks="MultipleVariableDeclarations"/>
+
+    <suppress checks="MemberName"/>
+    <suppress checks="MethodName"/>
+    <suppress checks="LocalVariableName"/>
+
+    <!-- For Study Unicode escape -->
+    <suppress checks="AvoidEscapedUnicodeCharacters"/>
+
+    <!-- Limit these exceptions to the affected files. -->
+    <suppress checks="EmptyLineSeparator"
+              files="[/\\]view[/\\]AddDeckView\.java$"/>
+
+    <suppress id="RightCurlySame"
+              files="[/\\]view[/\\]StudyPanel\.java$"/>
+</suppressions>

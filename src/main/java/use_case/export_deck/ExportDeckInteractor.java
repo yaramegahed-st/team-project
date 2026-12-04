@@ -64,7 +64,7 @@ public class ExportDeckInteractor implements ExportDeckInputBoundary {
             return;
         }
 
-        presenter.prepareSuccessView(new ExportDeckOutputData(
-                deck.getName(), filePath, deck.getCards().size()));
+        presenter.prepareSuccessView(
+                new ExportDeckOutputData(deck.getName(), filePath, deck.getCards().size()));
     }
 }

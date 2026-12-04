@@ -26,9 +26,9 @@ public class AccountsView extends JPanel {
     private static final double TITLE_TOP = 0.08;
     private static final double BOX_W = 0.78;
     private static final double BOX_TOP = 0.36, BOX_BOTTOM = 0.88;
-    private static final double BUTTON_W = 0.34;          // each button, as a fraction of the panel width
-    private static final double BUTTON_H = 0.20;          // as a fraction of the panel height
-    private static final double BUTTON_GAP = 0.04;        // gap between the two buttons (panel width)
+    private static final double BUTTON_W = 0.34; // each button, as a fraction of the panel width
+    private static final double BUTTON_H = 0.20; // as a fraction of the panel height
+    private static final double BUTTON_GAP = 0.04; // gap between the two buttons (panel width)
 
     private final OutlinedLabel title = new OutlinedLabel("Accounts");
     private final RoundedBox box = new RoundedBox();
@@ -38,7 +38,7 @@ public class AccountsView extends JPanel {
     private int lastButtonSize = -1;
 
     public AccountsView(ViewManagerModel viewManagerModel) {
-        setLayout(null);                       // children are placed in doLayout()
+        setLayout(null); // children are placed in doLayout()
 
         signUp.addActionListener(e -> viewManagerModel.navigate(SignupViewModel.VIEW_NAME, true));
         logIn.addActionListener(e -> viewManagerModel.navigate(LoginViewModel.VIEW_NAME, true));
@@ -46,7 +46,7 @@ public class AccountsView extends JPanel {
         add(title);
         add(signUp);
         add(logIn);
-        add(box);                              // added last so it paints behind the buttons
+        add(box); // added last so it paints behind the buttons
         setComponentZOrder(box, getComponentCount() - 1);
 
         Theme.addListener(this::applyTheme);
@@ -88,7 +88,7 @@ public class AccountsView extends JPanel {
         logIn.setBounds(bx + bw + gap, by, bw, bh);
 
         final int buttonSize = Math.max(10, (int) Math.round(bh * 0.40));
-        if (buttonSize != lastButtonSize) {                  // only reload the font when the size really changed
+        if (buttonSize != lastButtonSize) { // only reload the font when the size really changed
             lastButtonSize = buttonSize;
             final Font font = FontLoader.loadAdlam(buttonSize);
             signUp.setFont(font);
@@ -110,7 +110,9 @@ public class AccountsView extends JPanel {
 
     /** The rounded container behind the buttons, in the same colours as the home screen's box. */
     private static class RoundedBox extends JComponent {
-        RoundedBox() { setOpaque(false); }
+        RoundedBox() {
+            setOpaque(false);
+        }
 
         @Override
         protected void paintComponent(Graphics g) {
@@ -137,27 +139,43 @@ public class AccountsView extends JPanel {
             setFocusPainted(false);
             setOpaque(false);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            addMouseListener(new MouseAdapter() {
-                @Override public void mouseEntered(MouseEvent e) { hovering = true;  repaint(); }
-                @Override public void mouseExited(MouseEvent e)  { hovering = false; repaint(); }
-            });
+            addMouseListener(
+                    new MouseAdapter() {
+                        @Override
+                        public void mouseEntered(MouseEvent e) {
+                            hovering = true;
+                            repaint();
+                        }
+
+                        @Override
+                        public void mouseExited(MouseEvent e) {
+                            hovering = false;
+                            repaint();
+                        }
+                    });
         }
 
         @Override
         protected void paintComponent(Graphics g) {
             final Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-            g2.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
+            g2.setRenderingHint(
+                    RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setRenderingHint(
+                    RenderingHints.KEY_FRACTIONALMETRICS,
+                    RenderingHints.VALUE_FRACTIONALMETRICS_ON);
 
             final int w = getWidth();
             final int h = getHeight();
 
             Color fill = Theme.pill();
-            if (getModel().isPressed()) fill = fill.darker();
-            else if (hovering) fill = fill.brighter();
+            if (getModel().isPressed()) {
+                fill = fill.darker();
+            } else if (hovering) {
+                fill = fill.brighter();
+            }
             g2.setColor(fill);
-            g2.fillRoundRect(0, 0, w, h, h, h);                // corner diameter = height: fully rounded ends
+            g2.fillRoundRect(0, 0, w, h, h, h); // corner diameter = height: fully rounded ends
 
             // centre the actual ink of the text, so the letters look centred in the pill
             final FontRenderContext frc = g2.getFontRenderContext();
@@ -168,7 +186,11 @@ public class AccountsView extends JPanel {
 
             // dark outline only in light mode, like the other pill buttons
             if (!Theme.isDark()) {
-                g2.setStroke(new BasicStroke(Math.max(1f, h * 0.02f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.setStroke(
+                        new BasicStroke(
+                                Math.max(1f, h * 0.02f),
+                                BasicStroke.CAP_ROUND,
+                                BasicStroke.JOIN_ROUND));
                 g2.setColor(Color.BLACK);
                 g2.translate(x, y);
                 g2.draw(glyphs.getOutline());

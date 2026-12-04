@@ -3,9 +3,7 @@ package interface_adapter.signup;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The ViewModel for the Signup View.
- */
+/** The ViewModel for the Signup View. */
 public class SignupViewModel {
 
     public static final String TITLE_LABEL = "Sign Up View";

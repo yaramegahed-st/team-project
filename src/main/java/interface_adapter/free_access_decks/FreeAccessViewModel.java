@@ -10,11 +10,21 @@ public class FreeAccessViewModel {
     private final List<FreeAccessViewModelListener> listeners = new ArrayList<>();
     private FreeAccessState state = new FreeAccessState();
 
-    public FreeAccessState getState() { return state; }
-    public void setState(FreeAccessState state) { this.state = state; }
-    public void addListener(FreeAccessViewModelListener l) { listeners.add(l); }
+    public FreeAccessState getState() {
+        return state;
+    }
+
+    public void setState(FreeAccessState state) {
+        this.state = state;
+    }
+
+    public void addListener(FreeAccessViewModelListener l) {
+        listeners.add(l);
+    }
 
     public void notifyStateChanged() {
-        for (FreeAccessViewModelListener l : listeners) l.stateChanged();
+        for (FreeAccessViewModelListener l : listeners) {
+            l.stateChanged();
+        }
     }
 }

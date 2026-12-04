@@ -9,9 +9,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-/**
- * The default view shown when the application starts.
- */
+/** The default view shown when the application starts. */
 public class HomeView extends JPanel implements ActionListener {
     private final ViewManagerModel viewManagerModel;
     private final LoggedInViewModel loggedInViewModel;
@@ -40,8 +38,7 @@ public class HomeView extends JPanel implements ActionListener {
             final String username = loggedInViewModel.getState().getUsername();
             if (username != null && !username.isEmpty()) {
                 viewManagerModel.setState(LoggedInViewModel.VIEW_NAME);
-            }
-            else {
+            } else {
                 viewManagerModel.setState(AccountsViewModel.VIEW_NAME);
             }
             viewManagerModel.notifyViewChanged();

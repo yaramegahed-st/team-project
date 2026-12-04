@@ -115,7 +115,8 @@ class AccessDeckInteractorTest {
     void permissionUsedByMoreThanOneDeck_fails() {
         dao.decks.add(new Deck(8, "French", "carol"));
         interactor.execute(new AccessDeckInputData("hola123"));
-        assertEquals("More than one deck uses that permission. Ask the owner to choose a different one.",
+        assertEquals(
+                "More than one deck uses that permission. Ask the owner to choose a different one.",
                 presenter.error);
         assertNull(presenter.success);
         assertEquals(0, dao.addCalls);
@@ -159,7 +160,9 @@ class AccessDeckInteractorTest {
         @Override
         public void addMember(int deckId, String username) {
             addCalls++;
-            if (failOnAdd) throw new IllegalArgumentException("boom");
+            if (failOnAdd) {
+                throw new IllegalArgumentException("boom");
+            }
             addedDeckId = deckId;
             addedUser = username;
         }
@@ -170,9 +173,13 @@ class AccessDeckInteractorTest {
         String error;
 
         @Override
-        public void prepareSuccessView(AccessDeckOutputData outputData) { success = outputData; }
+        public void prepareSuccessView(AccessDeckOutputData outputData) {
+            success = outputData;
+        }
 
         @Override
-        public void prepareFailView(String error) { this.error = error; }
+        public void prepareFailView(String error) {
+            this.error = error;
+        }
     }
 }

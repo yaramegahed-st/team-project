@@ -33,9 +33,15 @@ public class AccessDeckViewModel {
         support.removePropertyChangeListener(listener);
     }
 
-    public int getDeckId() { return deckId; }
+    public int getDeckId() {
+        return deckId;
+    }
 
-    public String getDeckName() { return deckName; }
+    public String getDeckName() {
+        return deckName;
+    }
 
-    public String getError() { return error; }
+    public String getError() {
+        return error;
+    }
 }

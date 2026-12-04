@@ -10,11 +10,21 @@ public class ProfileViewModel {
     private final List<ProfileViewModelListener> listeners = new ArrayList<>();
     private ProfileState state = new ProfileState();
 
-    public ProfileState getState() { return state; }
-    public void setState(ProfileState state) { this.state = state; }
-    public void addListener(ProfileViewModelListener l) { listeners.add(l); }
+    public ProfileState getState() {
+        return state;
+    }
+
+    public void setState(ProfileState state) {
+        this.state = state;
+    }
+
+    public void addListener(ProfileViewModelListener l) {
+        listeners.add(l);
+    }
 
     public void notifyStateChanged() {
-        for (ProfileViewModelListener l : listeners) l.stateChanged();
+        for (ProfileViewModelListener l : listeners) {
+            l.stateChanged();
+        }
     }
 }

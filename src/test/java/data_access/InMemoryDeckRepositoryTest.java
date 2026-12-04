@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class InMemoryDeckRepositoryTest {
 
-    private Deck deck1;   // owned by alice
-    private Deck deck2;   // owned by bob
+    private Deck deck1; // owned by alice
+    private Deck deck2; // owned by bob
     private InMemoryDeckRepository repo;
 
     @BeforeEach
@@ -42,7 +42,8 @@ class InMemoryDeckRepositoryTest {
     @Test
     void constructor_rejectsDuplicateDeckIds() {
         Deck dup = new Deck(1, "Dup", "x");
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> new InMemoryDeckRepository(List.of(deck1, dup)));
     }
 
@@ -118,27 +119,31 @@ class InMemoryDeckRepositoryTest {
 
     @Test
     void saveCard_withoutPermission_throwsAndLeavesDeckUnchanged() {
-        assertThrows(DeckPermissionException.class,
+        assertThrows(
+                DeckPermissionException.class,
                 () -> repo.saveCard(1, new Card(100, "q", "a"), "bob"));
         assertEquals(1, deck1.getCards().size());
     }
 
     @Test
     void saveCard_nullActingUser_isRejected() {
-        assertThrows(DeckPermissionException.class,
+        assertThrows(
+                DeckPermissionException.class,
                 () -> repo.saveCard(1, new Card(100, "q", "a"), null));
     }
 
     @Test
     void saveCard_toUnknownDeck_isRejectedAsNoPermission() {
         // permission is checked first, and nobody can edit a deck that does not exist
-        assertThrows(DeckPermissionException.class,
+        assertThrows(
+                DeckPermissionException.class,
                 () -> repo.saveCard(77, new Card(100, "q", "a"), "alice"));
     }
 
     @Test
     void saveCard_withIdUsedInAnyDeck_throws() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> repo.saveCard(1, new Card(9, "q", "a"), "alice"));
         assertEquals(1, deck1.getCards().size());
     }
@@ -177,20 +182,23 @@ class InMemoryDeckRepositoryTest {
 
     @Test
     void updateCard_withoutPermission_throwsAndLeavesCardUnchanged() {
-        assertThrows(DeckPermissionException.class,
+        assertThrows(
+                DeckPermissionException.class,
                 () -> repo.updateCard(1, new Card(4, "hacked", "hacked"), "bob"));
         assertEquals("q4", deck1.getCards().get(0).getQuestion());
     }
 
     @Test
     void updateCard_unknownDeck_isRejectedAsNoPermission() {
-        assertThrows(DeckPermissionException.class,
+        assertThrows(
+                DeckPermissionException.class,
                 () -> repo.updateCard(99, new Card(4, "q", "a"), "alice"));
     }
 
     @Test
     void updateCard_unknownCard_throwsDataAccessExceptionAndDoesNotInsert() {
-        assertThrows(EditCardDataAccessException.class,
+        assertThrows(
+                EditCardDataAccessException.class,
                 () -> repo.updateCard(1, new Card(555, "q", "a"), "alice"));
         assertEquals(1, deck1.getCards().size());
     }
@@ -207,7 +215,8 @@ class InMemoryDeckRepositoryTest {
 
     @Test
     void saveDeck_withExistingId_throws() {
-        assertThrows(AddDeckDataAccessInterfaceException.class,
+        assertThrows(
+                AddDeckDataAccessInterfaceException.class,
                 () -> repo.saveDeck(new Deck(1, "Clash", "x")));
     }
 
@@ -249,7 +258,8 @@ class InMemoryDeckRepositoryTest {
     @Test
     void renameDeck_editorWhoIsNotOwnerIsRejected() {
         deck1.getEditors().add("carol");
-        assertThrows(EditDeckDataAccessException.class, () -> repo.renameDeck(1, "Renamed", "carol"));
+        assertThrows(
+                EditDeckDataAccessException.class, () -> repo.renameDeck(1, "Renamed", "carol"));
     }
 
     @Test

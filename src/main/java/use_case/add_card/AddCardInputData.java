@@ -12,11 +12,14 @@ public class AddCardInputData {
         this.question = question;
         this.answer = answer;
     }
+
     public int getDeckId() {
         return deckId;
     }
 
-    public String getTitle() { return title; }
+    public String getTitle() {
+        return title;
+    }
 
     public String getQuestion() {
         return question;

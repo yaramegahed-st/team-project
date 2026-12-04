@@ -54,7 +54,8 @@ class SignupAdapterTest {
     @Test
     void controller_executeRunsSignupUseCase() {
         InMemoryUserDataAccessObject dao = new InMemoryUserDataAccessObject();
-        SignupController c = new SignupController(new SignupInteractor(dao, presenter, new UserFactory()));
+        SignupController c =
+                new SignupController(new SignupInteractor(dao, presenter, new UserFactory()));
         c.execute("alice", "pw", "pw");
         assertTrue(dao.existsByName("alice"));
         assertEquals("alice", loginVm.getState().getUsername());
@@ -64,7 +65,8 @@ class SignupAdapterTest {
     @Test
     void controller_mismatchedPasswordsSurfaceError() {
         InMemoryUserDataAccessObject dao = new InMemoryUserDataAccessObject();
-        SignupController c = new SignupController(new SignupInteractor(dao, presenter, new UserFactory()));
+        SignupController c =
+                new SignupController(new SignupInteractor(dao, presenter, new UserFactory()));
         c.execute("alice", "pw", "other");
         assertEquals("Passwords don't match.", signupVm.getState().getUsernameError());
         assertFalse(dao.existsByName("alice"));
@@ -73,7 +75,8 @@ class SignupAdapterTest {
     @Test
     void controller_switchToLoginView_isForwarded() {
         InMemoryUserDataAccessObject dao = new InMemoryUserDataAccessObject();
-        SignupController c = new SignupController(new SignupInteractor(dao, presenter, new UserFactory()));
+        SignupController c =
+                new SignupController(new SignupInteractor(dao, presenter, new UserFactory()));
         c.switchToLoginView();
         assertEquals(LoginViewModel.VIEW_NAME, viewManager.getCurrentViewName());
     }

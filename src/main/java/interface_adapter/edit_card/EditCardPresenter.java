@@ -18,8 +18,7 @@ public class EditCardPresenter implements EditCardOutputBoundary {
                 outputData.getTitle(),
                 outputData.getQuestion(),
                 outputData.getAnswer(),
-                "Card update success!"
-        );
+                "Card update success!");
     }
 
     @Override

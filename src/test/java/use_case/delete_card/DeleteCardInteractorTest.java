@@ -29,13 +29,16 @@ class DeleteCardInteractorTest {
         presenter = new FakePresenter();
         currentUser = "alice";
         allowed = new HashSet<>(Set.of("alice"));
-        interactor = new DeleteCardInteractor(dao, presenter,
-                () -> currentUser,
-                (deckId, username) -> {
-                    checkedDeckId = deckId;
-                    checkedUser = username;
-                    return allowed.contains(username);
-                });
+        interactor =
+                new DeleteCardInteractor(
+                        dao,
+                        presenter,
+                        () -> currentUser,
+                        (deckId, username) -> {
+                            checkedDeckId = deckId;
+                            checkedUser = username;
+                            return allowed.contains(username);
+                        });
     }
 
     @Test
@@ -146,7 +149,9 @@ class DeleteCardInteractorTest {
         boolean failOnDelete;
 
         @Override
-        public boolean deckExists(int id) { return id == deckId; }
+        public boolean deckExists(int id) {
+            return id == deckId;
+        }
 
         @Override
         public Optional<Card> findCard(int id, int cardId) {
@@ -156,8 +161,12 @@ class DeleteCardInteractorTest {
         @Override
         public void deleteCard(int id, int cardId, String actingUsername) {
             deleteCalls++;
-            if (failWithPermission) throw new DeckPermissionException("Only the owner can do that.");
-            if (failOnDelete) throw new DeleteCardDataAccessException("boom");
+            if (failWithPermission) {
+                throw new DeckPermissionException("Only the owner can do that.");
+            }
+            if (failOnDelete) {
+                throw new DeleteCardDataAccessException("boom");
+            }
             deletedDeckId = id;
             deletedCardId = cardId;
             actingUser = actingUsername;
@@ -169,9 +178,13 @@ class DeleteCardInteractorTest {
         String error;
 
         @Override
-        public void prepareSuccessView(DeleteCardOutputData d) { success = d; }
+        public void prepareSuccessView(DeleteCardOutputData d) {
+            success = d;
+        }
 
         @Override
-        public void prepareFailView(String e) { error = e; }
+        public void prepareFailView(String e) {
+            error = e;
+        }
     }
 }

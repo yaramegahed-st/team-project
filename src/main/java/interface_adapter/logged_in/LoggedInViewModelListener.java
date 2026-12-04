@@ -2,13 +2,9 @@ package interface_adapter.logged_in;
 
 public interface LoggedInViewModelListener {
 
-  /**
-   * The logged-in state was updated.
-   */
-  void stateChanged();
+    /** The logged-in state was updated. */
+    void stateChanged();
 
-  /**
-   * A password change attempt occurred.
-   */
-  void passwordChanged();
+    /** A password change attempt occurred. */
+    void passwordChanged();
 }

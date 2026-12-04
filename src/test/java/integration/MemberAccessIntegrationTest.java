@@ -26,11 +26,13 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Real interactors, presenters and file-backed data access: join a deck by code, then edit and delete cards. */
+/**
+ * Real interactors, presenters and file-backed data access: join a deck by code, then edit and
+ * delete cards.
+ */
 class MemberAccessIntegrationTest {
 
-    @TempDir
-    Path tempDir;
+    @TempDir Path tempDir;
 
     private Path json;
     private FileDeckRepository repo;
@@ -60,14 +62,22 @@ class MemberAccessIntegrationTest {
         editVm = new EditCardViewModel();
         deleteVm = new DeleteCardViewModel();
 
-        access = new AccessDeckController(
-                new AccessDeckInteractor(repo, new AccessDeckPresenter(accessVm), () -> currentUser));
-        add = new AddCardController(
-                new AddCardInteractor(repo, new AddCardPresenter(addVm), () -> currentUser, repo));
-        edit = new EditCardController(
-                new EditCardInteractor(repo, new EditCardPresenter(editVm), () -> currentUser, repo));
-        delete = new DeleteCardController(
-                new DeleteCardInteractor(repo, new DeleteCardPresenter(deleteVm), () -> currentUser, repo));
+        access =
+                new AccessDeckController(
+                        new AccessDeckInteractor(
+                                repo, new AccessDeckPresenter(accessVm), () -> currentUser));
+        add =
+                new AddCardController(
+                        new AddCardInteractor(
+                                repo, new AddCardPresenter(addVm), () -> currentUser, repo));
+        edit =
+                new EditCardController(
+                        new EditCardInteractor(
+                                repo, new EditCardPresenter(editVm), () -> currentUser, repo));
+        delete =
+                new DeleteCardController(
+                        new DeleteCardInteractor(
+                                repo, new DeleteCardPresenter(deleteVm), () -> currentUser, repo));
 
         // alice makes a private deck with one card
         deckId = repo.generateDeckId();
@@ -145,7 +155,7 @@ class MemberAccessIntegrationTest {
     void member_whoLeavesTheDeck_losesEditAccess() {
         currentUser = "bob";
         access.execute("hola123");
-        repo.deleteDeck(deckId, "bob");   // what "delete" means for a non-owner: just leave
+        repo.deleteDeck(deckId, "bob"); // what "delete" means for a non-owner: just leave
 
         delete.execute(deckId, cardId);
         assertTrue(deleteVm.getError().contains("permission"));
@@ -165,6 +175,7 @@ class MemberAccessIntegrationTest {
     @Test
     void ownerEnteringOwnCode_isToldToUseHomeScreen() {
         access.execute("hola123");
-        assertEquals("You already own this deck. Open it from your home screen.", accessVm.getError());
+        assertEquals(
+                "You already own this deck. Open it from your home screen.", accessVm.getError());
     }
 }

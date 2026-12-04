@@ -44,12 +44,17 @@ class WorkflowIntegrationTest {
         LoginViewModel loginVm = new LoginViewModel();
         SignupViewModel signupVm = new SignupViewModel();
 
-        SignupController signup = new SignupController(
-                new SignupInteractor(dao, new SignupPresenter(vmm, signupVm, loginVm), new UserFactory()));
+        SignupController signup =
+                new SignupController(
+                        new SignupInteractor(
+                                dao,
+                                new SignupPresenter(vmm, signupVm, loginVm),
+                                new UserFactory()));
         LoginPresenter loginPresenter = new LoginPresenter(vmm, loggedIn, loginVm);
         LoginController login = new LoginController(new LoginInteractor(dao, loginPresenter));
-        LogoutController logout = new LogoutController(
-                new LogoutInteractor(dao, new LogoutPresenter(vmm, loggedIn, loginVm)));
+        LogoutController logout =
+                new LogoutController(
+                        new LogoutInteractor(dao, new LogoutPresenter(vmm, loggedIn, loginVm)));
 
         signup.execute("alice", "pw", "pw");
         assertTrue(dao.existsByName("alice"));
@@ -76,8 +81,14 @@ class WorkflowIntegrationTest {
 
         AddCardViewModel addVm = new AddCardViewModel();
         EditCardViewModel editVm = new EditCardViewModel();
-        AddCardController add = new AddCardController(new AddCardInteractor(repo, new AddCardPresenter(addVm), () -> "alice", repo));
-        EditCardController edit = new EditCardController(new EditCardInteractor(repo, new EditCardPresenter(editVm), () -> "alice", repo));
+        AddCardController add =
+                new AddCardController(
+                        new AddCardInteractor(
+                                repo, new AddCardPresenter(addVm), () -> "alice", repo));
+        EditCardController edit =
+                new EditCardController(
+                        new EditCardInteractor(
+                                repo, new EditCardPresenter(editVm), () -> "alice", repo));
 
         add.execute(1, "Peru", "Capital of Peru?", "Lima");
         assertEquals("", addVm.getError());
@@ -97,8 +108,14 @@ class WorkflowIntegrationTest {
         InMemoryDeckRepository repo = new InMemoryDeckRepository(List.of(deck));
         AddCardViewModel addVm = new AddCardViewModel();
         EditCardViewModel editVm = new EditCardViewModel();
-        AddCardController add = new AddCardController(new AddCardInteractor(repo, new AddCardPresenter(addVm), () -> "alice", repo));
-        EditCardController edit = new EditCardController(new EditCardInteractor(repo, new EditCardPresenter(editVm), () -> "alice", repo));
+        AddCardController add =
+                new AddCardController(
+                        new AddCardInteractor(
+                                repo, new AddCardPresenter(addVm), () -> "alice", repo));
+        EditCardController edit =
+                new EditCardController(
+                        new EditCardInteractor(
+                                repo, new EditCardPresenter(editVm), () -> "alice", repo));
 
         add.execute(1, "T", "", "A");
         assertEquals("Question cannot be blank.", addVm.getError());
@@ -116,7 +133,9 @@ class WorkflowIntegrationTest {
         Deck d2 = new Deck(2, "B", "alice");
         InMemoryDeckRepository repo = new InMemoryDeckRepository(List.of(d1, d2));
         AddCardViewModel vm = new AddCardViewModel();
-        AddCardController add = new AddCardController(new AddCardInteractor(repo, new AddCardPresenter(vm), () -> "alice", repo));
+        AddCardController add =
+                new AddCardController(
+                        new AddCardInteractor(repo, new AddCardPresenter(vm), () -> "alice", repo));
 
         add.execute(1, "t1", "q1", "a1");
         add.execute(2, "t2", "q2", "a2");
@@ -132,10 +151,14 @@ class WorkflowIntegrationTest {
         InMemoryDeckRepository repo = new InMemoryDeckRepository(List.of(deck));
         AddCardViewModel addVm = new AddCardViewModel();
         EditCardViewModel editVm = new EditCardViewModel();
-        AddCardController add = new AddCardController(
-                new AddCardInteractor(repo, new AddCardPresenter(addVm), () -> "mallory", repo));
-        EditCardController edit = new EditCardController(
-                new EditCardInteractor(repo, new EditCardPresenter(editVm), () -> "mallory", repo));
+        AddCardController add =
+                new AddCardController(
+                        new AddCardInteractor(
+                                repo, new AddCardPresenter(addVm), () -> "mallory", repo));
+        EditCardController edit =
+                new EditCardController(
+                        new EditCardInteractor(
+                                repo, new EditCardPresenter(editVm), () -> "mallory", repo));
 
         add.execute(1, "new t", "new q", "new a");
         edit.execute(1, 1, "new t", "hacked", "hacked");
@@ -151,8 +174,9 @@ class WorkflowIntegrationTest {
         Deck deck = new Deck(1, "Geo", "alice");
         InMemoryDeckRepository repo = new InMemoryDeckRepository(List.of(deck));
         AddCardViewModel addVm = new AddCardViewModel();
-        AddCardController add = new AddCardController(
-                new AddCardInteractor(repo, new AddCardPresenter(addVm), () -> null, repo));
+        AddCardController add =
+                new AddCardController(
+                        new AddCardInteractor(repo, new AddCardPresenter(addVm), () -> null, repo));
 
         add.execute(1, "t", "q", "a");
 

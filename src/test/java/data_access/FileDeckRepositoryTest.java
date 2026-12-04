@@ -16,8 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class FileDeckRepositoryTest {
 
-    @TempDir
-    Path tempDir;
+    @TempDir Path tempDir;
 
     private Path json;
 
@@ -74,10 +73,11 @@ public class FileDeckRepositoryTest {
         assertEquals("Q1?", loaded1.get().getQuestion());
         assertEquals("A1!", loaded1.get().getAnswer());
 
-
         // act: coworker is added as an editor
         repo1.grantEditor(deckId, "coworker", "owner");
-        repo1 = new FileDeckRepository(json.toString()); // reload repo to ensure changes are persisted
+        repo1 =
+                new FileDeckRepository(
+                        json.toString()); // reload repo to ensure changes are persisted
 
         // assert: coworker can now edit the deck
         assertTrue(repo1.canEditDeck(deckId, "coworker"));
@@ -114,8 +114,7 @@ public class FileDeckRepositoryTest {
         // act: others adds a card (should throw)
         int cardId = repo0.generateCardId();
         Card card = new Card(cardId, "Q?", "A!");
-        assertThrows(DeckPermissionException.class,
-                () -> repo0.saveCard(deckId, card, "others"));
+        assertThrows(DeckPermissionException.class, () -> repo0.saveCard(deckId, card, "others"));
 
         // act: new instance reading the same file
         FileDeckRepository repo1 = new FileDeckRepository(json.toString());
@@ -191,7 +190,8 @@ public class FileDeckRepositoryTest {
         repo0.saveDeck(deck);
 
         // act: others rename the deck
-        assertThrows(EditDeckDataAccessException.class,
+        assertThrows(
+                EditDeckDataAccessException.class,
                 () -> repo0.renameDeck(deckId, "French Basics", "others"));
 
         // act: new instance reading the same file
@@ -212,7 +212,8 @@ public class FileDeckRepositoryTest {
         int deckId = 999;
 
         // act: others rename the deck
-        assertThrows(EditDeckDataAccessException.class,
+        assertThrows(
+                EditDeckDataAccessException.class,
                 () -> repo0.renameDeck(deckId, "French Basics", "others"));
 
         // act: new instance reading the same file
@@ -254,10 +255,11 @@ public class FileDeckRepositoryTest {
         assertEquals("P1?", loaded1.get().getQuestion());
         assertEquals("Q1!", loaded1.get().getAnswer());
 
-
         // act: coworker is added as an editor
         repo1.grantEditor(deckId, "coworker", "owner");
-        repo1 = new FileDeckRepository(json.toString()); // reload repo to ensure changes are persisted
+        repo1 =
+                new FileDeckRepository(
+                        json.toString()); // reload repo to ensure changes are persisted
 
         // assert: coworker can now edit the deck
         assertTrue(repo1.canEditDeck(deckId, "coworker"));
@@ -293,8 +295,8 @@ public class FileDeckRepositoryTest {
 
         // act: others modify the same card (should throw)
         Card card2 = new Card(cardId, "Malicious?", "Yes!");
-        assertThrows(DeckPermissionException.class,
-                () -> repo0.updateCard(deckId, card2, "others"));
+        assertThrows(
+                DeckPermissionException.class, () -> repo0.updateCard(deckId, card2, "others"));
 
         // act: new instance reading the same file
         FileDeckRepository repo1 = new FileDeckRepository(json.toString());

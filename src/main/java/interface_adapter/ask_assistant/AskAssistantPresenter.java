@@ -1,4 +1,3 @@
 package interface_adapter.ask_assistant;
 
-public class AskAssistantPresenter {
-}
+public class AskAssistantPresenter {}

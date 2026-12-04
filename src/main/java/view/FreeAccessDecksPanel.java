@@ -32,9 +32,12 @@ public class FreeAccessDecksPanel extends JPanel {
     private final Font tileFont;
     private final int tileW, tileH, tileGap, tileStartX, tileTopY, viewW, viewH;
 
-    private int sc(double v) { return (int) Math.round(v * s); }
+    private int sc(double v) {
+        return (int) Math.round(v * s);
+    }
 
-    private void styleAndFit(OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
+    private void styleAndFit(
+            OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
         label.setFont(f);
         label.setStrokeWidth((float) (strokeW * s));
         label.setShadowColor(new Color(0, 20, 40, 150));
@@ -60,7 +63,14 @@ public class FreeAccessDecksPanel extends JPanel {
         Font f1 = FontLoader.loadDamion((float) (26f * s));
         styleAndFit(titleFlash, 0.9, f1, 2, 3);
         titleFlash.setLocation(0, 0);
-        LabelHoverZoom.attach(titleFlash, f1, (float) (0.9 * s), sc(2), sc(3), sc(8), 1.08,
+        LabelHoverZoom.attach(
+                titleFlash,
+                f1,
+                (float) (0.9 * s),
+                sc(2),
+                sc(3),
+                sc(8),
+                1.08,
                 () -> viewManagerModel.navigate(HomeViewModel.VIEW_NAME, false));
 
         // --- Heading (centered at the top) ---
@@ -72,21 +82,26 @@ public class FreeAccessDecksPanel extends JPanel {
         // --- Settings button (top-right) ---
         int iconSize = settingsSlot - sc(6);
         ImageIcon rawIcon = IconLoader.load("settings2.jpeg");
-        Image scaledIcon = rawIcon.getImage().getScaledInstance(iconSize, iconSize, Image.SCALE_SMOOTH);
+        Image scaledIcon =
+                rawIcon.getImage().getScaledInstance(iconSize, iconSize, Image.SCALE_SMOOTH);
         settingsButton = new SpinningIconButton(scaledIcon);
         settingsButton.setSize(settingsSlot, settingsSlot);
         settingsButton.setToolTipText("Settings");
-        settingsButton.setLocation(width - margin - settingsSlot,
+        settingsButton.setLocation(
+                width - margin - settingsSlot,
                 margin - lift + (titleFlash.getHeight() - settingsSlot) / 2);
-        settingsButton.addActionListener(e ->
-                viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
+        settingsButton.addActionListener(
+                e -> viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
 
         // --- Container (below the heading) ---
         int boxW = width - 2 * sc(15);
         int boxH = sc(120);
-        int titleRowBottom = Math.max(title.getY() + title.getHeight(),
-                Math.max(titleFlash.getY() + titleFlash.getHeight(),
-                        settingsButton.getY() + settingsButton.getHeight()));
+        int titleRowBottom =
+                Math.max(
+                        title.getY() + title.getHeight(),
+                        Math.max(
+                                titleFlash.getY() + titleFlash.getHeight(),
+                                settingsButton.getY() + settingsButton.getHeight()));
         int boxY = titleRowBottom + sc(15);
 
         box = new JPanel(null);
@@ -112,8 +127,11 @@ public class FreeAccessDecksPanel extends JPanel {
         emptyLabel.setBounds(0, 0, viewW, viewH);
         tileBox.add(emptyLabel);
 
-        JScrollPane scroll = new JScrollPane(tileBox,
-                JScrollPane.VERTICAL_SCROLLBAR_NEVER, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        JScrollPane scroll =
+                new JScrollPane(
+                        tileBox,
+                        JScrollPane.VERTICAL_SCROLLBAR_NEVER,
+                        JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         scroll.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
         scroll.setBorder(null);
         scroll.setOpaque(false);
@@ -127,7 +145,8 @@ public class FreeAccessDecksPanel extends JPanel {
         ImageIcon cardsRaw = IconLoader.load("cards2.jpeg");
         int cardsW = (int) Math.round(width / 8.0 * 1.5);
         int cardsH = cardsRaw.getIconHeight() * cardsW / cardsRaw.getIconWidth();
-        Image cardsScaled = cardsRaw.getImage().getScaledInstance(cardsW, cardsH, Image.SCALE_SMOOTH);
+        Image cardsScaled =
+                cardsRaw.getImage().getScaledInstance(cardsW, cardsH, Image.SCALE_SMOOTH);
         JLabel cardsLabel = new JLabel(new ImageIcon(cardsScaled));
         cardsLabel.setSize(cardsW, cardsH);
         cardsLabel.setLocation(margin, height - margin - cardsH);
@@ -143,7 +162,9 @@ public class FreeAccessDecksPanel extends JPanel {
     // ----- public API -----
     public void addDeck(String name) {
         for (TileButton t : tiles) {
-            if (t.getText().equals(name)) return;                 // already listed
+            if (t.getText().equals(name)) {
+                return;
+            } // already listed
         }
         TileButton tile = new TileButton(name, tileFont, (float) (0.8 * s));
         tile.setKind("Deck");
@@ -156,7 +177,9 @@ public class FreeAccessDecksPanel extends JPanel {
 
     /** Removes every tile, so the page can be rebuilt from the saved decks. */
     public void clearDecks() {
-        for (TileButton t : tiles) tileBox.remove(t);
+        for (TileButton t : tiles) {
+            tileBox.remove(t);
+        }
         tiles.clear();
         layoutTiles();
     }
@@ -176,7 +199,8 @@ public class FreeAccessDecksPanel extends JPanel {
         for (int i = 0; i < tiles.size(); i++) {
             tiles.get(i).setBounds(tileStartX + i * (tileW + tileGap), tileTopY, tileW, tileH);
         }
-        int contentW = 2 * tileStartX + tiles.size() * tileW + Math.max(0, tiles.size() - 1) * tileGap;
+        int contentW =
+                2 * tileStartX + tiles.size() * tileW + Math.max(0, tiles.size() - 1) * tileGap;
         tileBox.setPreferredSize(new Dimension(Math.max(viewW, contentW), viewH));
         tileBox.revalidate();
         tileBox.repaint();

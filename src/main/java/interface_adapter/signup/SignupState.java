@@ -1,8 +1,6 @@
 package interface_adapter.signup;
 
-/**
- * The state for the Signup View Model.
- */
+/** The state for the Signup View Model. */
 public class SignupState {
     private String username = "";
     private String usernameError;
@@ -62,9 +60,15 @@ public class SignupState {
     @Override
     public String toString() {
         return "SignupState{"
-                + "username='" + username + '\''
-                + ", password='" + password + '\''
-                + ", repeatPassword='" + repeatPassword + '\''
+                + "username='"
+                + username
+                + '\''
+                + ", password='"
+                + password
+                + '\''
+                + ", repeatPassword='"
+                + repeatPassword
+                + '\''
                 + '}';
     }
 }

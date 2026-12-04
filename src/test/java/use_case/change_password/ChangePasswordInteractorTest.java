@@ -42,7 +42,13 @@ class ChangePasswordInteractorTest {
     private static class FakePresenter implements ChangePasswordOutputBoundary {
         ChangePasswordOutputData success;
         String error;
-        public void prepareSuccessView(ChangePasswordOutputData d) { success = d; }
-        public void prepareFailView(String e) { error = e; }
+
+        public void prepareSuccessView(ChangePasswordOutputData d) {
+            success = d;
+        }
+
+        public void prepareFailView(String e) {
+            error = e;
+        }
     }
 }

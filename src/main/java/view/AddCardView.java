@@ -19,9 +19,10 @@ public class AddCardView extends JPanel {
 
     private Integer selectedDeckId;
 
-    public AddCardView(ViewManagerModel viewManagerModel,
-                       AddCardController controller,
-                       AddCardViewModel viewModel) {
+    public AddCardView(
+            ViewManagerModel viewManagerModel,
+            AddCardController controller,
+            AddCardViewModel viewModel) {
         setLayout(new GridLayout(0, 1, 8, 8));
 
         add(new JLabel("Card title"));
@@ -34,34 +35,34 @@ public class AddCardView extends JPanel {
         add(resultLabel);
 
         JButton backButton = new JButton("Back to home");
-        backButton.addActionListener(event ->
-                viewManagerModel.navigate(HomeViewModel.VIEW_NAME, false));
+        backButton.addActionListener(
+                event -> viewManagerModel.navigate(HomeViewModel.VIEW_NAME, false));
         add(backButton);
 
         // Enable creating after a deck has been selected.
         createButton.setEnabled(false);
 
-        createButton.addActionListener(event -> {
-            if (selectedDeckId == null) {
-                return;
-            }
+        createButton.addActionListener(
+                event -> {
+                    if (selectedDeckId == null) {
+                        return;
+                    }
 
-            controller.execute(
-              selectedDeckId,
-              titleField.getText(),
-              questionField.getText(),
-              answerField.getText()
-            );
-        });
+                    controller.execute(
+                            selectedDeckId,
+                            titleField.getText(),
+                            questionField.getText(),
+                            answerField.getText());
+                });
 
         viewModel.addPropertyChangeListener(
-          event -> {
-            if (AddCardViewModel.CARD_ADDED.equals(event.getPropertyName())) {
-                resultLabel.setText(viewModel.getMessage());
-            } else if (AddCardViewModel.ERROR.equals(event.getPropertyName())) {
-                resultLabel.setText(viewModel.getError());
-            }
-        });
+                event -> {
+                    if (AddCardViewModel.CARD_ADDED.equals(event.getPropertyName())) {
+                        resultLabel.setText(viewModel.getMessage());
+                    } else if (AddCardViewModel.ERROR.equals(event.getPropertyName())) {
+                        resultLabel.setText(viewModel.getError());
+                    }
+                });
     }
 
     public void openDeck(int deckId) {
@@ -72,5 +73,4 @@ public class AddCardView extends JPanel {
         resultLabel.setText(" ");
         createButton.setEnabled(true);
     }
-
 }

@@ -1,10 +1,10 @@
 package entity;
 
 public class User {
-	private String username;
-	private String password;
+    private String username;
+    private String password;
 
-	public User(String username, String password) {
+    public User(String username, String password) {
         if ("".equals(username)) {
             throw new IllegalArgumentException("Username cannot be empty");
         }

@@ -21,17 +21,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Studies the cards of a deck: the card shows its front (deck title, divider, question); Flip turns it
- * over; once the answer has been seen the user marks the card Wrong or Correct and the next card
- * appears. When the last card is done the card shows the result, and the buttons become
- * Retry (the wrong ones) / Restart / Done.
+ * Studies the cards of a deck: the card shows its front (deck title, divider, question); Flip turns
+ * it over; once the answer has been seen the user marks the card Wrong or Correct and the next card
+ * appears. When the last card is done the card shows the result, and the buttons become Retry (the
+ * wrong ones) / Restart / Done.
  */
 public class StudyPanel extends JPanel {
     private static final double BASE_W = 651.0;
     private static final double BASE_H = 394.0;
-    private static final Color WRONG_FILL   = new Color(0xC4, 0x7A, 0x78);
+    private static final Color WRONG_FILL = new Color(0xC4, 0x7A, 0x78);
     private static final Color CORRECT_FILL = new Color(0x9A, 0xDF, 0xB0);
-    private static final Color FLIP_FILL    = new Color(0x52, 0x83, 0xA9);
+    private static final Color FLIP_FILL = new Color(0x52, 0x83, 0xA9);
 
     private final double s;
     private final ViewManagerModel viewManagerModel;
@@ -51,7 +51,7 @@ public class StudyPanel extends JPanel {
     private int deckId;
     private String deckName = "";
     private String mode = "";
-    private List<CardSummary> allCards = new ArrayList<>();     // what this session started with
+    private List<CardSummary> allCards = new ArrayList<>(); // what this session started with
     private final List<CardSummary> wrongCards = new ArrayList<>();
     private int position = 0;
     private int right = 0;
@@ -59,9 +59,12 @@ public class StudyPanel extends JPanel {
     private boolean answerSeen = false;
     private boolean finished = false;
 
-    private int sc(double v) { return (int) Math.round(v * s); }
+    private int sc(double v) {
+        return (int) Math.round(v * s);
+    }
 
-    private void styleAndFit(OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
+    private void styleAndFit(
+            OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
         label.setFont(f);
         label.setStrokeWidth((float) (strokeW * s));
         label.setShadowColor(new Color(0, 20, 40, 150));
@@ -84,7 +87,14 @@ public class StudyPanel extends JPanel {
         Font f1 = FontLoader.loadDamion((float) (26f * s));
         styleAndFit(titleFlash, 0.9, f1, 2, 3);
         titleFlash.setLocation(0, 0);
-        LabelHoverZoom.attach(titleFlash, f1, (float) (0.9 * s), sc(2), sc(3), sc(8), 1.08,
+        LabelHoverZoom.attach(
+                titleFlash,
+                f1,
+                (float) (0.9 * s),
+                sc(2),
+                sc(3),
+                sc(8),
+                1.08,
                 () -> viewManagerModel.navigate(HomeViewModel.VIEW_NAME, false));
 
         // --- Settings button (top-right) ---
@@ -93,14 +103,16 @@ public class StudyPanel extends JPanel {
         int lift = sc(8);
         int iconSize = settingsSlot - sc(6);
         ImageIcon rawIcon = IconLoader.load("settings2.jpeg");
-        Image scaledIcon = rawIcon.getImage().getScaledInstance(iconSize, iconSize, Image.SCALE_SMOOTH);
+        Image scaledIcon =
+                rawIcon.getImage().getScaledInstance(iconSize, iconSize, Image.SCALE_SMOOTH);
         settingsButton = new SpinningIconButton(scaledIcon);
         settingsButton.setSize(settingsSlot, settingsSlot);
         settingsButton.setToolTipText("Settings");
-        settingsButton.setLocation(width - margin - settingsSlot,
+        settingsButton.setLocation(
+                width - margin - settingsSlot,
                 margin - lift + (titleFlash.getHeight() - settingsSlot) / 2);
-        settingsButton.addActionListener(e ->
-                viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
+        settingsButton.addActionListener(
+                e -> viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
 
         // --- The card ---
         cardFont = FontLoader.loadAdlam((float) (20f * s)).deriveFont(Font.BOLD);
@@ -160,8 +172,13 @@ public class StudyPanel extends JPanel {
         begin(this.allCards);
     }
 
-    public int getDeckId() { return deckId; }
-    public String getMode() { return mode; }
+    public int getDeckId() {
+        return deckId;
+    }
+
+    public String getMode() {
+        return mode;
+    }
 
     private void begin(List<CardSummary> cards) {
         List<CardSummary> session = new ArrayList<>(cards);
@@ -175,30 +192,42 @@ public class StudyPanel extends JPanel {
         refresh();
     }
 
-    private List<CardSummary> allCardsInPlay = new ArrayList<>();   // the cards of the round on screen
+    private List<CardSummary> allCardsInPlay =
+            new ArrayList<>(); // the cards of the round on screen
 
     // ----- actions -----
 
     private void flip() {
-        if (finished) {                           // on the results card this button is Done
+        if (finished) { // on the results card this button is Done
             viewManagerModel.navigate(HomeViewModel.VIEW_NAME, false);
             return;
         }
         showingBack = !showingBack;
-        if (showingBack) answerSeen = true;
+        if (showingBack) {
+            answerSeen = true;
+        }
         refresh();
     }
 
     private void mark(boolean correct) {
         if (finished) {
-            if (correct) begin(allCards);                           // Restart
-            else begin(new ArrayList<>(wrongCards));                // Retry wrong
+            if (correct) {
+                begin(allCards);
+            } // Restart
+            else {
+                begin(new ArrayList<>(wrongCards));
+            } // Retry wrong
             return;
         }
-        if (!answerSeen) return;
+        if (!answerSeen) {
+            return;
+        }
         CardSummary current = allCardsInPlay.get(position);
-        if (correct) right++;
-        else wrongCards.add(current);
+        if (correct) {
+            right++;
+        } else {
+            wrongCards.add(current);
+        }
         position++;
         showingBack = false;
         answerSeen = false;
@@ -230,7 +259,7 @@ public class StudyPanel extends JPanel {
             wrongButton.setVisible(true);
             wrongButton.setFill(WRONG_FILL);
             correctButton.setFill(CORRECT_FILL);
-            wrongButton.setEnabled(answerSeen);        // mark a card once its answer has been seen
+            wrongButton.setEnabled(answerSeen); // mark a card once its answer has been seen
             correctButton.setEnabled(answerSeen);
         }
         flipButton.setEnabled(true);
@@ -241,7 +270,9 @@ public class StudyPanel extends JPanel {
     private String faceText() {
         if (finished) {
             int total = allCardsInPlay.size();
-            if (total == 0) return "There are no cards to study.";
+            if (total == 0) {
+                return "There are no cards to study.";
+            }
             return "You got " + right + " of " + total + " right.";
         }
         CardSummary c = allCardsInPlay.get(position);
@@ -264,7 +295,8 @@ public class StudyPanel extends JPanel {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setRenderingHint(
+                    RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             int w = getWidth();
             int h = getHeight();
 
@@ -311,14 +343,19 @@ public class StudyPanel extends JPanel {
         }
 
         /** White text with a dark outline, centred on cx, its top at y. */
-        private void drawOutlined(Graphics2D g2, String text, Font font, float cx, int y, boolean unused) {
-            if (text.isEmpty()) return;
+        private void drawOutlined(
+                Graphics2D g2, String text, Font font, float cx, int y, boolean unused) {
+            if (text.isEmpty()) {
+                return;
+            }
             FontRenderContext frc = g2.getFontRenderContext();
             TextLayout tl = new TextLayout(text, font, frc);
             float x = cx - tl.getAdvance() / 2f;
             float base = y + g2.getFontMetrics(font).getAscent();
             Shape outline = tl.getOutline(AffineTransform.getTranslateInstance(x, base));
-            g2.setStroke(new BasicStroke((float) (1.4 * s), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2.setStroke(
+                    new BasicStroke(
+                            (float) (1.4 * s), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.setColor(new Color(0, 0, 0, 220));
             g2.draw(outline);
             g2.setColor(Color.WHITE);
@@ -330,7 +367,9 @@ public class StudyPanel extends JPanel {
             for (String paragraph : text.split("\n", -1)) {
                 StringBuilder line = new StringBuilder();
                 for (String word : paragraph.trim().split("\\s+")) {
-                    if (word.isEmpty()) continue;
+                    if (word.isEmpty()) {
+                        continue;
+                    }
                     String next = line.length() == 0 ? word : line + " " + word;
                     if (fm.stringWidth(next) <= maxWidth) {
                         line.setLength(0);
@@ -341,10 +380,12 @@ public class StudyPanel extends JPanel {
                         lines.add(line.toString());
                         line.setLength(0);
                     }
-                    String rest = word;                       // a word wider than the card is broken up
+                    String rest = word; // a word wider than the card is broken up
                     while (fm.stringWidth(rest) > maxWidth && rest.length() > 1) {
                         int cut = rest.length() - 1;
-                        while (cut > 1 && fm.stringWidth(rest.substring(0, cut)) > maxWidth) cut--;
+                        while (cut > 1 && fm.stringWidth(rest.substring(0, cut)) > maxWidth) {
+                            cut--;
+                        }
                         lines.add(rest.substring(0, cut));
                         rest = rest.substring(cut);
                     }
@@ -356,7 +397,9 @@ public class StudyPanel extends JPanel {
         }
 
         private String fit(String text, FontMetrics fm, int maxWidth) {
-            if (fm.stringWidth(text) <= maxWidth) return text;
+            if (fm.stringWidth(text) <= maxWidth) {
+                return text;
+            }
             String ellipsis = "\u2026";
             String t = text;
             while (!t.isEmpty() && fm.stringWidth(t + ellipsis) > maxWidth) {

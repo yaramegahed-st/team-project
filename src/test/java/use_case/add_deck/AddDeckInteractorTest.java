@@ -28,18 +28,33 @@ class AddDeckInteractorTest {
         saveFails = false;
         nextId = 7;
 
-        AddDeckDataAccessInterface dao = new AddDeckDataAccessInterface() {
-            public boolean deckExists(int deckId) { return false; }
-            public int generateDeckId() { return nextId++; }
-            public void saveDeck(Deck deck) {
-                if (saveFails) throw new AddDeckDataAccessInterfaceException("disk full");
-                saved.add(deck);
-            }
-        };
-        AddDeckOutputBoundary presenter = new AddDeckOutputBoundary() {
-            public void prepareSuccessView(AddDeckOutputData d) { success = d; }
-            public void prepareFailureView(String e) { error = e; }
-        };
+        AddDeckDataAccessInterface dao =
+                new AddDeckDataAccessInterface() {
+                    public boolean deckExists(int deckId) {
+                        return false;
+                    }
+
+                    public int generateDeckId() {
+                        return nextId++;
+                    }
+
+                    public void saveDeck(Deck deck) {
+                        if (saveFails) {
+                            throw new AddDeckDataAccessInterfaceException("disk full");
+                        }
+                        saved.add(deck);
+                    }
+                };
+        AddDeckOutputBoundary presenter =
+                new AddDeckOutputBoundary() {
+                    public void prepareSuccessView(AddDeckOutputData d) {
+                        success = d;
+                    }
+
+                    public void prepareFailureView(String e) {
+                        error = e;
+                    }
+                };
         interactor = new AddDeckInteractor(dao, presenter, () -> currentUser);
     }
 

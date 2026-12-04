@@ -27,7 +27,8 @@ class AccessDeckAdapterTest {
         List<PropertyChangeEvent> events = new ArrayList<>();
         vm.addPropertyChangeListener(events::add);
 
-        new AccessDeckPresenter(vm).prepareSuccessView(new AccessDeckOutputData(7, "Spanish", false));
+        new AccessDeckPresenter(vm)
+                .prepareSuccessView(new AccessDeckOutputData(7, "Spanish", false));
 
         assertEquals(7, vm.getDeckId());
         assertEquals("Spanish", vm.getDeckName());

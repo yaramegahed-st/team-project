@@ -15,9 +15,15 @@ public class Folder {
         this.name = name.trim();
     }
 
-    public int getId() { return id; }
+    public int getId() {
+        return id;
+    }
 
-    public String getOwner() { return owner; }
+    public String getOwner() {
+        return owner;
+    }
 
-    public String getName() { return name; }
+    public String getName() {
+        return name;
+    }
 }

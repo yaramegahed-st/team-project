@@ -24,10 +24,13 @@ public class AboutPanel extends JPanel {
     private final SpinningIconButton settingsButton;
     private final java.util.List<OutlinedLabel> bodyLabels = new java.util.ArrayList<>();
 
-    private int sc(double v) { return (int) Math.round(v * s); }
+    private int sc(double v) {
+        return (int) Math.round(v * s);
+    }
 
     // Sizes a label to fit its text; colours come from Theme (see applyTheme)
-    private void styleAndFit(OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
+    private void styleAndFit(
+            OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
         label.setFont(f);
         label.setStrokeWidth((float) (strokeW * s));
         label.setShadowColor(new Color(0, 20, 40, 150));
@@ -53,7 +56,14 @@ public class AboutPanel extends JPanel {
         Font f1 = FontLoader.loadDamion((float) (26f * s));
         styleAndFit(titleFlash, 0.9, f1, 2, 3);
         titleFlash.setLocation(0, 0);
-        LabelHoverZoom.attach(titleFlash, f1, (float) (0.9 * s), sc(2), sc(3), sc(8), 1.08,
+        LabelHoverZoom.attach(
+                titleFlash,
+                f1,
+                (float) (0.9 * s),
+                sc(2),
+                sc(3),
+                sc(8),
+                1.08,
                 () -> viewManagerModel.navigate(HomeViewModel.VIEW_NAME, false));
 
         // --- Title (centered at the top) ---
@@ -75,22 +85,35 @@ public class AboutPanel extends JPanel {
         Font bodyFont = FontLoader.loadAdlam((float) (15f * s));
         int maxTextW = boxW - 2 * sc(25);
         int y = sc(14);
-        y = addWrapped(box, "This application was designed for a school project......", bodyFont, y, maxTextW);
-        y += sc(30);                                                    // gap between paragraphs
-        addWrapped(box, "Here we\u2019ll explain the mechanics of how everything will work on the app for new users",
-                bodyFont, y, maxTextW);
+        y =
+                addWrapped(
+                        box,
+                        "This application was designed for a school project......",
+                        bodyFont,
+                        y,
+                        maxTextW);
+        y += sc(30); // gap between paragraphs
+        addWrapped(
+                box,
+                "Here we\u2019ll explain the mechanics of how everything will work on the app for"
+                        + " new users",
+                bodyFont,
+                y,
+                maxTextW);
 
         // --- Settings button (top-right corner) ---
         int iconSize = settingsSlot - sc(6);
         ImageIcon rawIcon = IconLoader.load("settings2.jpeg");
-        Image scaledIcon = rawIcon.getImage().getScaledInstance(iconSize, iconSize, Image.SCALE_SMOOTH);
+        Image scaledIcon =
+                rawIcon.getImage().getScaledInstance(iconSize, iconSize, Image.SCALE_SMOOTH);
         settingsButton = new SpinningIconButton(scaledIcon);
         settingsButton.setSize(settingsSlot, settingsSlot);
         settingsButton.setToolTipText("Settings");
-        settingsButton.setLocation(width - margin - settingsSlot,
+        settingsButton.setLocation(
+                width - margin - settingsSlot,
                 margin - lift + (titleFlash.getHeight() - settingsSlot) / 2);
-        settingsButton.addActionListener(e ->
-                viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
+        settingsButton.addActionListener(
+                e -> viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
 
         add(titleFlash);
         add(settingsButton);
@@ -113,7 +136,9 @@ public class AboutPanel extends JPanel {
                 line = new StringBuilder(test);
             }
         }
-        if (line.length() > 0) y = addLine(parent, line.toString(), font, y, fm);
+        if (line.length() > 0) {
+            y = addLine(parent, line.toString(), font, y, fm);
+        }
         return y;
     }
 
@@ -121,10 +146,12 @@ public class AboutPanel extends JPanel {
         OutlinedLabel l = new OutlinedLabel(text);
         styleAndFit(l, 0.8, font, 0, 0);
         int pad = sc(8);
-        l.setLocation((parent.getWidth() - l.getWidth()) / 2, y - pad);  // pad offset keeps the text itself at y
+        l.setLocation(
+                (parent.getWidth() - l.getWidth()) / 2,
+                y - pad); // pad offset keeps the text itself at y
         parent.add(l);
         bodyLabels.add(l);
-        return y + fm.getHeight() + sc(4);                               // line spacing
+        return y + fm.getHeight() + sc(4); // line spacing
     }
 
     private void applyTheme() {

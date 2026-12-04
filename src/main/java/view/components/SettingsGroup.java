@@ -18,35 +18,59 @@ public class SettingsGroup extends JComponent {
         labels[1] = bottom;
         this.font = font;
 
-        MouseAdapter ma = new MouseAdapter() {
-            @Override public void mouseMoved(MouseEvent e) {
-                int row = rowAt(e.getY());
-                if (row != hoverRow) {
-                    hoverRow = row;
-                    setCursor(Cursor.getPredefinedCursor(actions[row] != null ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
-                    repaint();
-                }
-            }
-            @Override public void mouseExited(MouseEvent e) { hoverRow = -1; repaint(); }
-            @Override public void mouseClicked(MouseEvent e) {
-                Runnable r = actions[rowAt(e.getY())];
-                if (r != null) r.run();
-            }
-        };
+        MouseAdapter ma =
+                new MouseAdapter() {
+                    @Override
+                    public void mouseMoved(MouseEvent e) {
+                        int row = rowAt(e.getY());
+                        if (row != hoverRow) {
+                            hoverRow = row;
+                            setCursor(
+                                    Cursor.getPredefinedCursor(
+                                            actions[row] != null
+                                                    ? Cursor.HAND_CURSOR
+                                                    : Cursor.DEFAULT_CURSOR));
+                            repaint();
+                        }
+                    }
+
+                    @Override
+                    public void mouseExited(MouseEvent e) {
+                        hoverRow = -1;
+                        repaint();
+                    }
+
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
+                        Runnable r = actions[rowAt(e.getY())];
+                        if (r != null) {
+                            r.run();
+                        }
+                    }
+                };
         addMouseListener(ma);
         addMouseMotionListener(ma);
     }
 
-    private int rowAt(int y) { return y < getHeight() / 2 ? 0 : 1; }
+    private int rowAt(int y) {
+        return y < getHeight() / 2 ? 0 : 1;
+    }
 
-    public void setLabel(int row, String text) { labels[row] = text; repaint(); }
-    public void setAction(int row, Runnable r) { actions[row] = r; }
+    public void setLabel(int row, String text) {
+        labels[row] = text;
+        repaint();
+    }
+
+    public void setAction(int row, Runnable r) {
+        actions[row] = r;
+    }
 
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g2.setRenderingHint(
+                RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         int w = getWidth(), h = getHeight();
         Shape pill = new RoundRectangle2D.Float(0, 0, w, h, h, h);

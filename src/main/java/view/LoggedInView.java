@@ -14,9 +14,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-/**
- * The View for when the user is logged into the program.
- */
+/** The View for when the user is logged into the program. */
 public class LoggedInView extends JPanel implements ActionListener, LoggedInViewModelListener {
 
     private final LoggedInViewModel loggedInViewModel;
@@ -39,8 +37,8 @@ public class LoggedInView extends JPanel implements ActionListener, LoggedInView
         final JLabel title = new JLabel("Logged In Screen");
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        final LabelTextPanel passwordInfo = new LabelTextPanel(
-                new JLabel("Password"), passwordInputField);
+        final LabelTextPanel passwordInfo =
+                new LabelTextPanel(new JLabel("Password"), passwordInputField);
 
         final JLabel usernameInfo = new JLabel("Currently logged in: ");
         username = new JLabel();
@@ -57,29 +55,32 @@ public class LoggedInView extends JPanel implements ActionListener, LoggedInView
 
         this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
-        passwordInputField.getDocument().addDocumentListener(new DocumentListener() {
+        passwordInputField
+                .getDocument()
+                .addDocumentListener(
+                        new DocumentListener() {
 
-            private void documentListenerHelper() {
-                final LoggedInState currentState = loggedInViewModel.getState();
-                currentState.setPassword(passwordInputField.getText());
-                loggedInViewModel.setState(currentState);
-            }
+                            private void documentListenerHelper() {
+                                final LoggedInState currentState = loggedInViewModel.getState();
+                                currentState.setPassword(passwordInputField.getText());
+                                loggedInViewModel.setState(currentState);
+                            }
 
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                documentListenerHelper();
-            }
+                            @Override
+                            public void insertUpdate(DocumentEvent e) {
+                                documentListenerHelper();
+                            }
 
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                documentListenerHelper();
-            }
+                            @Override
+                            public void removeUpdate(DocumentEvent e) {
+                                documentListenerHelper();
+                            }
 
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                documentListenerHelper();
-            }
-        });
+                            @Override
+                            public void changedUpdate(DocumentEvent e) {
+                                documentListenerHelper();
+                            }
+                        });
 
         changePassword.addActionListener(
                 // This creates an anonymous subclass of ActionListener and instantiates it.
@@ -88,12 +89,9 @@ public class LoggedInView extends JPanel implements ActionListener, LoggedInView
                         final LoggedInState currentState = loggedInViewModel.getState();
 
                         this.changePasswordController.execute(
-                                currentState.getPassword(),
-                                currentState.getUsername()
-                        );
+                                currentState.getPassword(), currentState.getUsername());
                     }
-                }
-        );
+                });
 
         this.add(title);
         this.add(usernameInfo);
@@ -106,6 +104,7 @@ public class LoggedInView extends JPanel implements ActionListener, LoggedInView
 
     /**
      * React to a button click that results in evt.
+     *
      * @param evt the ActionEvent to react to
      */
     public void actionPerformed(ActionEvent evt) {
@@ -120,26 +119,21 @@ public class LoggedInView extends JPanel implements ActionListener, LoggedInView
         this.changePasswordController = changePasswordController;
     }
 
-    /**
-     * The logged-in state was updated.
-     */
+    /** The logged-in state was updated. */
     @Override
     public void stateChanged() {
         LoggedInState state = loggedInViewModel.getState();
         username.setText(state.getUsername());
     }
 
-    /**
-     * A password change attempt occurred.
-     */
+    /** A password change attempt occurred. */
     @Override
     public void passwordChanged() {
         LoggedInState state = loggedInViewModel.getState();
         if (state.getPasswordError() == null) {
             JOptionPane.showMessageDialog(this, "password updated for " + state.getUsername());
             passwordInputField.setText("");
-        }
-        else {
+        } else {
             JOptionPane.showMessageDialog(this, state.getPasswordError());
         }
     }

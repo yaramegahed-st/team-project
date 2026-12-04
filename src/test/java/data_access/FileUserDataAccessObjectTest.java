@@ -15,8 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class FileUserDataAccessObjectTest {
 
-    @TempDir
-    Path tempDir;
+    @TempDir Path tempDir;
 
     private Path csv;
     private final UserFactory factory = new UserFactory();
@@ -88,7 +87,9 @@ class FileUserDataAccessObjectTest {
     @Test
     void wrongHeader_isRejected() throws IOException {
         Files.writeString(csv, "name,pass\nalice,pw\n");
-        assertThrows(RuntimeException.class, () -> new FileUserDataAccessObject(csv.toString(), factory));
+        assertThrows(
+                RuntimeException.class,
+                () -> new FileUserDataAccessObject(csv.toString(), factory));
     }
 
     @Test

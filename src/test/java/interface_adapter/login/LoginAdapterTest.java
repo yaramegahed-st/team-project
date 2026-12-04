@@ -28,10 +28,14 @@ class LoginAdapterTest {
         loginVm = new LoginViewModel();
         presenter = new LoginPresenter(viewManager, loggedIn, loginVm);
         loginVm.addListener(() -> loginNotifications++);
-        loggedIn.addListener(new interface_adapter.logged_in.LoggedInViewModelListener() {
-            public void stateChanged() { loggedInNotifications++; }
-            public void passwordChanged() { }
-        });
+        loggedIn.addListener(
+                new interface_adapter.logged_in.LoggedInViewModelListener() {
+                    public void stateChanged() {
+                        loggedInNotifications++;
+                    }
+
+                    public void passwordChanged() {}
+                });
     }
 
     @Test

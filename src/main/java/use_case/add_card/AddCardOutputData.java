@@ -25,7 +25,9 @@ public class AddCardOutputData {
         return deckId;
     }
 
-    public String getTitle() { return title; }
+    public String getTitle() {
+        return title;
+    }
 
     public String getQuestion() {
         return question;

@@ -7,7 +7,8 @@ public class EditCardOutputData {
     private final String question;
     private final String answer;
 
-    public EditCardOutputData(int deckId, int cardId, String title, String question, String answer) {
+    public EditCardOutputData(
+            int deckId, int cardId, String title, String question, String answer) {
         this.deckId = deckId;
         this.cardId = cardId;
         this.title = title;
@@ -23,7 +24,9 @@ public class EditCardOutputData {
         return cardId;
     }
 
-    public String getTitle() { return title; }
+    public String getTitle() {
+        return title;
+    }
 
     public String getQuestion() {
         return question;

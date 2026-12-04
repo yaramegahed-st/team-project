@@ -29,11 +29,17 @@ public class ChatbotPanel extends JPanel {
 
     // TEMPORARY hook: replaced by AskAssistantController
     private Consumer<String> onPromptSubmitted;
-    public void setOnPromptSubmitted(Consumer<String> c) { this.onPromptSubmitted = c; }
 
-    private int sc(double v) { return (int) Math.round(v * s); }
+    public void setOnPromptSubmitted(Consumer<String> c) {
+        this.onPromptSubmitted = c;
+    }
 
-    private void styleAndFit(OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
+    private int sc(double v) {
+        return (int) Math.round(v * s);
+    }
+
+    private void styleAndFit(
+            OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
         label.setFont(f);
         label.setStrokeWidth((float) (strokeW * s));
         label.setShadowColor(new Color(0, 20, 40, 150));
@@ -59,20 +65,29 @@ public class ChatbotPanel extends JPanel {
         Font f1 = FontLoader.loadDamion((float) (26f * s));
         styleAndFit(titleFlash, 0.9, f1, 2, 3);
         titleFlash.setLocation(0, 0);
-        LabelHoverZoom.attach(titleFlash, f1, (float) (0.9 * s), sc(2), sc(3), sc(8), 1.08,
+        LabelHoverZoom.attach(
+                titleFlash,
+                f1,
+                (float) (0.9 * s),
+                sc(2),
+                sc(3),
+                sc(8),
+                1.08,
                 () -> viewManagerModel.navigate(HomeViewModel.VIEW_NAME, false));
 
         // --- Settings button (top-right) ---
         int iconSize = settingsSlot - sc(6);
         ImageIcon rawIcon = IconLoader.load("settings2.jpeg");
-        Image scaledIcon = rawIcon.getImage().getScaledInstance(iconSize, iconSize, Image.SCALE_SMOOTH);
+        Image scaledIcon =
+                rawIcon.getImage().getScaledInstance(iconSize, iconSize, Image.SCALE_SMOOTH);
         settingsButton = new SpinningIconButton(scaledIcon);
         settingsButton.setSize(settingsSlot, settingsSlot);
         settingsButton.setToolTipText("Settings");
-        settingsButton.setLocation(width - margin - settingsSlot,
+        settingsButton.setLocation(
+                width - margin - settingsSlot,
                 margin - lift + (titleFlash.getHeight() - settingsSlot) / 2);
-        settingsButton.addActionListener(e ->
-                viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
+        settingsButton.addActionListener(
+                e -> viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
 
         // --- Heading ---
         heading = new OutlinedLabel("What can I help you with today?");
@@ -82,18 +97,24 @@ public class ChatbotPanel extends JPanel {
         // --- Prompt bar ---
         int barW = (int) Math.round(width * 0.60);
         int barH = (int) Math.round(height * 0.22);
-        promptBar = new PromptBar(barW, barH, FontLoader.loadAdlam((float) (14f * s)), "Ask Anything....");
+        promptBar =
+                new PromptBar(
+                        barW, barH, FontLoader.loadAdlam((float) (14f * s)), "Ask Anything....");
         promptBar.setLocation((width - barW) / 2, heading.getY() + heading.getHeight() + sc(18));
-        promptBar.setOnSubmit(text -> {
-            if (onPromptSubmitted != null) onPromptSubmitted.accept(text);
-        });
-        promptBar.setOnAttach(() -> System.out.println("Attach clicked"));   // replace later
+        promptBar.setOnSubmit(
+                text -> {
+                    if (onPromptSubmitted != null) {
+                        onPromptSubmitted.accept(text);
+                    }
+                });
+        promptBar.setOnAttach(() -> System.out.println("Attach clicked")); // replace later
 
         // --- Cards image (bottom-right) ---
         ImageIcon cardsRaw = IconLoader.load("cards2.jpeg");
         int cardsW = (int) Math.round(width * 0.14);
         int cardsH = cardsRaw.getIconHeight() * cardsW / cardsRaw.getIconWidth();
-        Image cardsScaled = cardsRaw.getImage().getScaledInstance(cardsW, cardsH, Image.SCALE_SMOOTH);
+        Image cardsScaled =
+                cardsRaw.getImage().getScaledInstance(cardsW, cardsH, Image.SCALE_SMOOTH);
         JLabel cardsLabel = new JLabel(new ImageIcon(cardsScaled));
         cardsLabel.setSize(cardsW, cardsH);
         cardsLabel.setLocation(width - sc(30) - cardsW, height - sc(30) - cardsH);
@@ -105,11 +126,12 @@ public class ChatbotPanel extends JPanel {
         add(cardsLabel);
 
         // put the cursor in the prompt bar whenever this screen is shown
-        addHierarchyListener(e -> {
-            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
-                SwingUtilities.invokeLater(promptBar::focusInput);
-            }
-        });
+        addHierarchyListener(
+                e -> {
+                    if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
+                        SwingUtilities.invokeLater(promptBar::focusInput);
+                    }
+                });
 
         Theme.addListener(this::applyTheme);
         applyTheme();

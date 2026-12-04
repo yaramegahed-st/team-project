@@ -12,31 +12,31 @@ public class OutlinedLabel extends JLabel {
     private int shadowOffsetX = 4;
     private int shadowOffsetY = 4;
 
-    //constructor
+    // constructor
     public OutlinedLabel(String text) {
         super(text);
         setOpaque(false);
     }
 
-    //creates a stroke color
+    // creates a stroke color
     public void setStrokeColor(Color color) {
         this.strokeColor = color;
         repaint();
     }
 
-    //creates a stroke thickness
+    // creates a stroke thickness
     public void setStrokeWidth(float width) {
         this.strokeWidth = width;
         repaint();
     }
 
-    //creates an under-shadow
+    // creates an under-shadow
     public void setShadowColor(Color color) {
         this.shadowColor = color;
         repaint();
     }
 
-    //creates a thickness for the undershadow
+    // creates a thickness for the undershadow
     public void setShadowOffset(int x, int y) {
         this.shadowOffsetX = x;
         this.shadowOffsetY = y;
@@ -47,30 +47,21 @@ public class OutlinedLabel extends JLabel {
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
 
-        g2.setRenderingHint(
-                RenderingHints.KEY_ANTIALIASING,
-                RenderingHints.VALUE_ANTIALIAS_ON
-        );
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         Font font = getFont();
         FontMetrics fm = g2.getFontMetrics(font);
 
-        TextLayout layout = new TextLayout(getText(), font,
-                g2.getFontRenderContext());
+        TextLayout layout = new TextLayout(getText(), font, g2.getFontRenderContext());
 
         // Center the text (use x = 0 instead if you want it left-aligned)
         float x = (getWidth() - (float) layout.getAdvance()) / 2f;
         float y = (getHeight() - fm.getHeight()) / 2f + fm.getAscent();
 
-        Shape outline = layout.getOutline(
-                AffineTransform.getTranslateInstance(x, y)
-        );
+        Shape outline = layout.getOutline(AffineTransform.getTranslateInstance(x, y));
 
-        BasicStroke stroke = new BasicStroke(
-                strokeWidth,
-                BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND
-        );
+        BasicStroke stroke =
+                new BasicStroke(strokeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
 
         // 1. Shadow (drawn first, offset down/right)
         g2.translate(shadowOffsetX, shadowOffsetY);

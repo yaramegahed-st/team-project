@@ -5,21 +5,19 @@ import use_case.session.CurrentUserAccess;
 
 import java.util.Optional;
 
-public class EditDeckInteractor 
-    implements EditDeckInputBoundary {
-        private final EditDeckDataAccessInterface dataAccess;
-        private final EditDeckOutputBoundary presenter;
-        private final CurrentUserAccess currentUserAccess;
+public class EditDeckInteractor implements EditDeckInputBoundary {
+    private final EditDeckDataAccessInterface dataAccess;
+    private final EditDeckOutputBoundary presenter;
+    private final CurrentUserAccess currentUserAccess;
 
     public EditDeckInteractor(
-        EditDeckDataAccessInterface dataAccess, 
-        EditDeckOutputBoundary presenter, 
-        CurrentUserAccess currentUserAccess) 
-        {
-            this.dataAccess = dataAccess;
-            this.presenter = presenter;
-            this.currentUserAccess = currentUserAccess;
-        }
+            EditDeckDataAccessInterface dataAccess,
+            EditDeckOutputBoundary presenter,
+            CurrentUserAccess currentUserAccess) {
+        this.dataAccess = dataAccess;
+        this.presenter = presenter;
+        this.currentUserAccess = currentUserAccess;
+    }
 
     @Override
     public void execute(EditDeckInputData inputData) {
@@ -35,8 +33,7 @@ public class EditDeckInteractor
         Deck deck;
 
         try {
-            Optional<Deck> result =
-                    dataAccess.findDeck(inputData.getDeckId());
+            Optional<Deck> result = dataAccess.findDeck(inputData.getDeckId());
 
             if (result.isEmpty()) {
                 presenter.prepareFailureView("Deck does not exist.");
@@ -47,9 +44,7 @@ public class EditDeckInteractor
             deck = result.get();
 
             if (!username.equals(deck.getOwner())) {
-                presenter.prepareFailureView(
-                        "Only the owner can rename this deck."
-                );
+                presenter.prepareFailureView("Only the owner can rename this deck.");
                 return;
             }
 
@@ -60,22 +55,13 @@ public class EditDeckInteractor
                 return;
             }
 
-            dataAccess.renameDeck(
-                    deck.getId(),
-                    deck.getName(),
-                    username
-            );
+            dataAccess.renameDeck(deck.getId(), deck.getName(), username);
         } catch (EditDeckDataAccessException exception) {
-            presenter.prepareFailureView(
-                    "Unable to rename the deck. Please try again."
-            );
+            presenter.prepareFailureView("Unable to rename the deck. Please try again.");
             return;
         }
 
-        presenter.prepareSuccessView(new EditDeckOutputData(
-                deck.getId(),
-                deck.getName(),
-                deck.getOwner()
-        ));
+        presenter.prepareSuccessView(
+                new EditDeckOutputData(deck.getId(), deck.getName(), deck.getOwner()));
     }
 }

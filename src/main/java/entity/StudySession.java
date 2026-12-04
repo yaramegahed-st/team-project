@@ -14,7 +14,6 @@ public class StudySession {
     public StudySession(int sessionId, int userId, int deckId, List<Integer> cardIds) {
         Objects.requireNonNull(cardIds, "Card IDs are required");
 
-
         if (cardIds.isEmpty()) {
             throw new IllegalArgumentException("Cannot study an empty deck");
         }
@@ -42,10 +41,10 @@ public class StudySession {
     }
 
     public int getProgress() {
-        return (int)((currentCardIndex * 100) / cardIds.size());
+        return (int) ((currentCardIndex * 100) / cardIds.size());
     }
 
-    // get the list of card ids we are study sessioning 
+    // get the list of card ids we are study sessioning
     public List<Integer> getCardIds() {
         return cardIds;
     }
@@ -54,12 +53,11 @@ public class StudySession {
         return userId;
     }
 
-        public int getDeckId() {
+    public int getDeckId() {
         return deckId;
     }
 
     public int getSessionId() {
         return sessionId;
     }
-
 }

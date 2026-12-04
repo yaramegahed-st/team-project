@@ -4,8 +4,8 @@ package interface_adapter.main;
 public class TileInfo {
     private final int id;
     private final String name;
-    private final boolean deck;            // false = folder
-    private final String access;           // "Public", "Private", ... (decks only)
+    private final boolean deck; // false = folder
+    private final String access; // "Public", "Private", ... (decks only)
 
     public TileInfo(int id, String name, boolean deck, String access) {
         this.id = id;
@@ -14,8 +14,19 @@ public class TileInfo {
         this.access = access;
     }
 
-    public int getId() { return id; }
-    public String getName() { return name; }
-    public boolean isDeck() { return deck; }
-    public String getAccess() { return access; }
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public boolean isDeck() {
+        return deck;
+    }
+
+    public String getAccess() {
+        return access;
+    }
 }

@@ -70,8 +70,17 @@ class SignupInteractorTest {
         SignupOutputData success;
         String error;
         boolean switched;
-        public void prepareSuccessView(SignupOutputData d) { success = d; }
-        public void prepareFailView(String e) { error = e; }
-        public void switchToLoginView() { switched = true; }
+
+        public void prepareSuccessView(SignupOutputData d) {
+            success = d;
+        }
+
+        public void prepareFailView(String e) {
+            error = e;
+        }
+
+        public void switchToLoginView() {
+            switched = true;
+        }
     }
 }

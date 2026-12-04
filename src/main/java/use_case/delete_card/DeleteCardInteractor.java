@@ -54,9 +54,7 @@ public class DeleteCardInteractor implements DeleteCardInputBoundary {
             return;
         }
 
-        presenter.prepareSuccessView(new DeleteCardOutputData(
-                inputData.getDeckId(),
-                inputData.getCardId()
-        ));
+        presenter.prepareSuccessView(
+                new DeleteCardOutputData(inputData.getDeckId(), inputData.getCardId()));
     }
 }

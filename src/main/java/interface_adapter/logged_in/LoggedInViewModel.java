@@ -3,9 +3,7 @@ package interface_adapter.logged_in;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The View Model for the Logged In View.
- */
+/** The View Model for the Logged In View. */
 public class LoggedInViewModel {
 
     private final List<LoggedInViewModelListener> listeners = new ArrayList<>();

@@ -10,11 +10,21 @@ public class StudyViewModel {
     private final List<StudyViewModelListener> listeners = new ArrayList<>();
     private StudyState state = new StudyState();
 
-    public StudyState getState() { return state; }
-    public void setState(StudyState state) { this.state = state; }
-    public void addListener(StudyViewModelListener l) { listeners.add(l); }
+    public StudyState getState() {
+        return state;
+    }
+
+    public void setState(StudyState state) {
+        this.state = state;
+    }
+
+    public void addListener(StudyViewModelListener l) {
+        listeners.add(l);
+    }
 
     public void notifyStateChanged() {
-        for (StudyViewModelListener l : listeners) l.stateChanged();
+        for (StudyViewModelListener l : listeners) {
+            l.stateChanged();
+        }
     }
 }

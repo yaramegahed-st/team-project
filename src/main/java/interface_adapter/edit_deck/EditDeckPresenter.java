@@ -16,8 +16,7 @@ public class EditDeckPresenter implements EditDeckOutputBoundary {
                 outputData.getDeckId(),
                 outputData.getName(),
                 outputData.getOwner(),
-                "Deck rename completed."
-        );
+                "Deck rename completed.");
     }
 
     @Override

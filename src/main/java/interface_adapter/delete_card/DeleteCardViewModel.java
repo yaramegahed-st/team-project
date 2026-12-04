@@ -38,11 +38,19 @@ public class DeleteCardViewModel {
         support.removePropertyChangeListener(listener);
     }
 
-    public int getDeckId() { return deckId; }
+    public int getDeckId() {
+        return deckId;
+    }
 
-    public int getCardId() { return cardId; }
+    public int getCardId() {
+        return cardId;
+    }
 
-    public String getMessage() { return message; }
+    public String getMessage() {
+        return message;
+    }
 
-    public String getError() { return error; }
+    public String getError() {
+        return error;
+    }
 }

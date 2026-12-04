@@ -3,9 +3,7 @@ package interface_adapter.logged_in;
 import use_case.change_password.ChangePasswordOutputBoundary;
 import use_case.change_password.ChangePasswordOutputData;
 
-/**
- * The Presenter for the Change Password Use Case.
- */
+/** The Presenter for the Change Password Use Case. */
 public class ChangePasswordPresenter implements ChangePasswordOutputBoundary {
 
     private final LoggedInViewModel loggedInViewModel;

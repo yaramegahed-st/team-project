@@ -17,8 +17,20 @@ public class CardSummary {
         this.question = question == null ? "" : question;
         this.answer = answer == null ? "" : answer;
     }
-    public int getId() { return id; }
-    public String getTitle() { return title; }
-    public String getQuestion() { return question; }
-    public String getAnswer() { return answer; }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getQuestion() {
+        return question;
+    }
+
+    public String getAnswer() {
+        return answer;
+    }
 }

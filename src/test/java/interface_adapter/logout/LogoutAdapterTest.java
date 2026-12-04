@@ -38,7 +38,8 @@ class LogoutAdapterTest {
         InMemoryUserDataAccessObject dao = new InMemoryUserDataAccessObject();
         dao.setCurrentUsername("alice");
         ViewManagerModel vmm = new ViewManagerModel();
-        LogoutPresenter presenter = new LogoutPresenter(vmm, new LoggedInViewModel(), new LoginViewModel());
+        LogoutPresenter presenter =
+                new LogoutPresenter(vmm, new LoggedInViewModel(), new LoginViewModel());
 
         new LogoutController(new LogoutInteractor(dao, presenter)).execute();
 

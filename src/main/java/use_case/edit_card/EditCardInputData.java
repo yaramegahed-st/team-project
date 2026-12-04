@@ -23,7 +23,9 @@ public class EditCardInputData {
         return cardId;
     }
 
-    public String getTitle() { return title; }
+    public String getTitle() {
+        return title;
+    }
 
     public String getQuestion() {
         return question;

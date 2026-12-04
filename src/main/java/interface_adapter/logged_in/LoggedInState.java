@@ -1,8 +1,6 @@
 package interface_adapter.logged_in;
 
-/**
- * The State information representing the logged-in user.
- */
+/** The State information representing the logged-in user. */
 public class LoggedInState {
     private String username = "";
 
@@ -16,9 +14,7 @@ public class LoggedInState {
     }
 
     // Because of the previous copy constructor, the default constructor must be explicit.
-    public LoggedInState() {
-
-    }
+    public LoggedInState() {}
 
     public String getUsername() {
         return username;

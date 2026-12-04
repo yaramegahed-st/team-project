@@ -1,8 +1,4 @@
 package entity;
 
-/**
- * AccessRole
- */
-public class AccessRole {
-
-}
+/** AccessRole */
+public class AccessRole {}

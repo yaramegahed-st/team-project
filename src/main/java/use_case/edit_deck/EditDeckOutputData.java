@@ -19,5 +19,7 @@ public class EditDeckOutputData {
         return this.name;
     }
 
-    public String getOwner() { return this.owner; }
+    public String getOwner() {
+        return this.owner;
+    }
 }

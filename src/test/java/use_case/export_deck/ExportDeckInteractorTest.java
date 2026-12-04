@@ -29,12 +29,13 @@ class ExportDeckInteractorTest {
         presenter = new FakePresenter();
         currentUser = "alice";
         allowed = new HashSet<>(Set.of("alice"));
-        interactor = new ExportDeckInteractor(
-                id -> id == 1 ? Optional.of(deck) : Optional.empty(),
-                writer,
-                presenter,
-                () -> currentUser,
-                (deckId, username) -> allowed.contains(username));
+        interactor =
+                new ExportDeckInteractor(
+                        id -> id == 1 ? Optional.of(deck) : Optional.empty(),
+                        writer,
+                        presenter,
+                        () -> currentUser,
+                        (deckId, username) -> allowed.contains(username));
     }
 
     @Test
@@ -124,7 +125,9 @@ class ExportDeckInteractorTest {
         @Override
         public void write(Deck deck, String filePath) {
             writeCalls++;
-            if (fail) throw new ExportDeckException("disk full");
+            if (fail) {
+                throw new ExportDeckException("disk full");
+            }
             lastPath = filePath;
         }
     }
@@ -134,9 +137,13 @@ class ExportDeckInteractorTest {
         String error;
 
         @Override
-        public void prepareSuccessView(ExportDeckOutputData d) { success = d; }
+        public void prepareSuccessView(ExportDeckOutputData d) {
+            success = d;
+        }
 
         @Override
-        public void prepareFailView(String e) { error = e; }
+        public void prepareFailView(String e) {
+            error = e;
+        }
     }
 }

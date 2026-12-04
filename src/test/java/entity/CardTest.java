@@ -23,25 +23,29 @@ class CardTest {
 
     @Test
     void constructor_rejectsNullQuestion() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> new Card(1, null, "A"));
+        IllegalArgumentException e =
+                assertThrows(IllegalArgumentException.class, () -> new Card(1, null, "A"));
         assertEquals("Question cannot be blank.", e.getMessage());
     }
 
     @Test
     void constructor_rejectsBlankQuestion() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> new Card(1, "   ", "A"));
+        IllegalArgumentException e =
+                assertThrows(IllegalArgumentException.class, () -> new Card(1, "   ", "A"));
         assertEquals("Question cannot be blank.", e.getMessage());
     }
 
     @Test
     void constructor_rejectsNullAnswer() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> new Card(1, "Q", null));
+        IllegalArgumentException e =
+                assertThrows(IllegalArgumentException.class, () -> new Card(1, "Q", null));
         assertEquals("Answer cannot be blank.", e.getMessage());
     }
 
     @Test
     void constructor_rejectsBlankAnswer() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> new Card(1, "Q", ""));
+        IllegalArgumentException e =
+                assertThrows(IllegalArgumentException.class, () -> new Card(1, "Q", ""));
         assertEquals("Answer cannot be blank.", e.getMessage());
     }
 

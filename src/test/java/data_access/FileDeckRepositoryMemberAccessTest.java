@@ -14,11 +14,13 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Joining a deck with its permission code, editing/deleting as a member, and persistence of all of it. */
+/**
+ * Joining a deck with its permission code, editing/deleting as a member, and persistence of all of
+ * it.
+ */
 class FileDeckRepositoryMemberAccessTest {
 
-    @TempDir
-    Path tempDir;
+    @TempDir Path tempDir;
 
     private Path json;
     private FileDeckRepository repo;
@@ -91,7 +93,8 @@ class FileDeckRepositoryMemberAccessTest {
 
     @Test
     void updateCard_nonMemberIsRejected_andCardUnchanged() {
-        assertThrows(DeckPermissionException.class,
+        assertThrows(
+                DeckPermissionException.class,
                 () -> repo.updateCard(deckId, new Card(cardId, "x", "x", "x"), "erin"));
         assertEquals("Say hello", reload().findCard(deckId, cardId).orElseThrow().getQuestion());
     }
@@ -127,7 +130,8 @@ class FileDeckRepositoryMemberAccessTest {
 
     @Test
     void deleteCard_unknownCard_throwsDataAccessException() {
-        assertThrows(DeleteCardDataAccessException.class, () -> repo.deleteCard(deckId, 999, "owner"));
+        assertThrows(
+                DeleteCardDataAccessException.class, () -> repo.deleteCard(deckId, 999, "owner"));
         assertEquals(1, repo.findDeck(deckId).orElseThrow().getCards().size());
     }
 
@@ -144,7 +148,9 @@ class FileDeckRepositoryMemberAccessTest {
         int otherCard = repo.generateCardId();
         repo.saveCard(otherId, new Card(otherCard, "q", "a"), "owner");
 
-        assertThrows(DeleteCardDataAccessException.class, () -> repo.deleteCard(deckId, otherCard, "owner"));
+        assertThrows(
+                DeleteCardDataAccessException.class,
+                () -> repo.deleteCard(deckId, otherCard, "owner"));
         assertTrue(repo.findCard(otherId, otherCard).isPresent());
     }
 

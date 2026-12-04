@@ -1,4 +1,4 @@
-//test
+// test
 package view;
 
 import interface_adapter.add_deck.AddDeckController;
@@ -23,26 +23,25 @@ public class AddDeckView extends JPanel {
         add(createButton);
         add(resultLabel);
 
-        createButton.addActionListener(event -> {
-            if (controller == null) {
-                throw new IllegalStateException(
-                        "Add Deck controller has not been configured."
-                );
-            }
+        createButton.addActionListener(
+                event -> {
+                    if (controller == null) {
+                        throw new IllegalStateException(
+                                "Add Deck controller has not been configured.");
+                    }
 
-            controller.execute(nameField.getText());
-        });
+                    controller.execute(nameField.getText());
+                });
 
-        viewModel.addPropertyChangeListener(event -> {
-            if (AddDeckViewModel.DECK_ADDED.equals(
-                    event.getPropertyName())) {
-                resultLabel.setText(viewModel.getMessage());
-                nameField.setText("");
-            } else if (AddDeckViewModel.ERROR.equals(
-                    event.getPropertyName())) {
-                resultLabel.setText(viewModel.getError());
-            }
-        });
+        viewModel.addPropertyChangeListener(
+                event -> {
+                    if (AddDeckViewModel.DECK_ADDED.equals(event.getPropertyName())) {
+                        resultLabel.setText(viewModel.getMessage());
+                        nameField.setText("");
+                    } else if (AddDeckViewModel.ERROR.equals(event.getPropertyName())) {
+                        resultLabel.setText(viewModel.getError());
+                    }
+                });
     }
 
     public void setAddDeckController(AddDeckController controller) {

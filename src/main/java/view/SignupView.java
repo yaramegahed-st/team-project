@@ -15,9 +15,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import view.style.Theme;
 
-/**
- * The View for the Signup Use Case.
- */
+/** The View for the Signup Use Case. */
 public class SignupView extends JPanel implements ActionListener, SignupViewModelListener {
 
     private final SignupViewModel signupViewModel;
@@ -39,12 +37,14 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
         final JLabel title = new JLabel(SignupViewModel.TITLE_LABEL);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        final LabelTextPanel usernameInfo = new LabelTextPanel(
-                new JLabel(SignupViewModel.USERNAME_LABEL), usernameInputField);
-        final LabelTextPanel passwordInfo = new LabelTextPanel(
-                new JLabel(SignupViewModel.PASSWORD_LABEL), passwordInputField);
-        final LabelTextPanel repeatPasswordInfo = new LabelTextPanel(
-                new JLabel(SignupViewModel.REPEAT_PASSWORD_LABEL), repeatPasswordInputField);
+        final LabelTextPanel usernameInfo =
+                new LabelTextPanel(new JLabel(SignupViewModel.USERNAME_LABEL), usernameInputField);
+        final LabelTextPanel passwordInfo =
+                new LabelTextPanel(new JLabel(SignupViewModel.PASSWORD_LABEL), passwordInputField);
+        final LabelTextPanel repeatPasswordInfo =
+                new LabelTextPanel(
+                        new JLabel(SignupViewModel.REPEAT_PASSWORD_LABEL),
+                        repeatPasswordInputField);
 
         final JPanel buttons = new JPanel();
         toLogin = new JButton(SignupViewModel.TO_LOGIN_BUTTON_LABEL);
@@ -64,21 +64,17 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
                             signupController.execute(
                                     currentState.getUsername(),
                                     currentState.getPassword(),
-                                    currentState.getRepeatPassword()
-                            );
-
+                                    currentState.getRepeatPassword());
                         }
                     }
-                }
-        );
+                });
 
         toLogin.addActionListener(
                 new ActionListener() {
                     public void actionPerformed(ActionEvent evt) {
                         signupController.switchToLoginView();
                     }
-                }
-        );
+                });
 
         cancel.addActionListener(this);
 
@@ -114,88 +110,106 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
         this.add(repeatPasswordInfo);
         this.add(buttons);
         add(Box.createVerticalGlue());
-        Theme.addListener(() -> AuthViewStyle.refresh(this, title, null,
-                new JLabel[]{usernameLabel, passwordLabel, repeatPasswordLabel},
-                new JTextField[]{usernameInputField, passwordInputField, repeatPasswordInputField},
-                new JButton[]{toLogin, signUp, cancel}));
+        Theme.addListener(
+                () ->
+                        AuthViewStyle.refresh(
+                                this,
+                                title,
+                                null,
+                                new JLabel[] {usernameLabel, passwordLabel, repeatPasswordLabel},
+                                new JTextField[] {
+                                    usernameInputField, passwordInputField, repeatPasswordInputField
+                                },
+                                new JButton[] {toLogin, signUp, cancel}));
     }
 
     private void addUsernameListener() {
-        usernameInputField.getDocument().addDocumentListener(new DocumentListener() {
+        usernameInputField
+                .getDocument()
+                .addDocumentListener(
+                        new DocumentListener() {
 
-            private void documentListenerHelper() {
-                final SignupState currentState = signupViewModel.getState();
-                currentState.setUsername(usernameInputField.getText());
-                signupViewModel.setState(currentState);
-            }
+                            private void documentListenerHelper() {
+                                final SignupState currentState = signupViewModel.getState();
+                                currentState.setUsername(usernameInputField.getText());
+                                signupViewModel.setState(currentState);
+                            }
 
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                documentListenerHelper();
-            }
+                            @Override
+                            public void insertUpdate(DocumentEvent e) {
+                                documentListenerHelper();
+                            }
 
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                documentListenerHelper();
-            }
+                            @Override
+                            public void removeUpdate(DocumentEvent e) {
+                                documentListenerHelper();
+                            }
 
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                documentListenerHelper();
-            }
-        });
+                            @Override
+                            public void changedUpdate(DocumentEvent e) {
+                                documentListenerHelper();
+                            }
+                        });
     }
 
     private void addPasswordListener() {
-        passwordInputField.getDocument().addDocumentListener(new DocumentListener() {
+        passwordInputField
+                .getDocument()
+                .addDocumentListener(
+                        new DocumentListener() {
 
-            private void documentListenerHelper() {
-                final SignupState currentState = signupViewModel.getState();
-                currentState.setPassword(new String(passwordInputField.getPassword()));
-                signupViewModel.setState(currentState);
-            }
+                            private void documentListenerHelper() {
+                                final SignupState currentState = signupViewModel.getState();
+                                currentState.setPassword(
+                                        new String(passwordInputField.getPassword()));
+                                signupViewModel.setState(currentState);
+                            }
 
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                documentListenerHelper();
-            }
+                            @Override
+                            public void insertUpdate(DocumentEvent e) {
+                                documentListenerHelper();
+                            }
 
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                documentListenerHelper();
-            }
+                            @Override
+                            public void removeUpdate(DocumentEvent e) {
+                                documentListenerHelper();
+                            }
 
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                documentListenerHelper();
-            }
-        });
+                            @Override
+                            public void changedUpdate(DocumentEvent e) {
+                                documentListenerHelper();
+                            }
+                        });
     }
 
     private void addRepeatPasswordListener() {
-        repeatPasswordInputField.getDocument().addDocumentListener(new DocumentListener() {
+        repeatPasswordInputField
+                .getDocument()
+                .addDocumentListener(
+                        new DocumentListener() {
 
-            private void documentListenerHelper() {
-                final SignupState currentState = signupViewModel.getState();
-                currentState.setRepeatPassword(new String(repeatPasswordInputField.getPassword()));
-                signupViewModel.setState(currentState);
-            }
+                            private void documentListenerHelper() {
+                                final SignupState currentState = signupViewModel.getState();
+                                currentState.setRepeatPassword(
+                                        new String(repeatPasswordInputField.getPassword()));
+                                signupViewModel.setState(currentState);
+                            }
 
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                documentListenerHelper();
-            }
+                            @Override
+                            public void insertUpdate(DocumentEvent e) {
+                                documentListenerHelper();
+                            }
 
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                documentListenerHelper();
-            }
+                            @Override
+                            public void removeUpdate(DocumentEvent e) {
+                                documentListenerHelper();
+                            }
 
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                documentListenerHelper();
-            }
-        });
+                            @Override
+                            public void changedUpdate(DocumentEvent e) {
+                                documentListenerHelper();
+                            }
+                        });
     }
 
     @Override

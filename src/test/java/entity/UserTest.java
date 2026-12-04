@@ -15,13 +15,15 @@ class UserTest {
 
     @Test
     void constructor_rejectsEmptyUsername() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> new User("", "pw"));
+        IllegalArgumentException e =
+                assertThrows(IllegalArgumentException.class, () -> new User("", "pw"));
         assertEquals("Username cannot be empty", e.getMessage());
     }
 
     @Test
     void constructor_rejectsEmptyPassword() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> new User("alice", ""));
+        IllegalArgumentException e =
+                assertThrows(IllegalArgumentException.class, () -> new User("alice", ""));
         assertEquals("Password cannot be empty", e.getMessage());
     }
 

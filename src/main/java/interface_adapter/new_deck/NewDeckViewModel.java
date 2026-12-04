@@ -10,11 +10,21 @@ public class NewDeckViewModel {
     private final List<NewDeckViewModelListener> listeners = new ArrayList<>();
     private NewDeckState state = new NewDeckState();
 
-    public NewDeckState getState() { return state; }
-    public void setState(NewDeckState state) { this.state = state; }
-    public void addListener(NewDeckViewModelListener l) { listeners.add(l); }
+    public NewDeckState getState() {
+        return state;
+    }
+
+    public void setState(NewDeckState state) {
+        this.state = state;
+    }
+
+    public void addListener(NewDeckViewModelListener l) {
+        listeners.add(l);
+    }
 
     public void notifyStateChanged() {
-        for (NewDeckViewModelListener l : listeners) l.stateChanged();
+        for (NewDeckViewModelListener l : listeners) {
+            l.stateChanged();
+        }
     }
 }

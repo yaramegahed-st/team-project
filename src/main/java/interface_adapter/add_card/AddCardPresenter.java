@@ -10,16 +10,15 @@ public class AddCardPresenter implements AddCardOutputBoundary {
         this.viewModel = viewModel;
     }
 
-@Override
+    @Override
     public void prepareSuccessView(AddCardOutputData outputData) {
         viewModel.setSuccess(
-            outputData.getCardId(), 
-            outputData.getDeckId(),
-            outputData.getTitle(),
-            outputData.getQuestion(), 
-            outputData.getAnswer(),
-            "Card added success"
-        );
+                outputData.getCardId(),
+                outputData.getDeckId(),
+                outputData.getTitle(),
+                outputData.getQuestion(),
+                outputData.getAnswer(),
+                "Card added success");
     }
 
     @Override

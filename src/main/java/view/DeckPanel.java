@@ -52,11 +52,14 @@ public class DeckPanel extends JPanel {
     private Integer deckId;
     private String deckName = "";
     private String originView = HomeViewModel.VIEW_NAME;
-    private Consumer<Integer> onEditCards;      // gets the position of the card to start on
+    private Consumer<Integer> onEditCards; // gets the position of the card to start on
 
-    private int sc(double v) { return (int) Math.round(v * s); }
+    private int sc(double v) {
+        return (int) Math.round(v * s);
+    }
 
-    private void styleAndFit(OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
+    private void styleAndFit(
+            OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
         label.setFont(f);
         label.setStrokeWidth((float) (strokeW * s));
         label.setShadowColor(new Color(0, 20, 40, 150));
@@ -83,23 +86,34 @@ public class DeckPanel extends JPanel {
         Font f1 = FontLoader.loadDamion((float) (26f * s));
         styleAndFit(titleFlash, 0.9, f1, 2, 3);
         titleFlash.setLocation(0, 0);
-        LabelHoverZoom.attach(titleFlash, f1, (float) (0.9 * s), sc(2), sc(3), sc(8), 1.08,
+        LabelHoverZoom.attach(
+                titleFlash,
+                f1,
+                (float) (0.9 * s),
+                sc(2),
+                sc(3),
+                sc(8),
+                1.08,
                 () -> viewManagerModel.navigate(HomeViewModel.VIEW_NAME, false));
 
         // --- Settings button (top-right) ---
         int iconSize = settingsSlot - sc(6);
         ImageIcon rawIcon = IconLoader.load("settings2.jpeg");
-        Image scaledIcon = rawIcon.getImage().getScaledInstance(iconSize, iconSize, Image.SCALE_SMOOTH);
+        Image scaledIcon =
+                rawIcon.getImage().getScaledInstance(iconSize, iconSize, Image.SCALE_SMOOTH);
         settingsButton = new SpinningIconButton(scaledIcon);
         settingsButton.setSize(settingsSlot, settingsSlot);
         settingsButton.setToolTipText("Settings");
-        settingsButton.setLocation(width - margin - settingsSlot,
+        settingsButton.setLocation(
+                width - margin - settingsSlot,
                 margin - lift + (titleFlash.getHeight() - settingsSlot) / 2);
-        settingsButton.addActionListener(e ->
-                viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
+        settingsButton.addActionListener(
+                e -> viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
 
-        int titleRowBottom = Math.max(titleFlash.getY() + titleFlash.getHeight(),
-                settingsButton.getY() + settingsButton.getHeight());
+        int titleRowBottom =
+                Math.max(
+                        titleFlash.getY() + titleFlash.getHeight(),
+                        settingsButton.getY() + settingsButton.getHeight());
 
         // --- Deck name (set in showDeck) ---
         heading = new OutlinedLabel(" ");
@@ -120,7 +134,7 @@ public class DeckPanel extends JPanel {
         viewW = boxW - 2;
         viewH = boxH - 2 - barH;
         previewH = (int) Math.round(boxH * 0.68);
-        previewW = (int) Math.round(previewH * 1.69);      // same proportions as the card in the editor
+        previewW = (int) Math.round(previewH * 1.69); // same proportions as the card in the editor
         previewGap = sc(24);
         previewStartX = sc(20);
         previewTopY = (viewH - previewH) / 2;
@@ -132,8 +146,11 @@ public class DeckPanel extends JPanel {
         previewBox.setOpaque(false);
         previewBox.setPreferredSize(new Dimension(viewW, viewH));
 
-        previewScroll = new JScrollPane(previewBox,
-                JScrollPane.VERTICAL_SCROLLBAR_NEVER, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        previewScroll =
+                new JScrollPane(
+                        previewBox,
+                        JScrollPane.VERTICAL_SCROLLBAR_NEVER,
+                        JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         previewScroll.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
         previewScroll.setBorder(null);
         previewScroll.setOpaque(false);
@@ -160,9 +177,12 @@ public class DeckPanel extends JPanel {
 
         editButton = new PillButton("Edit cards", buttonFont, Theme.pill(), (float) (0.6 * s));
         editButton.setBounds(width / 2 + sc(30), by, editW, bh);
-        editButton.addActionListener(e -> {
-            if (onEditCards != null) onEditCards.accept(0);
-        });
+        editButton.addActionListener(
+                e -> {
+                    if (onEditCards != null) {
+                        onEditCards.accept(0);
+                    }
+                });
 
         add(titleFlash);
         add(settingsButton);
@@ -179,10 +199,17 @@ public class DeckPanel extends JPanel {
     // ----- public API -----
 
     /** Called with the position (0-based) of the card the editor should open on. */
-    public void setOnEditCards(Consumer<Integer> c) { this.onEditCards = c; }
+    public void setOnEditCards(Consumer<Integer> c) {
+        this.onEditCards = c;
+    }
 
-    public Integer getDeckId()   { return deckId; }
-    public String getOriginView() { return originView; }
+    public Integer getDeckId() {
+        return deckId;
+    }
+
+    public String getOriginView() {
+        return originView;
+    }
 
     /** Shows a deck. originView is where Back returns to (the home screen or a folder). */
     public void showDeck(int deckId, String name, List<CardSummary> deckCards, String originView) {
@@ -190,10 +217,15 @@ public class DeckPanel extends JPanel {
     }
 
     /**
-     * Shows a deck. canEdit is false for someone who may only look at the deck: the button then reads
-     * "View cards" (and is hidden when there is nothing to view).
+     * Shows a deck. canEdit is false for someone who may only look at the deck: the button then
+     * reads "View cards" (and is hidden when there is nothing to view).
      */
-    public void showDeck(int deckId, String name, List<CardSummary> deckCards, String originView, boolean canEdit) {
+    public void showDeck(
+            int deckId,
+            String name,
+            List<CardSummary> deckCards,
+            String originView,
+            boolean canEdit) {
         this.deckId = deckId;
         this.originView = originView == null ? HomeViewModel.VIEW_NAME : originView;
         setDeckName(name);
@@ -204,13 +236,20 @@ public class DeckPanel extends JPanel {
         for (int i = 0; i < cards.size(); i++) {
             final int position = i;
             CardPreview preview = new CardPreview(i + 1, cards.get(i));
-            preview.setBounds(previewStartX + i * (previewW + previewGap), previewTopY, previewW, previewH);
-            preview.setOnOpen(() -> {
-                if (onEditCards != null) onEditCards.accept(position);
-            });
+            preview.setBounds(
+                    previewStartX + i * (previewW + previewGap), previewTopY, previewW, previewH);
+            preview.setOnOpen(
+                    () -> {
+                        if (onEditCards != null) {
+                            onEditCards.accept(position);
+                        }
+                    });
             previewBox.add(preview);
         }
-        int contentW = 2 * previewStartX + cards.size() * previewW + Math.max(0, cards.size() - 1) * previewGap;
+        int contentW =
+                2 * previewStartX
+                        + cards.size() * previewW
+                        + Math.max(0, cards.size() - 1) * previewGap;
         previewBox.setPreferredSize(new Dimension(Math.max(viewW, contentW), viewH));
         previewBox.revalidate();
         previewBox.repaint();
@@ -218,15 +257,21 @@ public class DeckPanel extends JPanel {
 
         boolean empty = cards.isEmpty();
         emptyLabel.setVisible(empty);
-        countLabel.setText(empty ? (canEdit ? "Press Add card to add your first card" : "This deck has no cards yet")
-                : cards.size() + (cards.size() == 1 ? " card" : " cards"));
+        countLabel.setText(
+                empty
+                        ? (canEdit
+                                ? "Press Add card to add your first card"
+                                : "This deck has no cards yet")
+                        : cards.size() + (cards.size() == 1 ? " card" : " cards"));
         editButton.setText(!canEdit ? "View cards" : empty ? "Add card" : "Edit cards");
         editButton.setVisible(canEdit || !empty);
     }
 
     /** Keeps the name in step when the deck is renamed elsewhere. */
     public void renameDeck(int id, String name) {
-        if (deckId != null && deckId == id) setDeckName(name);
+        if (deckId != null && deckId == id) {
+            setDeckName(name);
+        }
     }
 
     // ----- helpers -----
@@ -275,20 +320,39 @@ public class DeckPanel extends JPanel {
             this.number = number;
             this.card = card;
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            addMouseListener(new MouseAdapter() {
-                @Override public void mouseEntered(MouseEvent e) { hovering = true;  repaint(); }
-                @Override public void mouseExited(MouseEvent e)  { hovering = false; repaint(); }
-                @Override public void mouseClicked(MouseEvent e) { if (onOpen != null) onOpen.run(); }
-            });
+            addMouseListener(
+                    new MouseAdapter() {
+                        @Override
+                        public void mouseEntered(MouseEvent e) {
+                            hovering = true;
+                            repaint();
+                        }
+
+                        @Override
+                        public void mouseExited(MouseEvent e) {
+                            hovering = false;
+                            repaint();
+                        }
+
+                        @Override
+                        public void mouseClicked(MouseEvent e) {
+                            if (onOpen != null) {
+                                onOpen.run();
+                            }
+                        }
+                    });
         }
 
-        void setOnOpen(Runnable r) { this.onOpen = r; }
+        void setOnOpen(Runnable r) {
+            this.onOpen = r;
+        }
 
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            g2.setRenderingHint(
+                    RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             int w = getWidth();
             int h = getHeight();
 
@@ -327,8 +391,11 @@ public class DeckPanel extends JPanel {
             drawWrapped(g2, card.getAnswer(), textW, side, y + sc(4), 2);
         }
 
-        /** Draws centred text, wrapped to maxWidth, at most maxLines lines; returns the y below it. */
-        private int drawWrapped(Graphics2D g2, String text, int maxWidth, int x, int top, int maxLines) {
+        /**
+         * Draws centred text, wrapped to maxWidth, at most maxLines lines; returns the y below it.
+         */
+        private int drawWrapped(
+                Graphics2D g2, String text, int maxWidth, int x, int top, int maxLines) {
             FontMetrics fm = g2.getFontMetrics();
             List<String> lines = wrap(text.replace('\n', ' '), fm, maxWidth, maxLines);
             int y = top + fm.getAscent();
@@ -353,18 +420,25 @@ public class DeckPanel extends JPanel {
                 if (line.length() > 0) {
                     lines.add(line.toString());
                     line.setLength(0);
-                    if (lines.size() == maxLines) return ellipsize(lines, fm, maxWidth, true);
-                    i--;                       // try this word again on the new line
+                    if (lines.size() == maxLines) {
+                        return ellipsize(lines, fm, maxWidth, true);
+                    }
+                    i--; // try this word again on the new line
                 } else {
-                    lines.add(cut(words[i], fm, maxWidth));   // a single word wider than the card
-                    if (lines.size() == maxLines) return ellipsize(lines, fm, maxWidth, i < words.length - 1);
+                    lines.add(cut(words[i], fm, maxWidth)); // a single word wider than the card
+                    if (lines.size() == maxLines) {
+                        return ellipsize(lines, fm, maxWidth, i < words.length - 1);
+                    }
                 }
             }
-            if (line.length() > 0) lines.add(line.toString());
+            if (line.length() > 0) {
+                lines.add(line.toString());
+            }
             return lines;
         }
 
-        private List<String> ellipsize(List<String> lines, FontMetrics fm, int maxWidth, boolean more) {
+        private List<String> ellipsize(
+                List<String> lines, FontMetrics fm, int maxWidth, boolean more) {
             if (more && !lines.isEmpty()) {
                 int last = lines.size() - 1;
                 lines.set(last, cut(lines.get(last) + "\u2026", fm, maxWidth));
@@ -373,7 +447,9 @@ public class DeckPanel extends JPanel {
         }
 
         private String cut(String text, FontMetrics fm, int maxWidth) {
-            if (fm.stringWidth(text) <= maxWidth) return text;
+            if (fm.stringWidth(text) <= maxWidth) {
+                return text;
+            }
             String ellipsis = "\u2026";
             String t = text.endsWith(ellipsis) ? text.substring(0, text.length() - 1) : text;
             while (!t.isEmpty() && fm.stringWidth(t + ellipsis) > maxWidth) {

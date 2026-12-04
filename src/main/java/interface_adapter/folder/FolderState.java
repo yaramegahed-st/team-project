@@ -1,4 +1,5 @@
 package interface_adapter.folder;
+
 import interface_adapter.main.TileInfo;
 
 import java.util.ArrayList;

@@ -55,7 +55,13 @@ class LoginInteractorTest {
     private static class FakePresenter implements LoginOutputBoundary {
         LoginOutputData success;
         String error;
-        public void prepareSuccessView(LoginOutputData d) { success = d; }
-        public void prepareFailView(String e) { error = e; }
+
+        public void prepareSuccessView(LoginOutputData d) {
+            success = d;
+        }
+
+        public void prepareFailView(String e) {
+            error = e;
+        }
     }
 }

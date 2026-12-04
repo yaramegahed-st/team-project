@@ -11,8 +11,6 @@ public class AddCardController {
     }
 
     public void execute(int deckId, String title, String question, String answer) {
-        interactor.execute(
-                new AddCardInputData(deckId, title, question, answer)
-        );
+        interactor.execute(new AddCardInputData(deckId, title, question, answer));
     }
 }

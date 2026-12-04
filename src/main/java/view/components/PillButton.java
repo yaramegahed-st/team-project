@@ -26,24 +26,35 @@ public class PillButton extends JButton {
         setOpaque(false);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        addMouseListener(new MouseAdapter() {
-            @Override public void mouseEntered(MouseEvent e) { hovering = true;  repaint(); }
-            @Override public void mouseExited(MouseEvent e)  { hovering = false; repaint(); }
-        });
+        addMouseListener(
+                new MouseAdapter() {
+                    @Override
+                    public void mouseEntered(MouseEvent e) {
+                        hovering = true;
+                        repaint();
+                    }
+
+                    @Override
+                    public void mouseExited(MouseEvent e) {
+                        hovering = false;
+                        repaint();
+                    }
+                });
     }
 
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g2.setRenderingHint(
+                RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         int w = getWidth(), h = getHeight();
 
         // pill background, read from the theme every time it paints
         Color base = Theme.pill();
         g2.setColor(hovering ? base.brighter() : base);
-        g2.fillRoundRect(0, 0, w, h, h, h);                 // corner diameter = height gives fully rounded ends
+        g2.fillRoundRect(0, 0, w, h, h, h); // corner diameter = height gives fully rounded ends
 
         // centered text as a shape, so it can have an outline
         FontRenderContext frc = g2.getFontRenderContext();
@@ -54,7 +65,8 @@ public class PillButton extends JButton {
 
         // dark outline only in light mode (it would look heavy on a light pill)
         if (!Theme.isDark()) {
-            g2.setStroke(new BasicStroke(strokeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2.setStroke(
+                    new BasicStroke(strokeWidth, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.setColor(Color.BLACK);
             g2.draw(outline);
         }
