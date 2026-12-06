@@ -1,6 +1,8 @@
 package use_case.login;
 
-/** The output boundary for the Login Use Case. */
+/**
+ * The output boundary for the Login Use Case.
+ */
 public interface LoginOutputBoundary {
   /**
    * Prepares the success view for the Login Use Case.

@@ -41,7 +41,9 @@ public class EditDeckInteractor implements EditDeckInputBoundary {
         return;
       }
 
-      if (extracted(inputData, deck)) return;
+      if (extracted(inputData, deck)) {
+        return;
+      }
 
       dataAccess.renameDeck(deck.getId(), deck.getName(), username);
     } catch (EditDeckException exception) {

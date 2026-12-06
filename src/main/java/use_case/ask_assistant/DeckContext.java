@@ -3,7 +3,9 @@ package use_case.ask_assistant;
 import entity.Card;
 import entity.Deck;
 
-/** Writes a deck out as plain text for the assistant to read. */
+/**
+ * Writes a deck out as plain text for the assistant to read.
+ */
 final class DeckContext {
   /**
    * About 7,000 words: plenty for a study deck, and small enough to stay within the free usage
@@ -13,7 +15,8 @@ final class DeckContext {
 
   private static final int MAX_FIELD_CHARS = 1_000;
 
-  private DeckContext() {}
+  private DeckContext() {
+  }
 
   static String describe(Deck deck) {
     final int total = deck.getCards().size();

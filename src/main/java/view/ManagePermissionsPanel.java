@@ -130,7 +130,9 @@ public class ManagePermissionsPanel extends JPanel {
     applyTheme();
   }
 
-  /** The view manager adds this panel each time it is shown, so reload then. */
+  /**
+   * The view manager adds this panel each time it is shown, so reload then.
+   */
   @Override
   public void addNotify() {
     super.addNotify();
@@ -189,7 +191,9 @@ public class ManagePermissionsPanel extends JPanel {
     return text.substring(0, n) + "...";
   }
 
-  /** Draws four columns of text on one line, each clipped to its own column. */
+  /**
+   * Draws four columns of text on one line, each clipped to its own column.
+   */
   private void drawColumns(Graphics2D g2, int w, int h, String[] texts) {
     g2.setFont(rowFont);
     FontMetrics fm = g2.getFontMetrics();
@@ -204,7 +208,9 @@ public class ManagePermissionsPanel extends JPanel {
 
   // ----- small components -----
 
-  /** Asks for a new permission and saves it. Only the owner's rows offer this. */
+  /**
+   * Asks for a new permission and saves it. Only the owner's rows offer this.
+   */
   private void changePermission(ManagePermissionsViewModel.RowInfo row) {
     Window owner = SwingUtilities.getWindowAncestor(this);
     if (row.isPublic) {
@@ -240,7 +246,9 @@ public class ManagePermissionsPanel extends JPanel {
     controller.execute(); // reload the list from storage
   }
 
-  /** One deck: a rounded tile that stays visible against the container in both themes. */
+  /**
+   * One deck: a rounded tile that stays visible against the container in both themes.
+   */
   private final class RowPanel extends JComponent {
     private final ManagePermissionsViewModel.RowInfo row;
     private final String[] texts;
@@ -248,7 +256,7 @@ public class ManagePermissionsPanel extends JPanel {
 
     RowPanel(ManagePermissionsViewModel.RowInfo row) {
       this.row = row;
-      texts = new String[] {row.deckName, row.location, row.role, row.permission};
+      texts = new String[]{row.deckName, row.location, row.role, row.permission};
       setOpaque(false);
       Dimension d = new Dimension(10, sc(38));
       setPreferredSize(d);
@@ -323,7 +331,9 @@ public class ManagePermissionsPanel extends JPanel {
     }
   }
 
-  /** The column titles above the list. */
+  /**
+   * The column titles above the list.
+   */
   private final class Header extends JComponent {
     @Override
     protected void paintComponent(Graphics g) {
@@ -335,12 +345,14 @@ public class ManagePermissionsPanel extends JPanel {
           g2,
           getWidth(),
           getHeight(),
-          new String[] {"DECK", "LOCATION", "ROLE", "PERMISSION"});
+          new String[]{"DECK", "LOCATION", "ROLE", "PERMISSION"});
       g2.dispose();
     }
   }
 
-  /** Vertical list that is always as wide as the scroll pane's viewport. */
+  /**
+   * Vertical list that is always as wide as the scroll pane's viewport.
+   */
   private static final class ListPanel extends JPanel implements Scrollable {
     ListPanel() {
       setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -373,7 +385,9 @@ public class ManagePermissionsPanel extends JPanel {
     }
   }
 
-  /** The rounded container behind the list, in the same colours as the other screens' boxes. */
+  /**
+   * The rounded container behind the list, in the same colours as the other screens' boxes.
+   */
   private static final class RoundedBox extends JComponent {
     RoundedBox() {
       setOpaque(false);

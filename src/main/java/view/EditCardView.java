@@ -293,7 +293,9 @@ public class EditCardView extends JPanel {
 
   // ----- wiring -----
 
-  /** Lets this screen create cards, so new cards are written on the card itself. */
+  /**
+   * Lets this screen create cards, so new cards are written on the card itself.
+   */
   public void setAddCardController(AddCardController controller, AddCardViewModel addViewModel) {
     if (addCardViewModel != null) {
       addCardViewModel.removePropertyChangeListener(addListener);
@@ -304,7 +306,9 @@ public class EditCardView extends JPanel {
     updateChrome();
   }
 
-  /** Lets this screen delete the card on screen. */
+  /**
+   * Lets this screen delete the card on screen.
+   */
   public void setDeleteCardController(
       DeleteCardController controller, DeleteCardViewModel deleteViewModel) {
     if (deleteCardViewModel != null) {
@@ -316,7 +320,9 @@ public class EditCardView extends JPanel {
     updateChrome();
   }
 
-  /** What the "Back to deck" button does (normally: show the deck's card list again). */
+  /**
+   * What the "Back to deck" button does (normally: show the deck's card list again).
+   */
   public void setOnBack(Runnable r) {
     this.onBack = r;
   }
@@ -472,7 +478,9 @@ public class EditCardView extends JPanel {
     startNewCard();
   }
 
-  /** Asks for confirmation, then deletes the card on screen. */
+  /**
+   * Asks for confirmation, then deletes the card on screen.
+   */
   private void onDeleteCard() {
     if (editing
         || deleteCardController == null
@@ -492,7 +500,9 @@ public class EditCardView extends JPanel {
     }
   }
 
-  /** Throws away what was typed and goes back to the last saved text. */
+  /**
+   * Throws away what was typed and goes back to the last saved text.
+   */
   private void onCancel() {
     if (!editing) {
       return;
@@ -580,7 +590,9 @@ public class EditCardView extends JPanel {
 
   // ----- drawing the current face -----
 
-  /** While editing, remember what is typed on the side that is showing before it goes away. */
+  /**
+   * While editing, remember what is typed on the side that is showing before it goes away.
+   */
   private void captureVisibleText() {
     if (!editing) {
       return;
@@ -628,7 +640,9 @@ public class EditCardView extends JPanel {
     card.repaint();
   }
 
-  /** Buttons and the "Card 2 of 5" line that depend on what is on screen. */
+  /**
+   * Buttons and the "Card 2 of 5" line that depend on what is on screen.
+   */
   private void updateChrome() {
     cancelButton.setVisible(editing);
     addButton.setVisible(
@@ -658,7 +672,9 @@ public class EditCardView extends JPanel {
     recenterText();
   }
 
-  /** Keeps short text vertically centred in its area by padding the top of the text pane. */
+  /**
+   * Keeps short text vertically centred in its area by padding the top of the text pane.
+   */
   private void recenterText() {
     if (textRegion.width <= 0) {
       return;
@@ -706,7 +722,9 @@ public class EditCardView extends JPanel {
     repaint();
   }
 
-  /** The rounded card: background, and on the front a title with a divider line under it. */
+  /**
+   * The rounded card: background, and on the front a title with a divider line under it.
+   */
   private final class CardFace extends JPanel {
     CardFace() {
       setOpaque(false);

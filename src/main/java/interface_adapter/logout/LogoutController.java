@@ -2,7 +2,9 @@ package interface_adapter.logout;
 
 import use_case.logout.LogoutInputBoundary;
 
-/** The controller for the Logout Use Case. */
+/**
+ * The controller for the Logout Use Case.
+ */
 public class LogoutController {
 
   private LogoutInputBoundary logoutUseCaseInteractor;
@@ -11,7 +13,9 @@ public class LogoutController {
     this.logoutUseCaseInteractor = logoutUseCaseInteractor;
   }
 
-  /** Executes the Logout Use Case. */
+  /**
+   * Executes the Logout Use Case.
+   */
   public void execute() {
     logoutUseCaseInteractor.execute();
   }

@@ -23,7 +23,9 @@ public class SettingsPanel extends JPanel {
   private final OutlinedLabel heading;
   private final SettingsGroup[] groups = new SettingsGroup[3];
 
-  /** Hook for attaching an action to a settings row. */
+  /**
+   * Hook for attaching an action to a settings row.
+   */
   public void setRowAction(int group, int row, Runnable r) {
     groups[group].setAction(row, r);
   }

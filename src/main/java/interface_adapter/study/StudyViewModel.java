@@ -3,7 +3,9 @@ package interface_adapter.study;
 import java.util.ArrayList;
 import java.util.List;
 
-/** View model for the Study view. */
+/**
+ * View model for the Study view.
+ */
 public class StudyViewModel {
   public static final String VIEW_NAME = "study";
 

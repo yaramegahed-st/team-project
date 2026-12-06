@@ -1,6 +1,7 @@
 package interface_adapter.edit_deck;
 
 import java.util.function.Supplier;
+
 import use_case.edit_deck.EditDeckInputBoundary;
 import use_case.edit_deck.EditDeckInputData;
 

@@ -1,6 +1,8 @@
 package entity;
 
-/** One turn of the conversation with the assistant. */
+/**
+ * One turn of the conversation with the assistant.
+ */
 public class ChatMessage {
   public enum Role {
     USER,

@@ -6,9 +6,13 @@ public interface AskAssistantInputBoundary {
    */
   void execute(AskAssistantInputData inputData);
 
-  /** Forgets the conversation so far: the next question starts from scratch. */
+  /**
+   * Forgets the conversation so far: the next question starts from scratch.
+   */
   void startNewChat();
 
-  /** Looks up what the signed-in user can ask about, for the chooser. */
+  /**
+   * Looks up what the signed-in user can ask about, for the chooser.
+   */
   void loadOptions(AskAssistantOptionsInputData inputData);
 }

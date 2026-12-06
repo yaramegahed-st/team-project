@@ -82,7 +82,7 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
     final JLabel repeatPasswordLabel = (JLabel) repeatPasswordInfo.getComponent(0);
 
     applyStyle(title, usernameLabel, passwordLabel, repeatPasswordLabel);
-    for (JPanel info : new JPanel[] {usernameInfo, passwordInfo, repeatPasswordInfo}) {
+    for (JPanel info : new JPanel[]{usernameInfo, passwordInfo, repeatPasswordInfo}) {
       info.setOpaque(false);
       info.setMaximumSize(new Dimension(FIELD_MAX_WIDTH, FIELD_MAX_HEIGHT));
     }
@@ -104,11 +104,11 @@ public class SignupView extends JPanel implements ActionListener, SignupViewMode
                 this,
                 title,
                 null,
-                new JLabel[] {usernameLabel, passwordLabel, repeatPasswordLabel},
-                new JTextField[] {
+                new JLabel[]{usernameLabel, passwordLabel, repeatPasswordLabel},
+                new JTextField[]{
                     usernameInputField, passwordInputField, repeatPasswordInputField
                 },
-                new JButton[] {toLogin, signUp, cancel}));
+                new JButton[]{toLogin, signUp, cancel}));
   }
 
   private void applyStyle(JLabel title, JLabel usernameLabel,

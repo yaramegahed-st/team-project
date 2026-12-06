@@ -9,7 +9,9 @@ public class AddDeckInputData {
     this.deckName = deckName;
   }
 
-  /** The signed-in user creating the deck (null or blank if nobody is signed in). */
+  /**
+   * The signed-in user creating the deck (null or blank if nobody is signed in).
+   */
   public String getUsername() {
     return username;
   }

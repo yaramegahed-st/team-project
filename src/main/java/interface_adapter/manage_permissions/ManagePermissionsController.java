@@ -1,6 +1,7 @@
 package interface_adapter.manage_permissions;
 
 import java.util.function.Supplier;
+
 import use_case.manage_permissions.ManagePermissionsInputBoundary;
 import use_case.manage_permissions.ManagePermissionsInputData;
 

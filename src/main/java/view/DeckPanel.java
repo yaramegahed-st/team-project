@@ -198,7 +198,9 @@ public class DeckPanel extends JPanel {
 
   // ----- public API -----
 
-  /** Called with the position (0-based) of the card the editor should open on. */
+  /**
+   * Called with the position (0-based) of the card the editor should open on.
+   */
   public void setOnEditCards(Consumer<Integer> c) {
     this.onEditCards = c;
   }
@@ -211,7 +213,9 @@ public class DeckPanel extends JPanel {
     return originView;
   }
 
-  /** Shows a deck. originView is where Back returns to (the home screen or a folder). */
+  /**
+   * Shows a deck. originView is where Back returns to (the home screen or a folder).
+   */
   public void showDeck(int deckId, String name, List<CardSummary> deckCards, String originView) {
     showDeck(deckId, name, deckCards, originView, true);
   }
@@ -267,7 +271,9 @@ public class DeckPanel extends JPanel {
     editButton.setVisible(canEdit || !empty);
   }
 
-  /** Keeps the name in step when the deck is renamed elsewhere. */
+  /**
+   * Keeps the name in step when the deck is renamed elsewhere.
+   */
   public void renameDeck(int id, String name) {
     if (deckId != null && deckId == id) {
       setDeckName(name);
@@ -309,7 +315,9 @@ public class DeckPanel extends JPanel {
     repaint();
   }
 
-  /** A small version of the card: its number, the question, a divider and the answer. */
+  /**
+   * A small version of the card: its number, the question, a divider and the answer.
+   */
   private final class CardPreview extends JComponent {
     private final int number;
     private final CardSummary card;

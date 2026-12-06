@@ -2,7 +2,9 @@ package use_case.signup;
 
 import entity.User;
 
-/** DAO interface for the Signup Use Case. */
+/**
+ * DAO interface for the Signup Use Case.
+ */
 public interface SignupUserDataAccessInterface {
 
   /**

@@ -15,7 +15,9 @@ public class AskAssistantInputData {
     this.deckId = deckId;
   }
 
-  /** The signed-in user asking (null or blank if nobody is signed in). */
+  /**
+   * The signed-in user asking (null or blank if nobody is signed in).
+   */
   public String getUsername() {
     return username;
   }

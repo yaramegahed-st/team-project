@@ -16,7 +16,9 @@ public class DeckDialogs {
 
   private static final String CANCEL = "Cancel";
 
-  /** What the Create dialog returns. */
+  /**
+   * What the Create dialog returns.
+   */
   public static class NewDeck {
     public final String name;
     public final boolean isPublic;
@@ -96,7 +98,10 @@ public class DeckDialogs {
   }
 
   // ---------- Access dialog ----------
-  /** Returns the permission the user typed, or null if cancelled. */
+
+  /**
+   * Returns the permission the user typed, or null if cancelled.
+   */
   public static String showAccess(Window owner) {
     JDialog dialog = new JDialog(owner, "Access deck", Dialog.ModalityType.APPLICATION_MODAL);
     final String[] result = {null};
@@ -134,6 +139,7 @@ public class DeckDialogs {
   }
 
   // ---------- Set permission dialog ----------
+
   /**
    * Asks for the permission of a private deck. Returns the permission typed, or null if
    * cancelled.
@@ -216,7 +222,9 @@ public class DeckDialogs {
     return row;
   }
 
-  /** Red (off) / green (on) switch like the mockup. */
+  /**
+   * Red (off) / green (on) switch like the mockup.
+   */
   private static class ToggleSwitch extends JComponent {
     private boolean on = false;
     private Runnable onChange;

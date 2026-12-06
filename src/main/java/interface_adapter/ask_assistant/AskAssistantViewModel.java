@@ -43,7 +43,9 @@ public class AskAssistantViewModel {
     fireChanged();
   }
 
-  /** The decks the user can choose to ask about. */
+  /**
+   * The decks the user can choose to ask about.
+   */
   public synchronized List<OptionInfo> getOptions() {
     return new ArrayList<>(options);
   }
@@ -57,12 +59,16 @@ public class AskAssistantViewModel {
     fireChanged();
   }
 
-  /** A copy of the messages so far, oldest first. */
+  /**
+   * A copy of the messages so far, oldest first.
+   */
   public synchronized List<ChatBubble> getMessages() {
     return new ArrayList<>(messages);
   }
 
-  /** True while the assistant is working on an answer. */
+  /**
+   * True while the assistant is working on an answer.
+   */
   public synchronized boolean isWaiting() {
     return waiting;
   }
@@ -91,7 +97,9 @@ public class AskAssistantViewModel {
     support.firePropertyChange(CHAT_CHANGED, null, newVersion); // old value null: always fires
   }
 
-  /** One entry in the chooser: a deck the user can ask about. */
+  /**
+   * One entry in the chooser: a deck the user can ask about.
+   */
   public static class OptionInfo {
     private final int id;
     private final String name;

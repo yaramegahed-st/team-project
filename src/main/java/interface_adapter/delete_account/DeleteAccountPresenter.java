@@ -8,7 +8,9 @@ import interface_adapter.login.LoginViewModel;
 import use_case.delete_account.DeleteAccountOutputBoundary;
 import use_case.delete_account.DeleteAccountOutputData;
 
-/** The Presenter for the Delete Account Use Case. */
+/**
+ * The Presenter for the Delete Account Use Case.
+ */
 public class DeleteAccountPresenter implements DeleteAccountOutputBoundary {
   private final ViewManagerModel viewManagerModel;
   private final LoggedInViewModel loggedInViewModel;

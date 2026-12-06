@@ -16,7 +16,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.function.Consumer;
 
-/** The home screen. Navigation goes through the ViewManagerModel. */
+/**
+ * The home screen. Navigation goes through the ViewManagerModel.
+ */
 public class MainPanel extends JPanel {
   private static final double BASE_W = 651.0;
   private static final double BASE_H = 394.0;
@@ -459,7 +461,9 @@ public class MainPanel extends JPanel {
     tileBox.repaint();
   }
 
-  /** The deck tiles (not folders) on this screen, in display order. */
+  /**
+   * The deck tiles (not folders) on this screen, in display order.
+   */
   public java.util.List<TileButton> getDeckTiles() {
     java.util.List<TileButton> decks = new java.util.ArrayList<>();
     for (TileButton t : tiles) {
@@ -470,7 +474,9 @@ public class MainPanel extends JPanel {
     return decks;
   }
 
-  /** Updates the name on a deck's tile after the deck has been renamed. */
+  /**
+   * Updates the name on a deck's tile after the deck has been renamed.
+   */
   public void renameDeck(int deckId, String name) {
     for (TileButton t : tiles) {
       if (t.getDeckId() != null && t.getDeckId() == deckId) {
@@ -479,7 +485,9 @@ public class MainPanel extends JPanel {
     }
   }
 
-  /** True while this tile is still on the home screen (false once it has been deleted). */
+  /**
+   * True while this tile is still on the home screen (false once it has been deleted).
+   */
   public boolean hasTile(TileButton tile) {
     return tiles.contains(tile);
   }
@@ -495,7 +503,9 @@ public class MainPanel extends JPanel {
     tile.setPermission(info.permission);
   }
 
-  /** Adds a tile for a deck that was loaded from storage. */
+  /**
+   * Adds a tile for a deck that was loaded from storage.
+   */
   public void addSavedDeck(int deckId, String name, boolean isPublic, String permission) {
     TileButton tile = addTile(name, true);
     tile.setDeckId(deckId);
@@ -503,7 +513,9 @@ public class MainPanel extends JPanel {
     tile.setPermission(permission);
   }
 
-  /** Removes every tile (decks and folders), e.g. when a different user logs in or out. */
+  /**
+   * Removes every tile (decks and folders), e.g. when a different user logs in or out.
+   */
   public void clearTiles() {
     for (TileButton t : tiles) {
       tileBox.remove(t);

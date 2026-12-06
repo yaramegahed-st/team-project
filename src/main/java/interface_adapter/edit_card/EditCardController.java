@@ -1,6 +1,7 @@
 package interface_adapter.edit_card;
 
 import java.util.function.Supplier;
+
 import use_case.edit_card.EditCardInputBoundary;
 import use_case.edit_card.EditCardInputData;
 

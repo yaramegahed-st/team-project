@@ -13,7 +13,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 
-/** One folder's contents. Each folder gets its own instance, registered under its own view name. */
+/**
+ * One folder's contents. Each folder gets its own instance, registered under its own view name.
+ */
 public class FolderPanel extends JPanel {
   private static final double BASE_W = 651.0;
   private static final double BASE_H = 394.0;
@@ -208,7 +210,9 @@ public class FolderPanel extends JPanel {
     addSavedDeck(deckId, info.name, info.isPublic, info.permission);
   }
 
-  /** Adds a deck tile, for a new deck or one loaded from storage. */
+  /**
+   * Adds a deck tile, for a new deck or one loaded from storage.
+   */
   public void addSavedDeck(int deckId, String name, boolean isPublic, String permission) {
     TileButton tile = new TileButton(name, tileFont, (float) (0.8 * dim));
     tile.setKind("Deck");
@@ -231,7 +235,9 @@ public class FolderPanel extends JPanel {
                 new Rectangle(0, 0, tile.getWidth(), tile.getHeight())));
   }
 
-  /** Removes every deck tile, e.g. when a different user logs in or out. */
+  /**
+   * Removes every deck tile, e.g. when a different user logs in or out.
+   */
   public void clearTiles() {
     for (TileButton t : tiles) {
       tileBox.remove(t);
@@ -240,7 +246,9 @@ public class FolderPanel extends JPanel {
     layoutTiles();
   }
 
-  /** The deck tiles (not folders) on this screen, in display order. */
+  /**
+   * The deck tiles (not folders) on this screen, in display order.
+   */
   public java.util.List<TileButton> getDeckTiles() {
     java.util.List<TileButton> decks = new java.util.ArrayList<>();
     for (TileButton t : tiles) {
@@ -251,7 +259,9 @@ public class FolderPanel extends JPanel {
     return decks;
   }
 
-  /** Updates the name on a deck's tile after the deck has been renamed. */
+  /**
+   * Updates the name on a deck's tile after the deck has been renamed.
+   */
   public void renameDeck(int deckId, String name) {
     for (TileButton t : tiles) {
       if (t.getDeckId() != null && t.getDeckId() == deckId) {
@@ -260,7 +270,9 @@ public class FolderPanel extends JPanel {
     }
   }
 
-  /** Names of the decks in this folder, in display order. */
+  /**
+   * Names of the decks in this folder, in display order.
+   */
   public java.util.List<String> getDeckNames() {
     java.util.List<String> names = new ArrayList<>();
     for (TileButton t : tiles) {

@@ -3,7 +3,9 @@ package interface_adapter.free_access_decks;
 import java.util.ArrayList;
 import java.util.List;
 
-/** View model for the Free Access Decks view. */
+/**
+ * View model for the Free Access Decks view.
+ */
 public class FreeAccessViewModel {
   public static final String VIEW_NAME = "free access";
 

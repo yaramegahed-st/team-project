@@ -29,7 +29,9 @@ public class AddDeckInteractor implements AddDeckInputBoundary {
 
       // notify presenter new deck was un successful
       deck = getDeck(inputData, deckId, owner);
-      if (deck == null) return;
+      if (deck == null) {
+        return;
+      }
 
       dataAccess.saveDeck(deck);
     } catch (AddDeckDataAccessInterfaceException exception) {

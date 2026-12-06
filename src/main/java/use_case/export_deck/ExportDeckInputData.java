@@ -11,7 +11,9 @@ public class ExportDeckInputData {
     this.filePath = filePath;
   }
 
-  /** The signed-in user exporting the deck (null or blank if nobody is signed in). */
+  /**
+   * The signed-in user exporting the deck (null or blank if nobody is signed in).
+   */
   public String getUsername() {
     return username;
   }

@@ -3,7 +3,9 @@ package interface_adapter.new_deck;
 import java.util.ArrayList;
 import java.util.List;
 
-/** View model for the New Deck view. */
+/**
+ * View model for the New Deck view.
+ */
 public class NewDeckViewModel {
   public static final String VIEW_NAME = "new deck";
 

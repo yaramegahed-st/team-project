@@ -2,7 +2,9 @@ package use_case.login;
 
 import entity.User;
 
-/** DAO interface for the Login Use Case. */
+/**
+ * DAO interface for the Login Use Case.
+ */
 public interface LoginUserDataAccessInterface {
 
   /**
@@ -28,7 +30,9 @@ public interface LoginUserDataAccessInterface {
    */
   User get(String username);
 
-  /** Renames an existing user and returns false if the new username is already taken. */
+  /**
+   * Renames an existing user and returns false if the new username is already taken.
+   */
   boolean changeUsername(String currentUsername, User updatedUser);
 
   void setCurrentUsername(String name);

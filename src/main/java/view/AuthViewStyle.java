@@ -7,9 +7,12 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
-/** Shared styling for the login and sign-up forms. */
+/**
+ * Shared styling for the login and sign-up forms.
+ */
 final class AuthViewStyle {
-  private AuthViewStyle() {}
+  private AuthViewStyle() {
+  }
 
   static void style(JPanel panel, JLabel title, JLabel... labels) {
     panel.setBackground(Theme.background());

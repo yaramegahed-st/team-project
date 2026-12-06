@@ -20,9 +20,9 @@ public final class TimedAssistantGateway implements AskAssistantDataAccessInterf
 
   @Override
   public AssistantReply ask(
-    String prompt,
-    String previousConversationId,
-    String deckContext) {
+      String prompt,
+      String previousConversationId,
+      String deckContext) {
 
     final long start = System.nanoTime();
 
@@ -32,7 +32,7 @@ public final class TimedAssistantGateway implements AskAssistantDataAccessInterf
       final long elapsedMillis = (System.nanoTime() - start) / 1000000;
 
       LOGGER.info(
-        "Assistant request finished in " + elapsedMillis + " ms"
+          "Assistant request finished in " + elapsedMillis + " ms"
       );
     }
   }

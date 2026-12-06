@@ -14,7 +14,9 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-/** The View for when the user is logged into the program. */
+/**
+ * The View for when the user is logged into the program.
+ */
 public class LoggedInView extends JPanel implements ActionListener, LoggedInViewModelListener {
 
   private final LoggedInViewModel loggedInViewModel;
@@ -119,14 +121,18 @@ public class LoggedInView extends JPanel implements ActionListener, LoggedInView
     this.changePasswordController = changePasswordController;
   }
 
-  /** The logged-in state was updated. */
+  /**
+   * The logged-in state was updated.
+   */
   @Override
   public void stateChanged() {
     LoggedInState state = loggedInViewModel.getState();
     username.setText(state.getUsername());
   }
 
-  /** A password change attempt occurred. */
+  /**
+   * A password change attempt occurred.
+   */
   @Override
   public void passwordChanged() {
     LoggedInState state = loggedInViewModel.getState();

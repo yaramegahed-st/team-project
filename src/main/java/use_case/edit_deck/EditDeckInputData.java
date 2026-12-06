@@ -11,7 +11,9 @@ public class EditDeckInputData {
     this.name = name;
   }
 
-  /** The signed-in user renaming the deck (null or blank if nobody is signed in). */
+  /**
+   * The signed-in user renaming the deck (null or blank if nobody is signed in).
+   */
   public String getUsername() {
     return username;
   }

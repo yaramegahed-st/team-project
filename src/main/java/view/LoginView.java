@@ -6,6 +6,7 @@ import interface_adapter.login.LoginController;
 import interface_adapter.login.LoginState;
 import interface_adapter.login.LoginViewModel;
 import interface_adapter.login.LoginViewModelListener;
+
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -21,9 +22,12 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+
 import view.style.Theme;
 
-/** The View for when the user is logging into the program. */
+/**
+ * The View for when the user is logging into the program.
+ */
 public class LoginView extends JPanel implements ActionListener, LoginViewModelListener {
 
   private final LoginViewModel loginViewModel;
@@ -41,7 +45,7 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
   /**
    * Builds the login screen.
    *
-   * @param loginViewModel the state and listeners of this screen
+   * @param loginViewModel   the state and listeners of this screen
    * @param viewManagerModel used to go back to the Accounts screen
    */
   public LoginView(LoginViewModel loginViewModel, ViewManagerModel viewManagerModel) {
@@ -162,9 +166,9 @@ public class LoginView extends JPanel implements ActionListener, LoginViewModelL
                 this,
                 title,
                 loginErrorField,
-                new JLabel[] {usernameLabel, passwordLabel},
-                new JTextField[] {usernameInputField, passwordInputField},
-                new JButton[] {logIn, cancel}));
+                new JLabel[]{usernameLabel, passwordLabel},
+                new JTextField[]{usernameInputField, passwordInputField},
+                new JButton[]{logIn, cancel}));
   }
 
   /**

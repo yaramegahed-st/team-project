@@ -205,7 +205,9 @@ public class AppBuilder {
     return this;
   }
 
-  /** MainPanel is the home screen: it replaces the old HomeView. */
+  /**
+   * MainPanel is the home screen: it replaces the old HomeView.
+   */
   public AppBuilder addHomeView() {
     mainPanel = new MainPanel(W, viewManagerModel, newDeckViewModel);
     viewManager.register(HomeViewModel.VIEW_NAME, mainPanel);
@@ -400,12 +402,15 @@ public class AppBuilder {
           }
 
           @Override
-          public void passwordChanged() {}
+          public void passwordChanged() {
+          }
         });
     return this;
   }
 
-  /** Rebuilds the Explore page: every public deck, whoever owns it. */
+  /**
+   * Rebuilds the Explore page: every public deck, whoever owns it.
+   */
   private void refreshExplorePanel() {
     freeAccessPanel.clearDecks();
     for (Deck deck : deckRepository.findAllDecks()) {
@@ -415,7 +420,9 @@ public class AppBuilder {
     }
   }
 
-  /** Fills the home screen, the folders and the Explore page from the saved decks and folders. */
+  /**
+   * Fills the home screen, the folders and the Explore page from the saved decks and folders.
+   */
   private void reloadDecksForCurrentUser() {
     mainPanel.clearTiles();
     temporaryWiring.resetFolders();
@@ -612,7 +619,9 @@ public class AppBuilder {
     return this;
   }
 
-  /** Opens a deck from its tile: shows its cards as previews, with an Edit cards button. */
+  /**
+   * Opens a deck from its tile: shows its cards as previews, with an Edit cards button.
+   */
   private void openDeck(TileButton tile) {
     Integer deckId = tile.getDeckId();
     Optional<Deck> found = deckId == null ? Optional.empty() : deckRepository.findDeck(deckId);
@@ -640,7 +649,9 @@ public class AppBuilder {
     return list;
   }
 
-  /** Edit cards (or a card preview) was clicked: open the card editor on that card. */
+  /**
+   * Edit cards (or a card preview) was clicked: open the card editor on that card.
+   */
   private void editCards(int startIndex) {
     Integer deckId = deckPanel.getDeckId();
     Optional<Deck> found = deckId == null ? Optional.empty() : deckRepository.findDeck(deckId);
@@ -656,7 +667,9 @@ public class AppBuilder {
     viewManagerModel.navigate(EditCardViewModel.VIEW_NAME, true);
   }
 
-  /** Back from the card editor: show the deck's cards again, with any changes. */
+  /**
+   * Back from the card editor: show the deck's cards again, with any changes.
+   */
   private void backToDeckPanel() {
     Integer deckId = deckPanel.getDeckId();
     Optional<Deck> found = deckId == null ? Optional.empty() : deckRepository.findDeck(deckId);
@@ -841,7 +854,9 @@ public class AppBuilder {
 
   private Rectangle windowedBounds;
 
-  /** toggle = true flips the current state; false only leaves full screen. */
+  /**
+   * toggle = true flips the current state; false only leaves full screen.
+   */
   private void setFullScreen(JFrame frame, boolean toggle) {
     final GraphicsDevice device =
         GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();

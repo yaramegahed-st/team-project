@@ -3,7 +3,9 @@ package use_case.signup;
 import entity.User;
 import entity.UserFactory;
 
-/** The Signup Interactor. */
+/**
+ * The Signup Interactor.
+ */
 public class SignupInteractor implements SignupInputBoundary {
   private final SignupUserDataAccessInterface userDataAccessObject;
   private final SignupOutputBoundary userPresenter;

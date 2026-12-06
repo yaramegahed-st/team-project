@@ -25,14 +25,14 @@ public final class LabelHoverZoom {
    * Call after the label is styled, sized and positioned. Base values must match what you gave
    * the label.
    *
-   * @param label the label to animate
-   * @param baseFont the label's resting font
-   * @param baseStroke the label's resting outline width
+   * @param label       the label to animate
+   * @param baseFont    the label's resting font
+   * @param baseStroke  the label's resting outline width
    * @param baseShadowX the label's resting horizontal shadow offset
    * @param baseShadowY the label's resting vertical shadow offset
-   * @param basePad the label's resting padding
-   * @param hoverScale how much bigger the label gets while hovered
-   * @param onClick what to do when the label is clicked, or null for nothing
+   * @param basePad     the label's resting padding
+   * @param hoverScale  how much bigger the label gets while hovered
+   * @param onClick     what to do when the label is clicked, or null for nothing
    */
   public static void attach(
       OutlinedLabel label,

@@ -9,6 +9,7 @@ import java.awt.font.TextLayout;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Path2D;
 import java.util.function.Consumer;
+
 import view.style.Theme;
 
 public class PromptBar extends JPanel {
@@ -144,7 +145,9 @@ public class PromptBar extends JPanel {
     g2.dispose();
   }
 
-  /** Small round button: a "+" (white disc) or a check (white ring). */
+  /**
+   * Small round button: a "+" (white disc) or a check (white ring).
+   */
   private static class IconButton extends JComponent {
     private final boolean check;
     private boolean hover = false;

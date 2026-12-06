@@ -13,7 +13,9 @@ public class ManagePermissionsViewModel {
   private List<RowInfo> rows = new ArrayList<>();
   private String error = "";
 
-  /** One line of the list, already formatted for display. */
+  /**
+   * One line of the list, already formatted for display.
+   */
   public static class RowInfo {
     public final int deckId;
     public final boolean isPublic;

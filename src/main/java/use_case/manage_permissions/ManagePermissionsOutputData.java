@@ -13,14 +13,18 @@ public class ManagePermissionsOutputData {
     return rows;
   }
 
-  /** How the signed-in user can reach a deck. */
+  /**
+   * How the signed-in user can reach a deck.
+   */
   public enum Role {
     OWNER,
     EDITOR,
     MEMBER
   }
 
-  /** One deck and how the signed-in user can reach it. Plain data, no entities. */
+  /**
+   * One deck and how the signed-in user can reach it. Plain data, no entities.
+   */
   public static class Row {
     private final int deckId;
     private final String deckName;

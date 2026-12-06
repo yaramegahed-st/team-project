@@ -1,6 +1,7 @@
 package interface_adapter.add_card;
 
 import java.util.function.Supplier;
+
 import use_case.add_card.AddCardInputBoundary;
 import use_case.add_card.AddCardInputData;
 

@@ -55,7 +55,9 @@ public class ScaledView extends JPanel {
     JPopupMenu.setDefaultLightWeightPopupEnabled(false);
   }
 
-  /** Install this as the frame's glass pane: frame.setGlassPane(view.glassPane()). */
+  /**
+   * Install this as the frame's glass pane: frame.setGlassPane(view.glassPane()).
+   */
   public JComponent glassPane() {
     return glass;
   }
@@ -73,7 +75,9 @@ public class ScaledView extends JPanel {
     return (int) Math.round((getHeight() - baseH * scale()) / 2);
   }
 
-  /** A point in this view's coordinates -> the same point in base-size (content) coordinates. */
+  /**
+   * A point in this view's coordinates -> the same point in base-size (content) coordinates.
+   */
   private Point toContent(Point p) {
     double k = scale();
     return new Point(
@@ -107,6 +111,7 @@ public class ScaledView extends JPanel {
   }
 
   // ---- popup menus ----
+
   /**
    * Like menu.show(invoker, x, y), but where the scaled picture really is. Falls back to a normal
    * show.
@@ -125,7 +130,9 @@ public class ScaledView extends JPanel {
         sv.offsetY() + (int) Math.round(p.y * k));
   }
 
-  /** Opens the menu upward from the top-left of the invoker (the popup itself is not scaled). */
+  /**
+   * Opens the menu upward from the top-left of the invoker (the popup itself is not scaled).
+   */
   public static void showPopupAbove(JPopupMenu menu, Component invoker) {
     ScaledView sv = (ScaledView) SwingUtilities.getAncestorOfClass(ScaledView.class, invoker);
     if (sv == null) {
@@ -141,7 +148,10 @@ public class ScaledView extends JPanel {
   }
 
   // ---- mouse ----
-  /** Transparent layer over the frame that forwards mouse events to the content, un-scaled. */
+
+  /**
+   * Transparent layer over the frame that forwards mouse events to the content, un-scaled.
+   */
   private final class GlassPane extends JComponent
       implements MouseListener, MouseMotionListener, MouseWheelListener {
     private Component pressTarget;
@@ -154,7 +164,9 @@ public class ScaledView extends JPanel {
       addMouseWheelListener(this);
     }
 
-    /** The component under the mouse, or null if it is outside the picture. */
+    /**
+     * The component under the mouse, or null if it is outside the picture.
+     */
     private Component deepestAt(MouseEvent e) {
       Point p = toContent(SwingUtilities.convertPoint(this, e.getPoint(), ScaledView.this));
       if (p.x < 0 || p.y < 0 || p.x >= baseW || p.y >= baseH) {
@@ -243,7 +255,8 @@ public class ScaledView extends JPanel {
     }
 
     @Override
-    public void mouseClicked(MouseEvent e) {} // sent from mouseReleased instead
+    public void mouseClicked(MouseEvent e) {
+    } // sent from mouseReleased instead
 
     @Override
     public void mouseEntered(MouseEvent e) {
