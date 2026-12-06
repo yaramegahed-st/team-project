@@ -125,7 +125,9 @@ public class TemporaryWiring {
     // Assistant use case.
   }
 
-  /** Set by AppBuilder: what to do when the user clicks a deck tile. */
+  /**
+   * Set by AppBuilder: what to do when the user clicks a deck tile.
+   */
   public void setOnDeckOpened(java.util.function.Consumer<TileButton> c) {
     this.onDeckOpened = c;
   }
@@ -138,12 +140,16 @@ public class TemporaryWiring {
     this.deckExporter = exporter;
   }
 
-  /** Set by AppBuilder: how to get the cards of a deck, for Study Mode. */
+  /**
+   * Set by AppBuilder: how to get the cards of a deck, for Study Mode.
+   */
   public void setCardLookup(java.util.function.Function<Integer, List<CardSummary>> lookup) {
     this.cardsOfDeck = lookup;
   }
 
-  /** Set by AppBuilder: saves a new folder with this name and returns its stored id. */
+  /**
+   * Set by AppBuilder: saves a new folder with this name and returns its stored id.
+   */
   public void setFolderCreator(java.util.function.Function<String, Integer> creator) {
     this.folderCreator = creator;
   }
@@ -163,7 +169,9 @@ public class TemporaryWiring {
     this.folderDeleter = deleter;
   }
 
-  /** Set by AppBuilder: saves a deck's new public/private setting (throws if not allowed). */
+  /**
+   * Set by AppBuilder: saves a deck's new public/private setting (throws if not allowed).
+   */
   public void setAccessChanger(DeckAccessHandler changer) {
     this.accessChanger = changer;
   }
@@ -219,14 +227,18 @@ public class TemporaryWiring {
     }
   }
 
-  /** Puts a folder that was loaded from storage on the home screen. */
+  /**
+   * Puts a folder that was loaded from storage on the home screen.
+   */
   public void addSavedFolder(int folderId, String name) {
     TileButton tile = mainPanel.addFolder(name);
     folderIds.put(tile, folderId);
     folderViewNameFor(tile); // build its panel now, so saved decks can be added to it
   }
 
-  /** Puts a deck that was loaded from storage inside the saved folder with this id. */
+  /**
+   * Puts a deck that was loaded from storage inside the saved folder with this id.
+   */
   public void addSavedDeckToFolder(
       int folderId, int deckId, String name, boolean isPublic, String permission) {
     String viewName = viewNameByFolderId.get(folderId);
@@ -236,7 +248,9 @@ public class TemporaryWiring {
     }
   }
 
-  /** A deck was renamed: update its tile on the home screen and in every folder. */
+  /**
+   * A deck was renamed: update its tile on the home screen and in every folder.
+   */
   public void renameDeck(int deckId, String name) {
     mainPanel.renameDeck(deckId, name);
     for (FolderPanel panel : folderPanels.values()) {
@@ -303,6 +317,7 @@ public class TemporaryWiring {
   }
 
   // ----- export flow -----
+
   /**
    * Export Deck: pick a deck (home screen or a folder), then choose where to save it as a CSV
    * file.
@@ -366,14 +381,19 @@ public class TemporaryWiring {
     return downloads.isDirectory() ? downloads : null;
   }
 
-  /** A deck name made safe to use as a file name. */
+  /**
+   * A deck name made safe to use as a file name.
+   */
   static String safeFileName(String name) {
     String cleaned = name == null ? "" : name.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
     return cleaned.isEmpty() ? "deck" : cleaned;
   }
 
   // ----- study flow -----
-  /** One deck the user can study, and where it lives. toString() is what the picker shows. */
+
+  /**
+   * One deck the user can study, and where it lives. toString() is what the picker shows.
+   */
   private static final class StudyChoice {
     final int deckId;
     final String deckName;
@@ -391,7 +411,9 @@ public class TemporaryWiring {
     }
   }
 
-  /** Every deck on the home screen, then every deck inside each folder that still exists. */
+  /**
+   * Every deck on the home screen, then every deck inside each folder that still exists.
+   */
   private List<StudyChoice> collectStudyChoices() {
     List<StudyChoice> choices = new java.util.ArrayList<>();
     for (TileButton deck : mainPanel.getDeckTiles()) {
@@ -504,7 +526,9 @@ public class TemporaryWiring {
     }
   }
 
-  /** "1, 3, 5-8" -> [1, 3, 5, 6, 7, 8]; null if anything is invalid or out of range. */
+  /**
+   * "1, 3, 5-8" -> [1, 3, 5, 6, 7, 8]; null if anything is invalid or out of range.
+   */
   static List<Integer> parsePositions(String input, int total) {
     java.util.Set<Integer> result = new java.util.LinkedHashSet<>();
     try {

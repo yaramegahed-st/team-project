@@ -9,7 +9,9 @@ public class JoinDeckInputData {
     this.permission = permission;
   }
 
-  /** The signed-in user joining the deck (null or blank if nobody is signed in). */
+  /**
+   * The signed-in user joining the deck (null or blank if nobody is signed in).
+   */
   public String getUsername() {
     return username;
   }

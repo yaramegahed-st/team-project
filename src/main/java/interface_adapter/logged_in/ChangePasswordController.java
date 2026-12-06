@@ -3,7 +3,9 @@ package interface_adapter.logged_in;
 import use_case.change_password.ChangePasswordInputBoundary;
 import use_case.change_password.ChangePasswordInputData;
 
-/** Controller for the Change Password Use Case. */
+/**
+ * Controller for the Change Password Use Case.
+ */
 public class ChangePasswordController {
   private final ChangePasswordInputBoundary userChangePasswordUseCaseInteractor;
 

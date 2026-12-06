@@ -12,6 +12,8 @@ public interface ManagePermissionsDataAccessInterface {
    */
   List<Deck> findDecksVisibleTo(String username);
 
-  /** The folders this user created (used to turn a deck's folder id into a folder name). */
+  /**
+   * The folders this user created (used to turn a deck's folder id into a folder name).
+   */
   List<Folder> findFoldersByOwner(String owner);
 }

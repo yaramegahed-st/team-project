@@ -244,17 +244,19 @@ final class MathRenderer {
     SYMBOLS.put("bigotimes", new Sym("\u2A02", OP, false));
   }
 
-  private MathRenderer() {}
+  private MathRenderer() {
+  }
 
   // ================================================================================
   // public entry point
   // ================================================================================
+
   /**
    * Lays out one formula.
    *
-   * @param latex the LaTeX between the dollar signs
+   * @param latex   the LaTeX between the dollar signs
    * @param display true for a formula on its own line (limits go above and below big operators)
-   * @param size the font size in pixels of the text around it
+   * @param size    the font size in pixels of the text around it
    */
   static Box render(String latex, boolean display, float size) {
     try {
@@ -279,7 +281,7 @@ final class MathRenderer {
                       .getAvailableFontFamilyNames()));
       family = Font.SERIF;
       for (String candidate :
-          new String[] {
+          new String[]{
               "STIXGeneral",
               "STIX Two Text",
               "Cambria Math",
@@ -324,7 +326,10 @@ final class MathRenderer {
   // ================================================================================
   // boxes: every piece of a formula knows its size and how to draw itself
   // ================================================================================
-  /** A piece of a formula. y is always the baseline; ascent and descent are measured from it. */
+
+  /**
+   * A piece of a formula. y is always the baseline; ascent and descent are measured from it.
+   */
   abstract static class Box {
     float width;
     float ascent;
@@ -395,7 +400,9 @@ final class MathRenderer {
     }
   }
 
-  /** A base with a superscript and/or a subscript to its right. */
+  /**
+   * A base with a superscript and/or a subscript to its right.
+   */
   private static final class ScriptBox extends Box {
     final Box base;
     final Box sup;
@@ -439,7 +446,9 @@ final class MathRenderer {
     }
   }
 
-  /** A base with something centred above and/or below it (limits of a sum, \overset, ...). */
+  /**
+   * A base with something centred above and/or below it (limits of a sum, \overset, ...).
+   */
   private static final class LimitBox extends Box {
     final Box base;
     final Box upper;
@@ -556,7 +565,9 @@ final class MathRenderer {
     }
   }
 
-  /** A big symbol (sum, product, integral) centred on the maths axis. */
+  /**
+   * A big symbol (sum, product, integral) centred on the maths axis.
+   */
   private static final class BigOpBox extends Box {
     final TextBox glyph;
     final float offset;
@@ -663,8 +674,7 @@ final class MathRenderer {
                   y + inner.descent + 0.1f * e));
           break;
         case HAT:
-        case CHECK:
-        {
+        case CHECK: {
           final float sign = kind == HAT ? 1f : -1f;
           final float base = top - (sign > 0 ? 0.07f : 0.2f) * e;
           final Path2D hat = new Path2D.Float();
@@ -674,8 +684,7 @@ final class MathRenderer {
           g.draw(hat);
           break;
         }
-        case VEC:
-        {
+        case VEC: {
           final float ay = top - 0.13f * e;
           final float half = Math.max(halfWidth, 0.17f * e);
           g.draw(new Line2D.Float(cx - half, ay, cx + half, ay));
@@ -687,8 +696,7 @@ final class MathRenderer {
                   cx + half, ay, cx + half - 0.07f * e, ay + 0.05f * e));
           break;
         }
-        case TILDE:
-        {
+        case TILDE: {
           final float ty = top - 0.15f * e;
           final Path2D tilde = new Path2D.Float();
           tilde.moveTo(cx - halfWidth, ty + 0.03f * e);
@@ -710,8 +718,7 @@ final class MathRenderer {
           break;
         }
         case DOT:
-        case DDOT:
-        {
+        case DDOT: {
           final float r = Math.max(0.9f, 0.045f * e);
           final float dy = top - 0.14f * e;
           final float spread = kind == DDOT ? 0.075f * e : 0f;
@@ -728,7 +735,9 @@ final class MathRenderer {
     }
   }
 
-  /** Rows and columns: matrices, cases and aligned equations. */
+  /**
+   * Rows and columns: matrices, cases and aligned equations.
+   */
   private static final class GridBox extends Box {
     static final int CENTER = 0;
     static final int LEFT = 1;
@@ -1265,8 +1274,7 @@ final class MathRenderer {
         case "frac":
         case "dfrac":
         case "tfrac":
-        case "cfrac":
-        {
+        case "cfrac": {
           final float inner =
               Math.max(
                   size * (name.equals("dfrac") ? 0.95f : 0.84f),
@@ -1277,16 +1285,14 @@ final class MathRenderer {
         }
         case "binom":
         case "dbinom":
-        case "tbinom":
-        {
+        case "tbinom": {
           final float inner = Math.max(size * 0.84f, baseSize * 0.5f);
           final Box a = parseSizedArg(inner);
           final Box b = parseSizedArg(inner);
           return new Atom(
               new DelimBox(new FracBox(a, b, e, false), "(", ")", e), ORD);
         }
-        case "sqrt":
-        {
+        case "sqrt": {
           Box index = null;
           skipSpaces();
           if (i < n && s.charAt(i) == '[') {
@@ -1302,8 +1308,7 @@ final class MathRenderer {
           final Box body = parseArg();
           return new Atom(new SqrtBox(body, index, e), ORD);
         }
-        case "left":
-        {
+        case "left": {
           final String open = readDelimiter();
           final HBox inner = parseList();
           String close = ".";
@@ -1324,8 +1329,7 @@ final class MathRenderer {
         case "biggr":
         case "Bigg":
         case "Biggl":
-        case "Biggr":
-        {
+        case "Biggr": {
           final String delim = readDelimiter();
           final float factor =
               name.startsWith("bigg")
@@ -1371,8 +1375,7 @@ final class MathRenderer {
         case "mathcal":
         case "mathscr":
           return styled(ITALIC, ORD);
-        case "mathbb":
-        {
+        case "mathbb": {
           final String raw = readRawGroup().trim();
           final String blackboard = blackboard(raw);
           return new Atom(new TextBox(blackboard, ROMAN, size, true), ORD);
@@ -1401,14 +1404,12 @@ final class MathRenderer {
         case "underline":
           return accent(AccentBox.UNDER, true);
         case "overset":
-        case "stackrel":
-        {
+        case "stackrel": {
           final Box top = parseSizedArg(Math.max(size * 0.7f, baseSize * 0.45f));
           final Box base = parseArg();
           return new Atom(new LimitBox(base, top, null, e), REL);
         }
-        case "underset":
-        {
+        case "underset": {
           final Box bottom = parseSizedArg(Math.max(size * 0.7f, baseSize * 0.45f));
           final Box base = parseArg();
           return new Atom(new LimitBox(base, null, bottom, e), ORD);
@@ -1481,7 +1482,9 @@ final class MathRenderer {
       return new Atom(new AccentBox(inner, kind, wide, size), ORD);
     }
 
-    /** \mathrm{...}, \mathbf{...}: the group is typeset in another style. */
+    /**
+     * \mathrm{...}, \mathbf{...}: the group is typeset in another style.
+     */
     private Atom styled(int newStyle, int kind) {
       final int old = style;
       style = newStyle;
@@ -1616,7 +1619,9 @@ final class MathRenderer {
 
     // ----- arguments and small helpers -----
 
-    /** One {group} or one single token. */
+    /**
+     * One {group} or one single token.
+     */
     private Box parseArg() {
       skipSpaces();
       if (i >= n) {
@@ -1655,7 +1660,9 @@ final class MathRenderer {
       return p;
     }
 
-    /** The text of the next {group}, braces matched, as written. */
+    /**
+     * The text of the next {group}, braces matched, as written.
+     */
     private String readRawGroup() {
       skipSpaces();
       if (i >= n) {

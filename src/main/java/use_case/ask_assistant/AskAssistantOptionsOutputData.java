@@ -2,7 +2,9 @@ package use_case.ask_assistant;
 
 import java.util.List;
 
-/** What the user can pick to ask the assistant about (just what the chooser needs to show). */
+/**
+ * What the user can pick to ask the assistant about (just what the chooser needs to show).
+ */
 public class AskAssistantOptionsOutputData {
   private final List<Option> options;
 
@@ -14,7 +16,9 @@ public class AskAssistantOptionsOutputData {
     return options;
   }
 
-  /** One choice in the chooser. */
+  /**
+   * One choice in the chooser.
+   */
   public static class Option {
     private final int id;
     private final String name;

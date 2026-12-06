@@ -8,7 +8,9 @@ import java.awt.font.FontRenderContext;
 import java.awt.font.TextLayout;
 import java.awt.geom.AffineTransform;
 
-/** The colored rounded-rectangle buttons of the study view: white text with a dark outline. */
+/**
+ * The colored rounded-rectangle buttons of the study view: white text with a dark outline.
+ */
 public class StudyButton extends JButton {
   private final Font font;
   private final float strokeWidth;

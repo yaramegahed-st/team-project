@@ -16,7 +16,9 @@ public class AddCardInputData {
     this.answer = answer;
   }
 
-  /** The signed-in user adding the card (null or blank if nobody is signed in). */
+  /**
+   * The signed-in user adding the card (null or blank if nobody is signed in).
+   */
   public String getUsername() {
     return username;
   }

@@ -7,7 +7,9 @@ public class ManagePermissionsInputData {
     this.username = username;
   }
 
-  /** The signed-in user (null or blank if nobody is signed in). */
+  /**
+   * The signed-in user (null or blank if nobody is signed in).
+   */
   public String getUsername() {
     return username;
   }

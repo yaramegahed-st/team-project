@@ -27,7 +27,9 @@ public class FolderViewModel {
     }
   }
 
-  /** Transitional: only needed while there is still one FolderPanel per folder. */
+  /**
+   * Transitional: only needed while there is still one FolderPanel per folder.
+   */
   public static String viewNameFor(int folderId) {
     return "folder:" + folderId;
   }

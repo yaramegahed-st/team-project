@@ -1,6 +1,8 @@
 package interface_adapter.ask_assistant;
 
-/** One bubble in the conversation. Immutable. */
+/**
+ * One bubble in the conversation. Immutable.
+ */
 public final class ChatBubble {
   public enum Role { USER, ASSISTANT, ERROR }
 

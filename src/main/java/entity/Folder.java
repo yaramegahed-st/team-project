@@ -1,6 +1,8 @@
 package entity;
 
-/** A home-screen folder. Belongs to one user and holds decks (see Deck.getFolderId()). */
+/**
+ * A home-screen folder. Belongs to one user and holds decks (see Deck.getFolderId()).
+ */
 public class Folder {
   private final int id;
   private final String owner;

@@ -3,7 +3,9 @@ package interface_adapter.main;
 import java.util.ArrayList;
 import java.util.List;
 
-/** View model information for the Home view. */
+/**
+ * View model information for the Home view.
+ */
 public class MainViewModel {
   public static final String VIEW_NAME = "home";
 

@@ -29,7 +29,9 @@ import com.google.gson.GsonBuilder;
 import java.io.*;
 import java.util.*;
 
-/** DAO for deck repository data implemented using a File to persist the data. */
+/**
+ * DAO for deck repository data implemented using a File to persist the data.
+ */
 public class FileDeckRepository
     implements AddCardDataAccessInterface,
     EditCardDataAccessInterface,
@@ -365,14 +367,18 @@ public class FileDeckRepository
 
   // ----- listing, access and folders (used by the home screen) -----
 
-  /** Every stored deck, ordered by id. */
+  /**
+   * Every stored deck, ordered by id.
+   */
   public List<Deck> findAllDecks() {
     List<Deck> all = new ArrayList<>(inmemoryDecks.values());
     all.sort(Comparator.comparingInt(Deck::getId));
     return all;
   }
 
-  /** Saves whether a deck is public, and the permission code if it is private. */
+  /**
+   * Saves whether a deck is public, and the permission code if it is private.
+   */
   public void setAccess(int deckId, boolean isPublic, String permission) {
     Deck stored = inmemoryDecks.get(deckId);
     if (stored == null) {
@@ -382,7 +388,9 @@ public class FileDeckRepository
     save();
   }
 
-  /** Changes a deck's access (public, or private with a permission code). Only the owner may. */
+  /**
+   * Changes a deck's access (public, or private with a permission code). Only the owner may.
+   */
   public void changeAccess(
       int deckId, boolean isPublic, String permission, String actingUsername) {
     Deck stored = inmemoryDecks.get(deckId);
@@ -453,7 +461,9 @@ public class FileDeckRepository
     }
   }
 
-  /** Saves which folder a deck is in (null = the home screen). */
+  /**
+   * Saves which folder a deck is in (null = the home screen).
+   */
   public void setDeckFolder(int deckId, Integer folderId) {
     Deck stored = inmemoryDecks.get(deckId);
     if (stored == null) {
@@ -466,7 +476,9 @@ public class FileDeckRepository
     save();
   }
 
-  /** Creates and saves a new folder for this user. */
+  /**
+   * Creates and saves a new folder for this user.
+   */
   public Folder createFolder(String owner, String name) {
     Folder folder = new Folder(nextFolderId++, owner, name);
     inmemoryFolders.put(folder.getId(), folder);
@@ -474,7 +486,9 @@ public class FileDeckRepository
     return folder;
   }
 
-  /** Permanently deletes a deck. Only its owner may. A deck that is already gone is ignored. */
+  /**
+   * Permanently deletes a deck. Only its owner may. A deck that is already gone is ignored.
+   */
   public void deleteDeck(int deckId, String actingUsername) {
     Deck stored = inmemoryDecks.get(deckId);
     if (stored == null) {
@@ -493,7 +507,9 @@ public class FileDeckRepository
     throw new DeckPermissionException("Only the owner can delete this deck.");
   }
 
-  /** Permanently deletes a folder and every deck inside it. Only the folder's owner may. */
+  /**
+   * Permanently deletes a folder and every deck inside it. Only the folder's owner may.
+   */
   public void deleteFolder(int folderId, String actingUsername) {
     Folder folder = inmemoryFolders.get(folderId);
     if (folder == null) {
@@ -509,7 +525,9 @@ public class FileDeckRepository
     save();
   }
 
-  /** The folders this user has created, ordered by id. */
+  /**
+   * The folders this user has created, ordered by id.
+   */
   public List<Folder> findFoldersByOwner(String owner) {
     List<Folder> mine = new ArrayList<>();
     for (Folder folder : inmemoryFolders.values()) {

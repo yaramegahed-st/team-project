@@ -35,7 +35,10 @@ import java.util.Locale;
  * <p>The conversation lives on Google's side: every reply carries an id, and sending that id with
  * the next question ("previous_interaction_id") is how Gemini remembers what was said.
  */
-/** Talks to Gemini. {@link AskAssistantDataAccessObject} adds the deck lookups on top of it. */
+
+/**
+ * Talks to Gemini. {@link AskAssistantDataAccessObject} adds the deck lookups on top of it.
+ */
 public class GeminiAssistantGateway {
   static final String DEFAULT_ENDPOINT =
       "https://generativelanguage.googleapis.com/v1beta/interactions";
@@ -48,13 +51,19 @@ public class GeminiAssistantGateway {
    */
   private static final String[] MODELS = {"gemini-4-hydrogen", "gemini-3.1-flash-lite"};
 
-  /** How many times one model is tried before moving on to the next, when it says it is busy. */
+  /**
+   * How many times one model is tried before moving on to the next, when it says it is busy.
+   */
   private static final int ATTEMPTS_PER_MODEL = 2;
 
-  /** Pins the response format; the same header Google's own REST examples send. */
+  /**
+   * Pins the response format; the same header Google's own REST examples send.
+   */
   private static final String API_REVISION = "2026-05-20";
 
-  /** Chat answers should be quick, so ask the model not to think for long. */
+  /**
+   * Chat answers should be quick, so ask the model not to think for long.
+   */
   private static final String THINKING_LEVEL = "low";
 
   private static final String KEY_ENV_VARIABLE = "GEMINI_API_KEY";
@@ -258,7 +267,9 @@ public class GeminiAssistantGateway {
     return "Gemini couldn't handle that request (error " + status + ")." + suffix;
   }
 
-  /** The "error.message" text Google puts in failed responses, or "" if there isn't one. */
+  /**
+   * The "error.message" text Google puts in failed responses, or "" if there isn't one.
+   */
   private String errorMessageIn(String body) {
     try {
       final JsonObject root = gson.fromJson(body, JsonObject.class);

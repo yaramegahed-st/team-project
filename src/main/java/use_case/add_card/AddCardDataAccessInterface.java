@@ -15,7 +15,7 @@ public interface AddCardDataAccessInterface {
   /**
    * Checks whether a user may add, edit and delete cards in a deck.
    *
-   * @param deckId the ID of the deck
+   * @param deckId   the ID of the deck
    * @param username the user asking
    * @return true if the user owns the deck, edits it, or joined it with its permission
    */
@@ -31,8 +31,8 @@ public interface AddCardDataAccessInterface {
   /**
    * Saves the card to the database.
    *
-   * @param deckId the ID of the deck to which the card belongs
-   * @param card the card to be saved
+   * @param deckId         the ID of the deck to which the card belongs
+   * @param card           the card to be saved
    * @param actingUsername the user adding the card; must have permission to edit the deck
    * @throws AddCardPermissionException if the user may not edit the deck
    */

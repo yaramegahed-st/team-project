@@ -1,6 +1,7 @@
 package interface_adapter.delete_card;
 
 import java.util.function.Supplier;
+
 import use_case.delete_card.DeleteCardInputBoundary;
 import use_case.delete_card.DeleteCardInputData;
 

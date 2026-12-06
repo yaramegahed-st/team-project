@@ -16,7 +16,9 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.function.Consumer;
 
-/** Lists the public decks. */
+/**
+ * Lists the public decks.
+ */
 public class FreeAccessDecksPanel extends JPanel {
   private static final double BASE_W = 651.0;
   private static final double BASE_H = 394.0;
@@ -184,7 +186,9 @@ public class FreeAccessDecksPanel extends JPanel {
     layoutTiles();
   }
 
-  /** Removes every tile, so the page can be rebuilt from the saved decks. */
+  /**
+   * Removes every tile, so the page can be rebuilt from the saved decks.
+   */
   public void clearDecks() {
     for (TileButton t : tiles) {
       tileBox.remove(t);

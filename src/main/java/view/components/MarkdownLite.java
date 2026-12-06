@@ -21,14 +21,18 @@ public final class MarkdownLite {
   private static final int CODE = 4;
   private static final int MATH = 8;
 
-  /** Stands in for a formula in the text; the formula itself is attached to it as a graphic. */
+  /**
+   * Stands in for a formula in the text; the formula itself is attached to it as a graphic.
+   */
   static final char FORMULA = '\uFFFC';
 
   private static final Pattern HEADING = Pattern.compile("^\\s{0,3}#{1,6}\\s+(.*)$");
   private static final Pattern BULLET = Pattern.compile("^(\\s*)[-*+]\\s+(.*)$");
   private static final Pattern RULE = Pattern.compile("^\\s*([-*_])(\\s*\\1){2,}\\s*$");
 
-  /** The text with the Markdown marks removed, and the same text carrying its fonts. */
+  /**
+   * The text with the Markdown marks removed, and the same text carrying its fonts.
+   */
   public static final class Parsed {
     public final String text;
     public final AttributedString attributed;
@@ -57,7 +61,9 @@ public final class MarkdownLite {
     this.mathSize = base.getSize2D();
   }
 
-  /** The text exactly as typed, in the base font (used for what the user wrote). */
+  /**
+   * The text exactly as typed, in the base font (used for what the user wrote).
+   */
   public Parsed plain(String text) {
     return build(text, new ArrayList<>(), new ArrayList<>());
   }
@@ -80,7 +86,7 @@ public final class MarkdownLite {
         final int start = out.length();
         out.append(line);
         if (out.length() > start) {
-          spans.add(new int[] {start, out.length(), CODE});
+          spans.add(new int[]{start, out.length(), CODE});
         }
         out.append('\n');
         lastWasBlank = false;
@@ -187,7 +193,7 @@ public final class MarkdownLite {
     graphics.add(new MathGraphic(box, display));
     final int start = out.length();
     out.append(FORMULA);
-    spans.add(new int[] {start, start + 1, MATH, graphics.size() - 1});
+    spans.add(new int[]{start, start + 1, MATH, graphics.size() - 1});
   }
 
   private Parsed build(String text, List<int[]> spans, List<GraphicAttribute> formulas) {
@@ -253,7 +259,7 @@ public final class MarkdownLite {
           flush(out, runStart, mask, spans);
           final int start = out.length();
           out.append(s, i + 1, close);
-          spans.add(new int[] {start, out.length(), mask | CODE});
+          spans.add(new int[]{start, out.length(), mask | CODE});
           i = close + 1;
           runStart = out.length();
           continue;
@@ -288,7 +294,9 @@ public final class MarkdownLite {
     flush(out, runStart, mask, spans);
   }
 
-  /** If a formula starts at index i of s, returns the index just after it; otherwise -1. */
+  /**
+   * If a formula starts at index i of s, returns the index just after it; otherwise -1.
+   */
   private static int mathAt(String s, int i) {
     final int n = s.length();
     if (s.startsWith("\\(", i)) {
@@ -321,7 +329,9 @@ public final class MarkdownLite {
     return -1;
   }
 
-  /** The LaTeX between the delimiters of the formula found by mathAt. */
+  /**
+   * The LaTeX between the delimiters of the formula found by mathAt.
+   */
   private static String mathBody(String s, int start, int end) {
     final int open = s.startsWith("$$", start) || s.startsWith("\\(", start) ? 2 : 1;
     return s.substring(start + open, end - open).trim();
@@ -329,7 +339,7 @@ public final class MarkdownLite {
 
   private static void flush(StringBuilder out, int runStart, int mask, List<int[]> spans) {
     if (mask != 0 && out.length() > runStart) {
-      spans.add(new int[] {runStart, out.length(), mask});
+      spans.add(new int[]{runStart, out.length(), mask});
     }
   }
 }

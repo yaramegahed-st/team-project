@@ -84,7 +84,9 @@ public class AskAssistantInteractor implements AskAssistantInputBoundary {
     presenter.prepareOptionsView(new AskAssistantOptionsOutputData(options));
   }
 
-  /** The deck's cards as text, after checking that the user is allowed to use this deck. */
+  /**
+   * The deck's cards as text, after checking that the user is allowed to use this deck.
+   */
   private String readDeck(int deckId, String username) {
     final Optional<Deck> found = dataAccess.findDeck(deckId);
     if (found.isEmpty()) {

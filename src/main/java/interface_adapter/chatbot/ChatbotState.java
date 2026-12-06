@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ChatbotState {
-  /** One line of the conversation, ready to display. */
+  /**
+   * One line of the conversation, ready to display.
+   */
   public static class Message {
     public final boolean fromUser;
     public final String text;

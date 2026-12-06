@@ -1,6 +1,7 @@
 package interface_adapter.join_deck;
 
 import java.util.function.Supplier;
+
 import use_case.join_deck.JoinDeckInputBoundary;
 import use_case.join_deck.JoinDeckInputData;
 

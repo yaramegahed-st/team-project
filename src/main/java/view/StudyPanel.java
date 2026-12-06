@@ -163,7 +163,9 @@ public class StudyPanel extends JPanel {
     refresh();
   }
 
-  /** Call before navigating to this view: the deck's chosen cards, in the order to study them. */
+  /**
+   * Call before navigating to this view: the deck's chosen cards, in the order to study them.
+   */
   public void startSession(int deckId, String deckName, String mode, List<CardSummary> cards) {
     this.deckId = deckId;
     this.deckName = deckName == null ? "" : deckName;
@@ -266,7 +268,9 @@ public class StudyPanel extends JPanel {
     card.repaint();
   }
 
-  /** What the card face shows right now. */
+  /**
+   * What the card face shows right now.
+   */
   private String faceText() {
     if (finished) {
       int total = allCardsInPlay.size();
@@ -289,7 +293,9 @@ public class StudyPanel extends JPanel {
     repaint();
   }
 
-  /** The rounded card with outlined white text, like the study mockup. */
+  /**
+   * The rounded card with outlined white text, like the study mockup.
+   */
   private final class StudyCard extends JComponent {
     @Override
     protected void paintComponent(Graphics g) {
@@ -319,7 +325,9 @@ public class StudyPanel extends JPanel {
       g2.dispose();
     }
 
-    /** Wraps the text to the area, shrinking the font until it fits, and centres it. */
+    /**
+     * Wraps the text to the area, shrinking the font until it fits, and centres it.
+     */
     private void drawBody(Graphics2D g2, String text, Rectangle area) {
       float size = cardFont.getSize2D();
       float min = (float) (11f * dim);
@@ -342,7 +350,9 @@ public class StudyPanel extends JPanel {
       g2.setClip(oldClip);
     }
 
-    /** White text with a dark outline, centred on cx, its top at y. */
+    /**
+     * White text with a dark outline, centred on cx, its top at y.
+     */
     private void drawOutlined(
         Graphics2D g2, String text, Font font, float cx, int y, boolean unused) {
       if (text.isEmpty()) {

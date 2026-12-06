@@ -43,7 +43,9 @@ public class ChatbotPanel extends JPanel {
       {"Explain something", "Explain spaced repetition like I'm new to it."},
   };
 
-  /** Suggestions once a deck is chosen. */
+  /**
+   * Suggestions once a deck is chosen.
+   */
   private static final String[][] DECK_SUGGESTIONS = {
       {
           "Quiz me on this deck",
@@ -248,7 +250,9 @@ public class ChatbotPanel extends JPanel {
     applyTheme();
   }
 
-  /** Connects the screen to the Ask Assistant use case (called by AppBuilder). */
+  /**
+   * Connects the screen to the Ask Assistant use case (called by AppBuilder).
+   */
   public void setAssistant(AskAssistantController controller, AskAssistantViewModel viewModel) {
     this.controller = controller;
     this.viewModel = viewModel;
@@ -260,7 +264,9 @@ public class ChatbotPanel extends JPanel {
     controller.loadDecks();
   }
 
-  /** Sends a question, exactly as if it had been typed in the prompt bar and submitted. */
+  /**
+   * Sends a question, exactly as if it had been typed in the prompt bar and submitted.
+   */
   public void submit(String text) {
     final String prompt = text == null ? "" : text.trim();
     if (prompt.isEmpty() || waiting) {
@@ -319,7 +325,9 @@ public class ChatbotPanel extends JPanel {
     }
   }
 
-  /** chat = false: the empty screen; chat = true: the conversation screen. */
+  /**
+   * chat = false: the empty screen; chat = true: the conversation screen.
+   */
   private void showMode(boolean chat) {
     chatScreen = chat;
     heading.setVisible(!chat);
@@ -528,13 +536,15 @@ public class ChatbotPanel extends JPanel {
         final int triH = Math.max(3, (int) (triW * 0.6));
         final int ty = (h - triH) / 2;
         g2.fillPolygon(
-            new int[] {tx, tx + triW, tx + triW / 2}, new int[] {ty, ty, ty + triH}, 3);
+            new int[]{tx, tx + triW, tx + triW / 2}, new int[]{ty, ty, ty + triH}, 3);
       }
       g2.dispose();
     }
   }
 
-  /** A slim scroll bar with no arrow buttons: just a rounded thumb. */
+  /**
+   * A slim scroll bar with no arrow buttons: just a rounded thumb.
+   */
   private static class ThinScrollBarUI extends BasicScrollBarUI {
     @Override
     protected JButton createDecreaseButton(int orientation) {

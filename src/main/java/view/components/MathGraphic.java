@@ -17,7 +17,9 @@ final class MathGraphic extends GraphicAttribute {
     this.display = display;
   }
 
-  /** True for a formula on its own line, which is centred. */
+  /**
+   * True for a formula on its own line, which is centred.
+   */
   boolean isDisplay() {
     return display;
   }

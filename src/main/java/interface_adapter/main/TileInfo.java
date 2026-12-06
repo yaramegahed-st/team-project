@@ -1,6 +1,8 @@
 package interface_adapter.main;
 
-/** What the Home view needs to draw one tile. Plain data, no entities. */
+/**
+ * What the Home view needs to draw one tile. Plain data, no entities.
+ */
 public class TileInfo {
   private final int id;
   private final String name;

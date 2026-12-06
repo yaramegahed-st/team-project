@@ -13,7 +13,9 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** DAO for user data implemented using a File to persist the data. */
+/**
+ * DAO for user data implemented using a File to persist the data.
+ */
 public class FileUserDataAccessObject
     implements SignupUserDataAccessInterface,
     LoginUserDataAccessInterface,
@@ -32,7 +34,7 @@ public class FileUserDataAccessObject
   /**
    * Construct this DAO for saving to and reading from a local file.
    *
-   * @param csvPath the path of the file to save to
+   * @param csvPath     the path of the file to save to
    * @param userFactory factory for creating user objects
    * @throws RuntimeException if there is an IOException when accessing the file
    */

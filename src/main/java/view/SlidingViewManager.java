@@ -62,7 +62,9 @@ public class SlidingViewManager implements ViewManagerModelListener {
     slide(next, forward);
   }
 
-  /** forward = true: the new view arrives from the right; false: from the left. */
+  /**
+   * forward = true: the new view arrives from the right; false: from the left.
+   */
   private void slide(JPanel next, boolean forward) {
     animating = true;
 

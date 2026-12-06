@@ -11,7 +11,9 @@ public class DeleteCardInputData {
     this.cardId = cardId;
   }
 
-  /** The signed-in user deleting the card (null or blank if nobody is signed in). */
+  /**
+   * The signed-in user deleting the card (null or blank if nobody is signed in).
+   */
   public String getUsername() {
     return username;
   }

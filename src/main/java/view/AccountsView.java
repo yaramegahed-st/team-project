@@ -108,7 +108,9 @@ public class AccountsView extends JPanel {
     return (int) Math.round(total * fraction);
   }
 
-  /** The rounded container behind the buttons, in the same colours as the home screen's box. */
+  /**
+   * The rounded container behind the buttons, in the same colours as the home screen's box.
+   */
   private static class RoundedBox extends JComponent {
     RoundedBox() {
       setOpaque(false);
@@ -129,7 +131,9 @@ public class AccountsView extends JPanel {
     }
   }
 
-  /** A fully rounded pill in the theme's pill colours, with the text centred on its ink. */
+  /**
+   * A fully rounded pill in the theme's pill colours, with the text centred on its ink.
+   */
   private static class Pill extends JButton {
     private boolean hovering;
 

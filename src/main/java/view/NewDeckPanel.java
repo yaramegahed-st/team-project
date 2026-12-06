@@ -12,7 +12,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.function.Consumer;
 
-/** "Do you prefer to..?": create a new deck or access an existing one. */
+/**
+ * "Do you prefer to..?": create a new deck or access an existing one.
+ */
 public class NewDeckPanel extends JPanel {
   private static final double BASE_W = 651.0;
   private static final double BASE_H = 394.0;
@@ -108,7 +110,7 @@ public class NewDeckPanel extends JPanel {
     Font tileFont = FontLoader.loadAdlam((float) (26f * dim)).deriveFont(Font.BOLD);
 
     ChoiceTile create =
-        new ChoiceTile(new String[] {"CREATE", "NEW DECK"}, tileFont, (float) (1.6 * dim));
+        new ChoiceTile(new String[]{"CREATE", "NEW DECK"}, tileFont, (float) (1.6 * dim));
     create.setBounds(tileX, tileY, tileW, tileH);
     create.setOnClick(
         () -> {
@@ -120,7 +122,7 @@ public class NewDeckPanel extends JPanel {
         });
 
     ChoiceTile access =
-        new ChoiceTile(new String[] {"ACCESS", "NEW DECK"}, tileFont, (float) (1.6 * dim));
+        new ChoiceTile(new String[]{"ACCESS", "NEW DECK"}, tileFont, (float) (1.6 * dim));
     access.setBounds(tileX + tileW + gap, tileY, tileW, tileH);
     access.setOnClick(
         () -> {

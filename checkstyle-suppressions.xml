@@ -30,4 +30,7 @@
               files="[/\\]view[/\\]ChatbotPanel\.java$"/>
 
     <suppress checks="AbbreviationAsWordInName"/>
+
+    <suppress id="LeftCurlyNl"
+              files="[/\\]view[/\\]components[/\\]MathRenderer\.java$"/>
 </suppressions>

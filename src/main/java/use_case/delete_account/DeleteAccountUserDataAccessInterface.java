@@ -11,6 +11,8 @@ public interface DeleteAccountUserDataAccessInterface {
 
   boolean existsByName(String username);
 
-  /** Permanently removes the account from storage. */
+  /**
+   * Permanently removes the account from storage.
+   */
   void deleteUser(String username);
 }

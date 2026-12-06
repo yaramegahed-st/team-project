@@ -38,7 +38,9 @@ public class AskAssistantController {
         () -> interactor.execute(new AskAssistantInputData(username, prompt, deckId)));
   }
 
-  /** Refreshes the list of decks in the deck chooser. */
+  /**
+   * Refreshes the list of decks in the deck chooser.
+   */
   public void loadDecks() {
     interactor.loadOptions(new AskAssistantOptionsInputData(currentUsername.get()));
   }

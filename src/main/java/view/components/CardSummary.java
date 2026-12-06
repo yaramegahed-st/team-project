@@ -1,6 +1,8 @@
 package view.components;
 
-/** Lightweight card data used by views. */
+/**
+ * Lightweight card data used by views.
+ */
 public class CardSummary {
   private final int id;
   private final String title;

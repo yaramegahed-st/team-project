@@ -1,6 +1,8 @@
 package use_case.change_password;
 
-/** Output Data for the Change Password Use Case. */
+/**
+ * Output Data for the Change Password Use Case.
+ */
 public class ChangePasswordOutputData {
 
   private final String username;

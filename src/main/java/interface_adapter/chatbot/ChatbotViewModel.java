@@ -3,7 +3,9 @@ package interface_adapter.chatbot;
 import java.util.ArrayList;
 import java.util.List;
 
-/** View model for the Chatbot view. */
+/**
+ * View model for the Chatbot view.
+ */
 public class ChatbotViewModel {
   public static final String VIEW_NAME = "chatbot";
 

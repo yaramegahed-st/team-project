@@ -18,7 +18,9 @@ public class EditCardInputData {
     this.answer = answer;
   }
 
-  /** The signed-in user editing the card (null or blank if nobody is signed in). */
+  /**
+   * The signed-in user editing the card (null or blank if nobody is signed in).
+   */
   public String getUsername() {
     return username;
   }

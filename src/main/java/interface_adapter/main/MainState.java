@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** The state for the Home View Model: the tiles to show and any error to display. */
+/**
+ * The state for the Home View Model: the tiles to show and any error to display.
+ */
 public class MainState {
   private List<TileInfo> tiles = new ArrayList<>();
   private String error = "";

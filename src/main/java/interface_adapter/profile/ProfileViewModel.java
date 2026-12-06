@@ -3,7 +3,9 @@ package interface_adapter.profile;
 import java.util.ArrayList;
 import java.util.List;
 
-/** View model for the Profile view. */
+/**
+ * View model for the Profile view.
+ */
 public class ProfileViewModel {
   public static final String VIEW_NAME = "profile";
 
