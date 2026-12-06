@@ -1,4 +1,4 @@
-package use_case.access_deck;
+package use_case.join_deck;
 
 import entity.Deck;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,13 +9,13 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class AccessDeckInteractorTest {
+class JoinDeckInteractorTest {
 
     private FakeDao dao;
     private FakePresenter presenter;
     private String currentUser;
     private Deck deck;
-    private AccessDeckInteractor interactor;
+    private JoinDeckInteractor interactor;
 
     @BeforeEach
     void setUp() {
@@ -24,12 +24,12 @@ class AccessDeckInteractorTest {
         dao.decks.add(deck);
         presenter = new FakePresenter();
         currentUser = "bob";
-        interactor = new AccessDeckInteractor(dao, presenter, () -> currentUser);
+        interactor = new JoinDeckInteractor(dao, presenter);
     }
 
     @Test
     void newUser_isAddedAsMemberAndSucceeds() {
-        interactor.execute(new AccessDeckInputData("hola123"));
+        interactor.execute(new JoinDeckInputData(currentUser, "hola123"));
 
         assertNull(presenter.error);
         assertNotNull(presenter.success);
@@ -43,7 +43,7 @@ class AccessDeckInteractorTest {
 
     @Test
     void permissionIsTrimmedBeforeLookup() {
-        interactor.execute(new AccessDeckInputData("  hola123  "));
+        interactor.execute(new JoinDeckInputData(currentUser, "  hola123  "));
         assertEquals("hola123", dao.lastPermission);
         assertNotNull(presenter.success);
     }
@@ -51,7 +51,7 @@ class AccessDeckInteractorTest {
     @Test
     void existingMember_succeedsWithoutAddingAgain() {
         deck.addMember("bob");
-        interactor.execute(new AccessDeckInputData("hola123"));
+        interactor.execute(new JoinDeckInputData(currentUser, "hola123"));
 
         assertNotNull(presenter.success);
         assertTrue(presenter.success.hadAccessBefore());
@@ -61,7 +61,7 @@ class AccessDeckInteractorTest {
     @Test
     void existingEditor_succeedsWithoutAddingAsMember() {
         deck.addEditors("bob");
-        interactor.execute(new AccessDeckInputData("hola123"));
+        interactor.execute(new JoinDeckInputData(currentUser, "hola123"));
 
         assertNotNull(presenter.success);
         assertTrue(presenter.success.hadAccessBefore());
@@ -71,9 +71,9 @@ class AccessDeckInteractorTest {
     @Test
     void nobodySignedIn_isRejectedWithoutLookingUpTheDeck() {
         currentUser = null;
-        interactor.execute(new AccessDeckInputData("hola123"));
+        interactor.execute(new JoinDeckInputData(currentUser, "hola123"));
 
-        assertEquals("Please sign in before accessing a deck.", presenter.error);
+        assertEquals("Please sign in before joining a deck.", presenter.error);
         assertNull(presenter.success);
         assertEquals(0, dao.lookups);
         assertEquals(0, dao.addCalls);
@@ -82,14 +82,14 @@ class AccessDeckInteractorTest {
     @Test
     void blankUsername_isTreatedAsSignedOut() {
         currentUser = "  ";
-        interactor.execute(new AccessDeckInputData("hola123"));
-        assertEquals("Please sign in before accessing a deck.", presenter.error);
+        interactor.execute(new JoinDeckInputData(currentUser, "hola123"));
+        assertEquals("Please sign in before joining a deck.", presenter.error);
         assertEquals(0, dao.lookups);
     }
 
     @Test
     void blankPermission_isRejected() {
-        interactor.execute(new AccessDeckInputData("   "));
+        interactor.execute(new JoinDeckInputData(currentUser, "   "));
         assertEquals("Please enter a deck permission.", presenter.error);
         assertNull(presenter.success);
         assertEquals(0, dao.lookups);
@@ -97,7 +97,7 @@ class AccessDeckInteractorTest {
 
     @Test
     void nullPermission_isRejected() {
-        interactor.execute(new AccessDeckInputData(null));
+        interactor.execute(new JoinDeckInputData(currentUser, null));
         assertEquals("Please enter a deck permission.", presenter.error);
         assertEquals(0, dao.lookups);
     }
@@ -105,7 +105,7 @@ class AccessDeckInteractorTest {
     @Test
     void noDeckWithThatPermission_fails() {
         dao.decks.clear();
-        interactor.execute(new AccessDeckInputData("nope"));
+        interactor.execute(new JoinDeckInputData(currentUser, "nope"));
         assertEquals("No deck was found with that permission.", presenter.error);
         assertNull(presenter.success);
         assertEquals(0, dao.addCalls);
@@ -114,7 +114,7 @@ class AccessDeckInteractorTest {
     @Test
     void permissionUsedByMoreThanOneDeck_fails() {
         dao.decks.add(new Deck(8, "French", "carol"));
-        interactor.execute(new AccessDeckInputData("hola123"));
+        interactor.execute(new JoinDeckInputData(currentUser, "hola123"));
         assertEquals(
                 "More than one deck uses that permission. Ask the owner to choose a different one.",
                 presenter.error);
@@ -125,23 +125,23 @@ class AccessDeckInteractorTest {
     @Test
     void ownerEnteringTheirOwnCode_isRejected() {
         currentUser = "alice";
-        interactor.execute(new AccessDeckInputData("hola123"));
+        interactor.execute(new JoinDeckInputData(currentUser, "hola123"));
         assertEquals("You already own this deck. Open it from your home screen.", presenter.error);
         assertNull(presenter.success);
         assertEquals(0, dao.addCalls);
     }
 
     @Test
-    void dataAccessRejectsTheMember_reportsUnableToAccess() {
+    void dataAccessRejectsTheMember_reportsUnableToJoin() {
         dao.failOnAdd = true;
-        interactor.execute(new AccessDeckInputData("hola123"));
-        assertEquals("Unable to access this deck.", presenter.error);
+        interactor.execute(new JoinDeckInputData(currentUser, "hola123"));
+        assertEquals("Unable to join this deck.", presenter.error);
         assertNull(presenter.success);
     }
 
     // ---- fakes ----
 
-    private static class FakeDao implements AccessDeckDataAccessInterface {
+    private static class FakeDao implements JoinDeckDataAccessInterface {
         final List<Deck> decks = new ArrayList<>();
         String lastPermission;
         int lookups;
@@ -168,12 +168,12 @@ class AccessDeckInteractorTest {
         }
     }
 
-    private static class FakePresenter implements AccessDeckOutputBoundary {
-        AccessDeckOutputData success;
+    private static class FakePresenter implements JoinDeckOutputBoundary {
+        JoinDeckOutputData success;
         String error;
 
         @Override
-        public void prepareSuccessView(AccessDeckOutputData outputData) {
+        public void prepareSuccessView(JoinDeckOutputData outputData) {
             success = outputData;
         }
 

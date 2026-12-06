@@ -2,9 +2,9 @@ package integration;
 
 import data_access.FileDeckRepository;
 import entity.Deck;
-import interface_adapter.access_deck.AccessDeckController;
-import interface_adapter.access_deck.AccessDeckPresenter;
-import interface_adapter.access_deck.AccessDeckViewModel;
+import interface_adapter.join_deck.JoinDeckController;
+import interface_adapter.join_deck.JoinDeckPresenter;
+import interface_adapter.join_deck.JoinDeckViewModel;
 import interface_adapter.add_card.AddCardController;
 import interface_adapter.add_card.AddCardPresenter;
 import interface_adapter.add_card.AddCardViewModel;
@@ -17,7 +17,7 @@ import interface_adapter.edit_card.EditCardViewModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import use_case.access_deck.AccessDeckInteractor;
+import use_case.join_deck.JoinDeckInteractor;
 import use_case.add_card.AddCardInteractor;
 import use_case.delete_card.DeleteCardInteractor;
 import use_case.edit_card.EditCardInteractor;
@@ -38,12 +38,12 @@ class MemberAccessIntegrationTest {
     private FileDeckRepository repo;
     private String currentUser;
 
-    private AccessDeckViewModel accessVm;
+    private JoinDeckViewModel accessVm;
     private AddCardViewModel addVm;
     private EditCardViewModel editVm;
     private DeleteCardViewModel deleteVm;
 
-    private AccessDeckController access;
+    private JoinDeckController access;
     private AddCardController add;
     private EditCardController edit;
     private DeleteCardController delete;
@@ -57,27 +57,24 @@ class MemberAccessIntegrationTest {
         repo = new FileDeckRepository(json.toString());
         currentUser = "alice";
 
-        accessVm = new AccessDeckViewModel();
+        accessVm = new JoinDeckViewModel();
         addVm = new AddCardViewModel();
         editVm = new EditCardViewModel();
         deleteVm = new DeleteCardViewModel();
 
         access =
-                new AccessDeckController(
-                        new AccessDeckInteractor(
-                                repo, new AccessDeckPresenter(accessVm), () -> currentUser));
+                new JoinDeckController(
+                        new JoinDeckInteractor(repo, new JoinDeckPresenter(accessVm)),
+                        () -> currentUser);
         add =
                 new AddCardController(
-                        new AddCardInteractor(
-                                repo, new AddCardPresenter(addVm), () -> currentUser, repo));
+                        new AddCardInteractor(repo, new AddCardPresenter(addVm)), () -> currentUser);
         edit =
                 new EditCardController(
-                        new EditCardInteractor(
-                                repo, new EditCardPresenter(editVm), () -> currentUser, repo));
+                        new EditCardInteractor(repo, new EditCardPresenter(editVm)), () -> currentUser);
         delete =
                 new DeleteCardController(
-                        new DeleteCardInteractor(
-                                repo, new DeleteCardPresenter(deleteVm), () -> currentUser, repo));
+                        new DeleteCardInteractor(repo, new DeleteCardPresenter(deleteVm)), () -> currentUser);
 
         // alice makes a private deck with one card
         deckId = repo.generateDeckId();

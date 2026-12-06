@@ -1,12 +1,13 @@
 package data_access;
 
+import use_case.add_card.AddCardPermissionException;
+import use_case.edit_card.EditCardPermissionException;
 import entity.Card;
 import entity.Deck;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import use_case.access_deck.DeckPermissionException;
-import use_case.edit_deck.EditDeckDataAccessException;
+import use_case.edit_deck.EditDeckException;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -114,7 +115,7 @@ public class FileDeckRepositoryTest {
         // act: others adds a card (should throw)
         int cardId = repo0.generateCardId();
         Card card = new Card(cardId, "Q?", "A!");
-        assertThrows(DeckPermissionException.class, () -> repo0.saveCard(deckId, card, "others"));
+        assertThrows(AddCardPermissionException.class, () -> repo0.saveCard(deckId, card, "others"));
 
         // act: new instance reading the same file
         FileDeckRepository repo1 = new FileDeckRepository(json.toString());
@@ -191,7 +192,7 @@ public class FileDeckRepositoryTest {
 
         // act: others rename the deck
         assertThrows(
-                EditDeckDataAccessException.class,
+                EditDeckException.class,
                 () -> repo0.renameDeck(deckId, "French Basics", "others"));
 
         // act: new instance reading the same file
@@ -213,7 +214,7 @@ public class FileDeckRepositoryTest {
 
         // act: others rename the deck
         assertThrows(
-                EditDeckDataAccessException.class,
+                EditDeckException.class,
                 () -> repo0.renameDeck(deckId, "French Basics", "others"));
 
         // act: new instance reading the same file
@@ -296,7 +297,7 @@ public class FileDeckRepositoryTest {
         // act: others modify the same card (should throw)
         Card card2 = new Card(cardId, "Malicious?", "Yes!");
         assertThrows(
-                DeckPermissionException.class, () -> repo0.updateCard(deckId, card2, "others"));
+                EditCardPermissionException.class, () -> repo0.updateCard(deckId, card2, "others"));
 
         // act: new instance reading the same file
         FileDeckRepository repo1 = new FileDeckRepository(json.toString());

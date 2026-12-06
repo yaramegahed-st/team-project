@@ -15,8 +15,9 @@ class AddCardAdapterTest {
     @Test
     void controller_buildsInputDataAndCallsInteractor() {
         List<AddCardInputData> received = new ArrayList<>();
-        new AddCardController(received::add).execute(3, "T", "Q", "A");
+        new AddCardController(received::add, () -> "alice").execute(3, "T", "Q", "A");
         assertEquals(1, received.size());
+        assertEquals("alice", received.get(0).getUsername());
         assertEquals(3, received.get(0).getDeckId());
         assertEquals("T", received.get(0).getTitle());
         assertEquals("Q", received.get(0).getQuestion());

@@ -1,10 +1,11 @@
 package data_access;
 
+import use_case.add_card.AddCardPermissionException;
+import use_case.edit_card.EditCardPermissionException;
 import entity.Card;
 import entity.Deck;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import use_case.access_deck.DeckPermissionException;
 
 import java.util.List;
 
@@ -57,7 +58,7 @@ class InMemoryDeckRepositoryMemberTest {
     @Test
     void saveCard_nonMemberStillRejected() {
         assertThrows(
-                DeckPermissionException.class,
+                AddCardPermissionException.class,
                 () -> repo.saveCard(1, new Card(100, "q", "a"), "erin"));
         assertEquals(1, deck1.getCards().size());
     }
@@ -65,7 +66,7 @@ class InMemoryDeckRepositoryMemberTest {
     @Test
     void updateCard_nonMemberStillRejected() {
         assertThrows(
-                DeckPermissionException.class,
+                EditCardPermissionException.class,
                 () -> repo.updateCard(1, new Card(4, "hacked", "hacked"), "erin"));
         assertEquals("q4", deck1.getCards().get(0).getQuestion());
     }

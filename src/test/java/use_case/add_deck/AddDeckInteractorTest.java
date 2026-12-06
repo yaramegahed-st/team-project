@@ -55,12 +55,12 @@ class AddDeckInteractorTest {
                         error = e;
                     }
                 };
-        interactor = new AddDeckInteractor(dao, presenter, () -> currentUser);
+        interactor = new AddDeckInteractor(dao, presenter);
     }
 
     @Test
     void validDeck_isSavedOwnedByCurrentUserAndReported() {
-        interactor.execute(new AddDeckInputData("Biology"));
+        interactor.execute(new AddDeckInputData(currentUser, "Biology"));
 
         assertNull(error);
         assertEquals(1, saved.size());
@@ -77,7 +77,7 @@ class AddDeckInteractorTest {
     @Test
     void nobodySignedIn_isRejected() {
         currentUser = null;
-        interactor.execute(new AddDeckInputData("Biology"));
+        interactor.execute(new AddDeckInputData(currentUser, "Biology"));
         assertEquals("Please sign in before creating a deck.", error);
         assertNull(success);
         assertTrue(saved.isEmpty());
@@ -86,14 +86,14 @@ class AddDeckInteractorTest {
     @Test
     void emptyUsername_isRejected() {
         currentUser = "";
-        interactor.execute(new AddDeckInputData("Biology"));
+        interactor.execute(new AddDeckInputData(currentUser, "Biology"));
         assertEquals("Please sign in before creating a deck.", error);
         assertTrue(saved.isEmpty());
     }
 
     @Test
     void blankDeckName_isRejectedWithReason() {
-        interactor.execute(new AddDeckInputData("   "));
+        interactor.execute(new AddDeckInputData(currentUser, "   "));
         assertEquals("Error creating deck: Deck name cannot be blank", error);
         assertNull(success);
         assertTrue(saved.isEmpty());
@@ -101,7 +101,7 @@ class AddDeckInteractorTest {
 
     @Test
     void nullDeckName_isRejected() {
-        interactor.execute(new AddDeckInputData(null));
+        interactor.execute(new AddDeckInputData(currentUser, null));
         assertNotNull(error);
         assertTrue(saved.isEmpty());
     }
@@ -109,15 +109,15 @@ class AddDeckInteractorTest {
     @Test
     void dataAccessFailure_reportsGenericSaveError() {
         saveFails = true;
-        interactor.execute(new AddDeckInputData("Biology"));
+        interactor.execute(new AddDeckInputData(currentUser, "Biology"));
         assertEquals("Unable to save deck, please try again later.", error);
         assertNull(success);
     }
 
     @Test
     void twoDecks_getDifferentIds() {
-        interactor.execute(new AddDeckInputData("A"));
-        interactor.execute(new AddDeckInputData("B"));
+        interactor.execute(new AddDeckInputData(currentUser, "A"));
+        interactor.execute(new AddDeckInputData(currentUser, "B"));
         assertNotEquals(saved.get(0).getId(), saved.get(1).getId());
     }
 }

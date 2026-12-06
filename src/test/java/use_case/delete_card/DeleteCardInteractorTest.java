@@ -3,7 +3,6 @@ package use_case.delete_card;
 import entity.Card;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import use_case.access_deck.DeckPermissionException;
 
 import java.util.HashSet;
 import java.util.Optional;
@@ -29,21 +28,19 @@ class DeleteCardInteractorTest {
         presenter = new FakePresenter();
         currentUser = "alice";
         allowed = new HashSet<>(Set.of("alice"));
-        interactor =
-                new DeleteCardInteractor(
-                        dao,
-                        presenter,
-                        () -> currentUser,
-                        (deckId, username) -> {
-                            checkedDeckId = deckId;
-                            checkedUser = username;
-                            return allowed.contains(username);
-                        });
+        // the permission check now lives in the data access object (canEditDeck)
+        dao.permissionCheck =
+                (deckId, username) -> {
+                    checkedDeckId = deckId;
+                    checkedUser = username;
+                    return allowed.contains(username);
+                };
+        interactor = new DeleteCardInteractor(dao, presenter);
     }
 
     @Test
     void validDelete_removesCardAndReportsSuccess() {
-        interactor.execute(new DeleteCardInputData(1, 5));
+        interactor.execute(new DeleteCardInputData(currentUser, 1, 5));
 
         assertNull(presenter.error);
         assertNotNull(presenter.success);
@@ -56,7 +53,7 @@ class DeleteCardInteractorTest {
 
     @Test
     void validDelete_passesActingUsernameToDataAccess() {
-        interactor.execute(new DeleteCardInputData(1, 5));
+        interactor.execute(new DeleteCardInputData(currentUser, 1, 5));
         assertEquals("alice", dao.actingUser);
     }
 
@@ -64,7 +61,7 @@ class DeleteCardInteractorTest {
     void memberWhoMayEdit_canDelete() {
         currentUser = "dave";
         allowed.add("dave");
-        interactor.execute(new DeleteCardInputData(1, 5));
+        interactor.execute(new DeleteCardInputData(currentUser, 1, 5));
 
         assertNull(presenter.error);
         assertNotNull(presenter.success);
@@ -73,7 +70,7 @@ class DeleteCardInteractorTest {
 
     @Test
     void permissionIsCheckedForTheRightDeckAndUser() {
-        interactor.execute(new DeleteCardInputData(1, 5));
+        interactor.execute(new DeleteCardInputData(currentUser, 1, 5));
         assertEquals(1, checkedDeckId);
         assertEquals("alice", checkedUser);
     }
@@ -81,7 +78,7 @@ class DeleteCardInteractorTest {
     @Test
     void nobodySignedIn_isRejected() {
         currentUser = null;
-        interactor.execute(new DeleteCardInputData(1, 5));
+        interactor.execute(new DeleteCardInputData(currentUser, 1, 5));
         assertEquals("Please sign in before deleting cards.", presenter.error);
         assertNull(presenter.success);
         assertEquals(0, dao.deleteCalls);
@@ -90,14 +87,14 @@ class DeleteCardInteractorTest {
     @Test
     void blankUsername_isTreatedAsSignedOut() {
         currentUser = "";
-        interactor.execute(new DeleteCardInputData(1, 5));
+        interactor.execute(new DeleteCardInputData(currentUser, 1, 5));
         assertEquals("Please sign in before deleting cards.", presenter.error);
         assertEquals(0, dao.deleteCalls);
     }
 
     @Test
     void unknownDeck_fails() {
-        interactor.execute(new DeleteCardInputData(42, 5));
+        interactor.execute(new DeleteCardInputData(currentUser, 42, 5));
         assertEquals("Deck does not exist.", presenter.error);
         assertNull(presenter.success);
         assertEquals(0, dao.deleteCalls);
@@ -106,7 +103,7 @@ class DeleteCardInteractorTest {
     @Test
     void userWithoutEditPermission_isRejected() {
         allowed.clear();
-        interactor.execute(new DeleteCardInputData(1, 5));
+        interactor.execute(new DeleteCardInputData(currentUser, 1, 5));
         assertEquals("You do not have permission to edit this deck.", presenter.error);
         assertNull(presenter.success);
         assertEquals(0, dao.deleteCalls);
@@ -114,7 +111,7 @@ class DeleteCardInteractorTest {
 
     @Test
     void unknownCard_fails() {
-        interactor.execute(new DeleteCardInputData(1, 999));
+        interactor.execute(new DeleteCardInputData(currentUser, 1, 999));
         assertEquals("Card does not exist in this deck.", presenter.error);
         assertNull(presenter.success);
         assertEquals(0, dao.deleteCalls);
@@ -123,7 +120,7 @@ class DeleteCardInteractorTest {
     @Test
     void permissionExceptionFromDataAccess_isReportedWithItsMessage() {
         dao.failWithPermission = true;
-        interactor.execute(new DeleteCardInputData(1, 5));
+        interactor.execute(new DeleteCardInputData(currentUser, 1, 5));
         assertEquals("Only the owner can do that.", presenter.error);
         assertNull(presenter.success);
     }
@@ -131,7 +128,7 @@ class DeleteCardInteractorTest {
     @Test
     void dataAccessFailure_reportsUnableToDelete() {
         dao.failOnDelete = true;
-        interactor.execute(new DeleteCardInputData(1, 5));
+        interactor.execute(new DeleteCardInputData(currentUser, 1, 5));
         assertEquals("Unable to delete card.", presenter.error);
         assertNull(presenter.success);
     }
@@ -139,6 +136,7 @@ class DeleteCardInteractorTest {
     // ---- fakes ----
 
     private static class FakeDao implements DeleteCardDataAccessInterface {
+        java.util.function.BiPredicate<Integer, String> permissionCheck;
         int deckId;
         Card card;
         int deleteCalls;
@@ -154,6 +152,11 @@ class DeleteCardInteractorTest {
         }
 
         @Override
+        public boolean canEditDeck(int id, String username) {
+            return permissionCheck.test(id, username);
+        }
+
+        @Override
         public Optional<Card> findCard(int id, int cardId) {
             return (id == deckId && card.getId() == cardId) ? Optional.of(card) : Optional.empty();
         }
@@ -162,10 +165,10 @@ class DeleteCardInteractorTest {
         public void deleteCard(int id, int cardId, String actingUsername) {
             deleteCalls++;
             if (failWithPermission) {
-                throw new DeckPermissionException("Only the owner can do that.");
+                throw new DeleteCardPermissionException("Only the owner can do that.");
             }
             if (failOnDelete) {
-                throw new DeleteCardDataAccessException("boom");
+                throw new DeleteCardException("boom");
             }
             deletedDeckId = id;
             deletedCardId = cardId;

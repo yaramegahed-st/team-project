@@ -3,7 +3,6 @@ package use_case.add_card;
 import entity.Card;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import use_case.access_deck.DeckPermissionException;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -26,18 +25,15 @@ class AddCardInteractorTest {
         dao.decks.add(1);
         presenter = new FakePresenter();
         currentUser = "alice";
-        editors = new HashSet<>(Set.of("alice"));
+        editors = dao.editors;
+        editors.add("alice");
         interactor =
-                new AddCardInteractor(
-                        dao,
-                        presenter,
-                        () -> currentUser,
-                        (deckId, username) -> editors.contains(username));
+                new AddCardInteractor(dao, presenter);
     }
 
     @Test
     void validInput_savesCardAndReportsSuccess() {
-        interactor.execute(new AddCardInputData(1, "France", "Capital of France?", "Paris"));
+        interactor.execute(new AddCardInputData(currentUser, 1, "France", "Capital of France?", "Paris"));
 
         assertNull(presenter.error);
         assertNotNull(presenter.success);
@@ -54,13 +50,13 @@ class AddCardInteractorTest {
 
     @Test
     void validInput_passesActingUsernameToDataAccess() {
-        interactor.execute(new AddCardInputData(1, "T", "Q", "A"));
+        interactor.execute(new AddCardInputData(currentUser, 1, "T", "Q", "A"));
         assertEquals("alice", dao.actingUsers.get(0));
     }
 
     @Test
     void validInput_trimsWhitespaceBeforeSavingAndReporting() {
-        interactor.execute(new AddCardInputData(1, "T", "  Q  ", "  A  "));
+        interactor.execute(new AddCardInputData(currentUser, 1, "T", "  Q  ", "  A  "));
         assertEquals("Q", dao.saved.get(0).getQuestion());
         assertEquals("A", presenter.success.getAnswer());
     }
@@ -68,7 +64,7 @@ class AddCardInteractorTest {
     @Test
     void nobodySignedIn_failsWithoutTouchingDataAccess() {
         currentUser = null;
-        interactor.execute(new AddCardInputData(1, "T", "Q", "A"));
+        interactor.execute(new AddCardInputData(currentUser, 1, "T", "Q", "A"));
         assertEquals("User must be signed in to add cards.", presenter.error);
         assertNull(presenter.success);
         assertTrue(dao.saved.isEmpty());
@@ -78,14 +74,14 @@ class AddCardInteractorTest {
     @Test
     void blankUsername_isTreatedAsSignedOut() {
         currentUser = "   ";
-        interactor.execute(new AddCardInputData(1, "T", "Q", "A"));
+        interactor.execute(new AddCardInputData(currentUser, 1, "T", "Q", "A"));
         assertEquals("User must be signed in to add cards.", presenter.error);
         assertTrue(dao.saved.isEmpty());
     }
 
     @Test
     void unknownDeck_failsWithoutSaving() {
-        interactor.execute(new AddCardInputData(99, "T", "Q", "A"));
+        interactor.execute(new AddCardInputData(currentUser, 99, "T", "Q", "A"));
         assertEquals("Deck does not exist.", presenter.error);
         assertNull(presenter.success);
         assertTrue(dao.saved.isEmpty());
@@ -94,7 +90,7 @@ class AddCardInteractorTest {
     @Test
     void userWithoutEditPermission_isRejected() {
         editors.clear();
-        interactor.execute(new AddCardInputData(1, "T", "Q", "A"));
+        interactor.execute(new AddCardInputData(currentUser, 1, "T", "Q", "A"));
         assertEquals("User does not have permission to edit this deck", presenter.error);
         assertNull(presenter.success);
         assertTrue(dao.saved.isEmpty());
@@ -104,14 +100,14 @@ class AddCardInteractorTest {
     @Test
     void permissionExceptionFromDataAccess_isReportedToPresenter() {
         dao.failWithPermission = true;
-        interactor.execute(new AddCardInputData(1, "T", "Q", "A"));
+        interactor.execute(new AddCardInputData(currentUser, 1, "T", "Q", "A"));
         assertEquals("You do not have permission to edit this deck.", presenter.error);
         assertNull(presenter.success);
     }
 
     @Test
     void blankQuestion_failsWithoutSaving() {
-        interactor.execute(new AddCardInputData(1, "T", "   ", "A"));
+        interactor.execute(new AddCardInputData(currentUser, 1, "T", "   ", "A"));
         assertEquals("Question cannot be blank.", presenter.error);
         assertNull(presenter.success);
         assertTrue(dao.saved.isEmpty());
@@ -119,7 +115,7 @@ class AddCardInteractorTest {
 
     @Test
     void blankAnswer_failsWithoutSaving() {
-        interactor.execute(new AddCardInputData(1, "T", "Q", ""));
+        interactor.execute(new AddCardInputData(currentUser, 1, "T", "Q", ""));
         assertEquals("Answer cannot be blank.", presenter.error);
         assertNull(presenter.success);
         assertTrue(dao.saved.isEmpty());
@@ -127,15 +123,15 @@ class AddCardInteractorTest {
 
     @Test
     void nullFields_failWithoutSaving() {
-        interactor.execute(new AddCardInputData(1, null, null, null));
+        interactor.execute(new AddCardInputData(currentUser, 1, null, null, null));
         assertNotNull(presenter.error);
         assertTrue(dao.saved.isEmpty());
     }
 
     @Test
     void multipleCards_getDistinctIds() {
-        interactor.execute(new AddCardInputData(1, "T1", "Q1", "A1"));
-        interactor.execute(new AddCardInputData(1, "T2", "Q2", "A2"));
+        interactor.execute(new AddCardInputData(currentUser, 1, "T1", "Q1", "A1"));
+        interactor.execute(new AddCardInputData(currentUser, 1, "T2", "Q2", "A2"));
         Set<Integer> ids = new HashSet<>();
         for (Card c : dao.saved) {
             ids.add(c.getId());
@@ -146,6 +142,7 @@ class AddCardInteractorTest {
     // ---- fakes ----
     private static class FakeDao implements AddCardDataAccessInterface {
         final Set<Integer> decks = new HashSet<>();
+        final Set<String> editors = new HashSet<>();
         final List<Card> saved = new ArrayList<>();
         final List<Integer> savedDeckIds = new ArrayList<>();
         final List<String> actingUsers = new ArrayList<>();
@@ -157,6 +154,10 @@ class AddCardInteractorTest {
             return decks.contains(deckId);
         }
 
+        public boolean canEditDeck(int deckId, String username) {
+            return editors.contains(username);
+        }
+
         public int generateCardId() {
             generateCalls++;
             return nextId++;
@@ -164,7 +165,7 @@ class AddCardInteractorTest {
 
         public void saveCard(int deckId, Card card, String actingUsername) {
             if (failWithPermission) {
-                throw new DeckPermissionException("You do not have permission to edit this deck.");
+                throw new AddCardPermissionException("You do not have permission to edit this deck.");
             }
             savedDeckIds.add(deckId);
             actingUsers.add(actingUsername);

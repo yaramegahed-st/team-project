@@ -15,9 +15,10 @@ class DeleteCardAdapterTest {
     @Test
     void controller_buildsInputDataAndCallsInteractor() {
         List<DeleteCardInputData> received = new ArrayList<>();
-        new DeleteCardController(received::add).execute(3, 8);
+        new DeleteCardController(received::add, () -> "alice").execute(3, 8);
 
         assertEquals(1, received.size());
+        assertEquals("alice", received.get(0).getUsername());
         assertEquals(3, received.get(0).getDeckId());
         assertEquals(8, received.get(0).getCardId());
     }

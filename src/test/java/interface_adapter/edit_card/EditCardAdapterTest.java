@@ -15,8 +15,9 @@ class EditCardAdapterTest {
     @Test
     void controller_buildsInputDataAndCallsInteractor() {
         List<EditCardInputData> received = new ArrayList<>();
-        new EditCardController(received::add).execute(1, 2, "T", "Q", "A");
+        new EditCardController(received::add, () -> "alice").execute(1, 2, "T", "Q", "A");
         assertEquals(1, received.size());
+        assertEquals("alice", received.get(0).getUsername());
         assertEquals(1, received.get(0).getDeckId());
         assertEquals(2, received.get(0).getCardId());
         assertEquals("T", received.get(0).getTitle());
