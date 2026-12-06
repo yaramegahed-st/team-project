@@ -1,20 +1,20 @@
-package interface_adapter.export_deck;
+package interface_adapter.import_deck;
 
-import use_case.export_deck.ExportDeckOutputBoundary;
-import use_case.export_deck.ExportDeckOutputData;
+import use_case.import_deck.ImportDeckOutputBoundary;
+import use_case.import_deck.ImportDeckOutputData;
 
-public class ExportDeckPresenter implements ExportDeckOutputBoundary {
-  private final ExportDeckViewModel viewModel;
+public class ImportDeckPresenter implements ImportDeckOutputBoundary {
+  private final ImportDeckViewModel viewModel;
 
-  public ExportDeckPresenter(ExportDeckViewModel viewModel) {
+  public ImportDeckPresenter(ImportDeckViewModel viewModel) {
     this.viewModel = viewModel;
   }
 
   @Override
-  public void prepareSuccessView(ExportDeckOutputData outputData) {
+  public void prepareSuccessView(ImportDeckOutputData outputData) {
     int count = outputData.getCardCount();
     viewModel.setSuccess(
-        "Exported \""
+        "Imported \""
             + outputData.getDeckName()
             + "\" ("
             + count

@@ -1,11 +1,11 @@
-package interface_adapter.export_deck;
+package interface_adapter.import_deck;
 
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
-public class ExportDeckViewModel {
-  public static final String DECK_EXPORTED = "deckExported";
-  public static final String ERROR = "exportDeckError";
+public class ImportDeckViewModel {
+  public static final String DECK_IMPORTED = "deckImported";
+  public static final String ERROR = "importDeckError";
 
   private final PropertyChangeSupport support = new PropertyChangeSupport(this);
 
@@ -15,7 +15,7 @@ public class ExportDeckViewModel {
   public void setSuccess(String message) {
     this.message = message;
     this.error = "";
-    support.firePropertyChange(DECK_EXPORTED, null, message);
+    support.firePropertyChange(DECK_IMPORTED, null, message);
   }
 
   public void setError(String error) {

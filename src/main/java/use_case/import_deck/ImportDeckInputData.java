@@ -1,16 +1,10 @@
 package use_case.import_deck;
 
-public class ExportDeckInputData {
-  private final int deckId;
+public class ImportDeckInputData {
   private final String filePath;
 
-  public ExportDeckInputData(int deckId, String filePath) {
-    this.deckId = deckId;
+  public ImportDeckInputData(String filePath) {
     this.filePath = filePath;
-  }
-
-  public int getDeckId() {
-    return deckId;
   }
 
   public String getFilePath() {

@@ -1,69 +1,80 @@
 package use_case.import_deck;
 
+import entity.Card;
 import entity.Deck;
-import java.util.Optional;
-import use_case.access_deck.DeckPermissionAccess;
+
+import java.util.List;
+
+import use_case.add_deck.AddDeckDataAccessInterfaceException;
 import use_case.session.CurrentUserAccess;
 
-public class ExportDeckInteractor implements ExportDeckInputBoundary {
-  private final ExportDeckDataAccessInterface dataAccess;
-  private final ExportDeckFileWriter fileWriter;
-  private final ExportDeckOutputBoundary presenter;
+public class ImportDeckInteractor implements ImportDeckInputBoundary {
+  private final ImportDeckDataAccessInterface dataAccess;
+  private final ImportDeckFileReader fileReader;
+  private final ImportDeckOutputBoundary presenter;
   private final CurrentUserAccess currentUserAccess;
-  private final DeckPermissionAccess deckPermissionAccess;
 
-  public ExportDeckInteractor(
-      ExportDeckDataAccessInterface dataAccess,
-      ExportDeckFileWriter fileWriter,
-      ExportDeckOutputBoundary presenter,
-      CurrentUserAccess currentUserAccess,
-      DeckPermissionAccess deckPermissionAccess) {
+  public ImportDeckInteractor(
+      ImportDeckDataAccessInterface dataAccess,
+      ImportDeckFileReader fileReader,
+      ImportDeckOutputBoundary presenter,
+      CurrentUserAccess currentUserAccess) {
     this.dataAccess = dataAccess;
-    this.fileWriter = fileWriter;
+    this.fileReader = fileReader;
     this.presenter = presenter;
     this.currentUserAccess = currentUserAccess;
-    this.deckPermissionAccess = deckPermissionAccess;
   }
 
   @Override
-  public void execute(ExportDeckInputData inputData) {
-    String username = currentUserAccess.getCurrentUserName();
-    if (username == null || username.isBlank()) {
-      presenter.prepareFailView("Please sign in before exporting a deck.");
+  public void execute(ImportDeckInputData inputData) {
+    String owner = currentUserAccess.getCurrentUserName();
+    if (owner == null || owner.isBlank()) {
+      presenter.prepareFailView("Please sign in before importing a deck.");
       return;
     }
 
     String filePath = inputData.getFilePath();
     if (filePath == null || filePath.isBlank()) {
-      presenter.prepareFailView("Please choose where to save the file.");
+      presenter.prepareFailView("Please provide the location of the file you want to import.");
       return;
     }
 
-    Optional<Deck> found = dataAccess.findDeck(inputData.getDeckId());
-    if (found.isEmpty()) {
-      presenter.prepareFailView("Deck does not exist.");
-      return;
-    }
-
-    if (!deckPermissionAccess.canEditDeck(inputData.getDeckId(), username)) {
-      presenter.prepareFailView("You do not have permission to export this deck.");
-      return;
-    }
-
-    Deck deck = found.get();
-    if (deck.getCards().isEmpty()) {
-      presenter.prepareFailView("\"" + deck.getName() + "\" has no cards to export yet.");
-      return;
-    }
+    ImportedDeckFileData importedDeckData;
+    List<ImportedCardData> importedCardsData;
 
     try {
-      fileWriter.write(deck, filePath);
-    } catch (ExportDeckException exception) {
-      presenter.prepareFailView("Unable to save the file: " + exception.getMessage());
+      importedDeckData = fileReader.read(filePath);
+      importedCardsData = importedDeckData.getCards();
+
+    } catch (ImportDeckException exception) {
+      presenter.prepareFailView("Unable to import the file: " + exception.getMessage());
+      return;
+    }
+
+    Deck importedDeck;
+
+    try {
+      int deckId = dataAccess.generateDeckId();
+      importedDeck = new Deck(deckId, importedDeckData.getDeckName(), owner);
+
+      for (ImportedCardData importedCardData : importedCardsData) {
+        int cardId = dataAccess.generateCardId();
+        importedDeck.add_card(
+            new Card(
+                cardId,
+                importedCardData.getTitle(),
+                importedCardData.getQuestion(),
+                importedCardData.getAnswer()));
+        }
+
+      dataAccess.saveDeck(importedDeck);
+
+    } catch (IllegalArgumentException | AddDeckDataAccessInterfaceException exception) {
+      presenter.prepareFailView("Unable to import deck, please try again later.");
       return;
     }
 
     presenter.prepareSuccessView(
-        new ExportDeckOutputData(deck.getName(), filePath, deck.getCards().size()));
+        new ImportDeckOutputData(importedDeck.getName(), filePath, importedDeck.getCards().size()));
   }
 }

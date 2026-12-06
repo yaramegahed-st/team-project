@@ -1,16 +1,16 @@
-package interface_adapter.export_deck;
+package interface_adapter.import_deck;
 
-import use_case.export_deck.ExportDeckInputBoundary;
-import use_case.export_deck.ExportDeckInputData;
+import use_case.import_deck.ImportDeckInputBoundary;
+import use_case.import_deck.ImportDeckInputData;
 
-public class ExportDeckController {
-  private final ExportDeckInputBoundary interactor;
+public class ImportDeckController {
+  private final ImportDeckInputBoundary interactor;
 
-  public ExportDeckController(ExportDeckInputBoundary interactor) {
+  public ImportDeckController(ImportDeckInputBoundary interactor) {
     this.interactor = interactor;
   }
 
-  public void execute(int deckId, String filePath) {
-    interactor.execute(new ExportDeckInputData(deckId, filePath));
+  public void execute(String filePath) {
+    interactor.execute(new ImportDeckInputData(filePath));
   }
 }

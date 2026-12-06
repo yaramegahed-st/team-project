@@ -1,7 +1,7 @@
 package use_case.import_deck;
 
-public interface ExportDeckOutputBoundary {
-  void prepareSuccessView(ExportDeckOutputData outputData);
+public interface ImportDeckOutputBoundary {
+  void prepareSuccessView(ImportDeckOutputData outputData);
 
   void prepareFailView(String error);
 }
