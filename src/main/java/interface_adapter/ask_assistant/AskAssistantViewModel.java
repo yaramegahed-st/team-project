@@ -3,7 +3,6 @@ package interface_adapter.ask_assistant;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
-import use_case.ask_assistant.AssistantDeck;
 
 import java.util.List;
 
@@ -16,13 +15,13 @@ public class AskAssistantViewModel {
 
   private final PropertyChangeSupport support = new PropertyChangeSupport(this);
 
-  private final List<ChatMessage> messages = new ArrayList<>();
-  private final List<AssistantDeck> decks = new ArrayList<>();
+  private final List<ChatBubble> messages = new ArrayList<>();
+  private final List<OptionInfo> options = new ArrayList<>();
   private boolean waiting;
   private int chatGeneration; // bumped when the conversation is cleared
   private int version;
 
-  public void addMessage(ChatMessage message) {
+  public void addMessage(ChatBubble message) {
     synchronized (this) {
       messages.add(message);
     }
@@ -36,17 +35,17 @@ public class AskAssistantViewModel {
     fireChanged();
   }
 
-  public void setDecks(List<AssistantDeck> newDecks) {
+  public void setOptions(List<OptionInfo> newOptions) {
     synchronized (this) {
-      decks.clear();
-      decks.addAll(newDecks);
+      options.clear();
+      options.addAll(newOptions);
     }
     fireChanged();
   }
 
   /** The decks the user can choose to ask about. */
-  public synchronized List<AssistantDeck> getDecks() {
-    return new ArrayList<>(decks);
+  public synchronized List<OptionInfo> getOptions() {
+    return new ArrayList<>(options);
   }
 
   public void clear() {
@@ -59,7 +58,7 @@ public class AskAssistantViewModel {
   }
 
   /** A copy of the messages so far, oldest first. */
-  public synchronized List<ChatMessage> getMessages() {
+  public synchronized List<ChatBubble> getMessages() {
     return new ArrayList<>(messages);
   }
 
@@ -90,5 +89,30 @@ public class AskAssistantViewModel {
       newVersion = ++version;
     }
     support.firePropertyChange(CHAT_CHANGED, null, newVersion); // old value null: always fires
+  }
+
+  /** One entry in the chooser: a deck the user can ask about. */
+  public static class OptionInfo {
+    private final int id;
+    private final String name;
+    private final int cardCount;
+
+    public OptionInfo(int id, String name, int cardCount) {
+      this.id = id;
+      this.name = name;
+      this.cardCount = cardCount;
+    }
+
+    public int getId() {
+      return id;
+    }
+
+    public String getName() {
+      return name;
+    }
+
+    public int getCardCount() {
+      return cardCount;
+    }
   }
 }

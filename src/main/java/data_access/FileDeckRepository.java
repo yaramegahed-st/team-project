@@ -5,22 +5,23 @@ import entity.Deck;
 import entity.Folder;
 
 import use_case.add_card.AddCardDataAccessInterface;
+import use_case.add_card.AddCardPermissionException;
 import use_case.add_deck.AddDeckDataAccessInterfaceException;
 import use_case.edit_card.EditCardDataAccessInterface;
-import use_case.edit_card.EditCardDataAccessException;
-import use_case.delete_card.DeleteCardDataAccessException;
+import use_case.edit_card.EditCardException;
+import use_case.edit_card.EditCardPermissionException;
+import use_case.delete_card.DeleteCardException;
+import use_case.delete_card.DeleteCardPermissionException;
 import use_case.delete_card.DeleteCardDataAccessInterface;
 import use_case.export_deck.ExportDeckDataAccessInterface;
 import use_case.grant_editor.GrantEditorDataAccessInterface;
 import use_case.delete_account.DeleteAccountDeckDataAccessInterface;
 
 import use_case.add_deck.AddDeckDataAccessInterface;
-import use_case.edit_deck.EditDeckDataAccessException;
+import use_case.edit_deck.EditDeckException;
 import use_case.edit_deck.EditDeckDataAccessInterface;
 import use_case.manage_permissions.ManagePermissionsDataAccessInterface;
-import use_case.access_deck.DeckPermissionAccess;
-import use_case.access_deck.AccessDeckDataAccessInterface;
-import use_case.access_deck.DeckPermissionException;
+import use_case.join_deck.JoinDeckDataAccessInterface;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -36,10 +37,9 @@ public class FileDeckRepository
     ExportDeckDataAccessInterface,
     AddDeckDataAccessInterface,
     EditDeckDataAccessInterface,
-    AccessDeckDataAccessInterface,
+    JoinDeckDataAccessInterface,
     DeleteAccountDeckDataAccessInterface,
-    ManagePermissionsDataAccessInterface,
-    DeckPermissionAccess {
+    ManagePermissionsDataAccessInterface {
   private final File jsonFile;
   private final Map<Integer, Deck> inmemoryDecks = new HashMap<>();
   private final Map<Integer, Folder> inmemoryFolders = new HashMap<>();
@@ -351,12 +351,12 @@ public class FileDeckRepository
     Deck stored = inmemoryDecks.get(deckId);
 
     if (stored == null) {
-      throw new EditDeckDataAccessException("Deck no longer exists.");
+      throw new EditDeckException("Deck no longer exists.");
     }
 
     // only the owner can rename a deck.
     if (!stored.getOwner().equals(actingUsername)) {
-      throw new EditDeckDataAccessException("User is no longer allowed to rename this deck.");
+      throw new EditDeckException("User is no longer allowed to rename this deck.");
     }
 
     stored.rename(name);
@@ -400,6 +400,9 @@ public class FileDeckRepository
     save();
   }
 
+  private static final String NO_EDIT_PERMISSION =
+      "You do not have permission to edit this deck.";
+
   static final String PERMISSION_TAKEN =
       "That permission is already used by another deck. Choose a different one.";
 
@@ -420,7 +423,7 @@ public class FileDeckRepository
     return false;
   }
 
-  // AccessDeckDaoInterface methods
+  // JoinDeckDataAccessInterface methods
   @Override
   public List<Deck> findDecksByPermission(String permission) {
     List<Deck> matches = new ArrayList<>();
@@ -518,7 +521,7 @@ public class FileDeckRepository
     return mine;
   }
 
-  // DeckPermissionDaoInterface methods, for adding and editing cards.
+  // Who may add, edit, delete and export cards (part of several data access interfaces).
   @Override
   public boolean canEditDeck(int deckId, String username) {
     if (username == null || username.isBlank()) {
@@ -539,13 +542,6 @@ public class FileDeckRepository
     return deck.getEditors().contains(username) || deck.getMembers().contains(username);
   }
 
-  // helper method for managing permission to add and edit cards in a deck.
-  private void requireEditPermission(int deckId, String username) {
-    if (!canEditDeck(deckId, username)) {
-      throw new DeckPermissionException("You do not have permission to edit this deck.");
-    }
-  }
-
   // AddCardDaoInterface methods
   @Override
   public int generateCardId() {
@@ -555,7 +551,9 @@ public class FileDeckRepository
   @Override
   public void saveCard(int deckId, Card card, String actingUsername) {
     // check owner name is on edit list for deck
-    requireEditPermission(deckId, actingUsername);
+    if (!canEditDeck(deckId, actingUsername)) {
+      throw new AddCardPermissionException(NO_EDIT_PERMISSION);
+    }
     Deck deck = inmemoryDecks.get(deckId);
 
     if (deck == null) {
@@ -578,11 +576,13 @@ public class FileDeckRepository
   // EditCardDaoInterface methods
   @Override
   public void updateCard(int deckId, Card updatedCard, String actingUsername) {
-    requireEditPermission(deckId, actingUsername);
+    if (!canEditDeck(deckId, actingUsername)) {
+      throw new EditCardPermissionException(NO_EDIT_PERMISSION);
+    }
     Deck deck = inmemoryDecks.get(deckId);
 
     if (deck == null) {
-      throw new EditCardDataAccessException("Deck with id " + deckId + " not found");
+      throw new EditCardException("Deck with id " + deckId + " not found");
     }
 
     for (Card existingCard : deck.getCards()) {
@@ -593,7 +593,7 @@ public class FileDeckRepository
         return;
       }
     }
-    throw new EditCardDataAccessException(
+    throw new EditCardException(
         "Card with id " + updatedCard.getId() + " not found in deck");
   }
 
@@ -622,16 +622,18 @@ public class FileDeckRepository
   // DeleteCardDaoInterface methods
   @Override
   public void deleteCard(int deckId, int cardId, String actingUsername) {
-    requireEditPermission(deckId, actingUsername);
+    if (!canEditDeck(deckId, actingUsername)) {
+      throw new DeleteCardPermissionException(NO_EDIT_PERMISSION);
+    }
     Deck deck = inmemoryDecks.get(deckId);
 
     if (deck == null) {
-      throw new DeleteCardDataAccessException("Deck with id " + deckId + " not found");
+      throw new DeleteCardException("Deck with id " + deckId + " not found");
     }
 
     boolean removed = deck.getCards().removeIf(card -> card.getId() == cardId);
     if (!removed) {
-      throw new DeleteCardDataAccessException(
+      throw new DeleteCardException(
           "Card with id " + cardId + " not found in deck");
     }
 

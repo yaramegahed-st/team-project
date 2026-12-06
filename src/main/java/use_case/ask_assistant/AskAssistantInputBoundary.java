@@ -9,6 +9,6 @@ public interface AskAssistantInputBoundary {
   /** Forgets the conversation so far: the next question starts from scratch. */
   void startNewChat();
 
-  /** Looks up the decks the signed-in user can ask about, for the deck chooser. */
-  void loadDecks();
+  /** Looks up what the signed-in user can ask about, for the chooser. */
+  void loadOptions(AskAssistantOptionsInputData inputData);
 }

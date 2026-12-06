@@ -1,33 +1,23 @@
 package use_case.edit_card;
 
 import entity.Card;
-import use_case.access_deck.DeckPermissionAccess;
-import use_case.access_deck.DeckPermissionException;
-import use_case.session.CurrentUserAccess;
 
 import java.util.Optional;
 
 public class EditCardInteractor implements EditCardInputBoundary {
   private final EditCardDataAccessInterface dataAccessInterface;
   private final EditCardOutputBoundary presenter;
-  private final CurrentUserAccess currentUserAccess;
-  private final DeckPermissionAccess deckPermissionAccess;
 
   public EditCardInteractor(
-      EditCardDataAccessInterface dataAccessInterface,
-      EditCardOutputBoundary presenter,
-      CurrentUserAccess currentUserAccess,
-      DeckPermissionAccess deckPermissionAccess) {
+      EditCardDataAccessInterface dataAccessInterface, EditCardOutputBoundary presenter) {
     this.dataAccessInterface = dataAccessInterface;
     this.presenter = presenter;
-    this.currentUserAccess = currentUserAccess;
-    this.deckPermissionAccess = deckPermissionAccess;
   }
 
   @Override
   public void execute(EditCardInputData inputData) {
 
-    String username = currentUserAccess.getCurrentUserName();
+    String username = inputData.getUsername();
 
     if (username == null || username.isBlank()) {
       presenter.prepareFailView("Please sign in before editing cards.");
@@ -42,7 +32,7 @@ public class EditCardInteractor implements EditCardInputBoundary {
         return;
       }
 
-      if (!deckPermissionAccess.canEditDeck(inputData.getDeckId(), username)) {
+      if (!dataAccessInterface.canEditDeck(inputData.getDeckId(), username)) {
         presenter.prepareFailView("You do not have permission to edit this deck.");
         return;
       }
@@ -75,10 +65,10 @@ public class EditCardInteractor implements EditCardInputBoundary {
 
       dataAccessInterface.updateCard(inputData.getDeckId(), updatedCard, username);
 
-    } catch (DeckPermissionException exception) {
+    } catch (EditCardPermissionException exception) {
       presenter.prepareFailView(exception.getMessage());
       return;
-    } catch (EditCardDataAccessException exception) {
+    } catch (EditCardException exception) {
       presenter.prepareFailView("Unable to update card");
       return;
     }

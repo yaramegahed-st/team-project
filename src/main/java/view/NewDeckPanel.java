@@ -22,7 +22,7 @@ public class NewDeckPanel extends JPanel {
   private final OutlinedLabel heading;
   private final SpinningIconButton settingsButton;
 
-  // TEMPORARY hooks: replaced by AddDeckController / AccessDeckController
+  // TEMPORARY hooks: replaced by AddDeckController / JoinDeckController
   private Consumer<DeckDialogs.NewDeck> onDeckCreated;
   private Consumer<String> onAccessDeck;
 

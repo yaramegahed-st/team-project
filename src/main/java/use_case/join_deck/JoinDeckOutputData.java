@@ -1,11 +1,11 @@
-package use_case.access_deck;
+package use_case.join_deck;
 
-public class AccessDeckOutputData {
+public class JoinDeckOutputData {
   private final int deckId;
   private final String deckName;
   private final boolean alreadyHadAccess;
 
-  public AccessDeckOutputData(int deckId, String deckName, boolean alreadyHadAccess) {
+  public JoinDeckOutputData(int deckId, String deckName, boolean alreadyHadAccess) {
     this.deckId = deckId;
     this.deckName = deckName;
     this.alreadyHadAccess = alreadyHadAccess;

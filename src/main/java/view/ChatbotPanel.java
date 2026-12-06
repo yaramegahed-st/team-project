@@ -3,10 +3,9 @@ package view;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.ask_assistant.AskAssistantController;
 import interface_adapter.ask_assistant.AskAssistantViewModel;
-import interface_adapter.ask_assistant.ChatMessage;
+import interface_adapter.ask_assistant.ChatBubble;
 import interface_adapter.home.HomeViewModel;
 import interface_adapter.settings.SettingsViewModel;
-import use_case.ask_assistant.AssistantDeck;
 import view.components.ChatTranscript;
 import view.components.LabelHoverZoom;
 import view.components.OutlinedLabel;
@@ -79,7 +78,8 @@ public class ChatbotPanel extends JPanel {
 
   private AskAssistantController controller;
   private AskAssistantViewModel viewModel;
-  private List<AssistantDeck> decks = new ArrayList<>(); // the decks the user can choose from
+  // the decks the user can choose from
+  private List<AskAssistantViewModel.OptionInfo> decks = new ArrayList<>();
   private Integer selectedDeckId; // the deck the questions are about; null = general chat
   private boolean waiting; // the assistant is working on an answer
   private boolean chatScreen; // the conversation screen (true) or the empty screen (false)
@@ -280,10 +280,10 @@ public class ChatbotPanel extends JPanel {
   }
 
   private void refreshFromViewModel() {
-    final List<ChatMessage> messages = viewModel.getMessages();
+    final List<ChatBubble> messages = viewModel.getMessages();
     final boolean isWaiting = viewModel.isWaiting();
     final int generation = viewModel.getChatGeneration();
-    decks = viewModel.getDecks();
+    decks = viewModel.getOptions();
     if (selectedDeckId != null && findDeck(selectedDeckId) == null) {
       selectedDeckId = null; // the chosen deck was deleted or is no longer available
       updateChips();
@@ -296,7 +296,7 @@ public class ChatbotPanel extends JPanel {
       shownGeneration = generation;
     }
     for (int i = shownMessages; i < messages.size(); i++) {
-      final ChatMessage message = messages.get(i);
+      final ChatBubble message = messages.get(i);
       switch (message.getRole()) {
         case USER:
           transcript.addUser(message.getText());
@@ -362,8 +362,8 @@ public class ChatbotPanel extends JPanel {
     repaint();
   }
 
-  private AssistantDeck findDeck(int deckId) {
-    for (AssistantDeck deck : decks) {
+  private AskAssistantViewModel.OptionInfo findDeck(int deckId) {
+    for (AskAssistantViewModel.OptionInfo deck : decks) {
       if (deck.getId() == deckId) {
         return deck;
       }
@@ -372,7 +372,8 @@ public class ChatbotPanel extends JPanel {
   }
 
   private void updateDeckButton() {
-    final AssistantDeck deck = selectedDeckId == null ? null : findDeck(selectedDeckId);
+    final AskAssistantViewModel.OptionInfo deck =
+        selectedDeckId == null ? null : findDeck(selectedDeckId);
     String name = deck == null ? "" : deck.getName();
     if (name.length() > 16) {
       name = name.substring(0, 15).trim() + "...";
@@ -403,7 +404,7 @@ public class ChatbotPanel extends JPanel {
       none.setEnabled(false);
       menu.add(none);
     }
-    for (AssistantDeck deck : decks) {
+    for (AskAssistantViewModel.OptionInfo deck : decks) {
       final String cards =
           deck.getCardCount() == 1 ? "1 card" : deck.getCardCount() + " cards";
       final JMenuItem item = new JMenuItem(deck.getName() + "  (" + cards + ")");

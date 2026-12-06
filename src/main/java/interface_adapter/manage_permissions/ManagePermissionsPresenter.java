@@ -1,6 +1,5 @@
 package interface_adapter.manage_permissions;
 
-import entity.AccessRole;
 import use_case.manage_permissions.ManagePermissionsOutputBoundary;
 import use_case.manage_permissions.ManagePermissionsOutputData;
 
@@ -22,7 +21,7 @@ public class ManagePermissionsPresenter implements ManagePermissionsOutputBounda
           new ManagePermissionsViewModel.RowInfo(
               row.getDeckId(),
               row.isPublic(),
-              row.getRole() == AccessRole.OWNER,
+              row.getRole() == ManagePermissionsOutputData.Role.OWNER,
               row.getDeckName(),
               row.getFolderName() == null ? "Home" : row.getFolderName(),
               roleLabel(row.getRole()),
@@ -36,7 +35,7 @@ public class ManagePermissionsPresenter implements ManagePermissionsOutputBounda
     viewModel.setError(error);
   }
 
-  private static String roleLabel(AccessRole role) {
+  private static String roleLabel(ManagePermissionsOutputData.Role role) {
     switch (role) {
       case OWNER:
         return "Owner";

@@ -119,7 +119,7 @@ public class TemporaryWiring {
     // case,
     // and calls deckCreated(...) below once the deck has been saved.
     // "Access new deck" (entering a deck's permission) goes through the Access Deck use case:
-    // AppBuilder.addAccessDeckUseCase() connects it.
+    // AppBuilder.addJoinDeckUseCase() connects it.
 
     // assistant: AppBuilder.addAskAssistantUseCase() connects the chat screen to the Ask
     // Assistant use case.
