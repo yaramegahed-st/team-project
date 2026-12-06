@@ -278,11 +278,12 @@ public class AppBuilder {
     final AskAssistantViewModel viewModel = new AskAssistantViewModel();
     final AskAssistantPresenter presenter = new AskAssistantPresenter(viewModel);
     final AskAssistantDataAccessInterface dataAccess =
-        new AskAssistantDataAccessObject(new GeminiAssistantGateway(), deckRepository);
+        new TimedAssistantGateway(
+            new AskAssistantDataAccessObject(new GeminiAssistantGateway(), deckRepository));
     final AskAssistantInputBoundary interactor =
-        new AskAssistantInteractor(
-          new TimedAssistantGateway(new GeminiAssistantGateway()), decks, session, presenter);
-    final AskAssistantController controller = new AskAssistantController(interactor);
+        new AskAssistantInteractor(dataAccess, presenter);
+    final AskAssistantController controller =
+        new AskAssistantController(interactor, userDataAccessObject::getCurrentUsername);
 
     chatbotPanel.setAssistant(controller, viewModel);
     return this;

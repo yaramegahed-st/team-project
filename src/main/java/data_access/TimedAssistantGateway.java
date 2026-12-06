@@ -1,7 +1,10 @@
 package data_access;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.logging.Logger;
 
+import entity.Deck;
 import use_case.ask_assistant.AskAssistantDataAccessInterface;
 import use_case.ask_assistant.AssistantReply;
 
@@ -32,6 +35,16 @@ public final class TimedAssistantGateway implements AskAssistantDataAccessInterf
         "Assistant request finished in " + elapsedMillis + " ms"
       );
     }
+  }
+
+  @Override
+  public List<Deck> findDecksVisibleTo(String username) {
+    return delegate.findDecksVisibleTo(username);
+  }
+
+  @Override
+  public Optional<Deck> findDeck(int deckId) {
+    return delegate.findDeck(deckId);
   }
 }
 
