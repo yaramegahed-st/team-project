@@ -4,6 +4,7 @@ import data_access.FileUserDataAccessObject;
 import data_access.CsvDeckFileWriter;
 import data_access.FileDeckRepository;
 import data_access.GeminiAssistantGateway;
+import data_access.TimedAssistantGateway;
 
 import entity.Card;
 import entity.Deck;
@@ -291,7 +292,8 @@ public class AppBuilder {
           }
         };
     final AskAssistantInputBoundary interactor =
-        new AskAssistantInteractor(new GeminiAssistantGateway(), decks, session, presenter);
+        new AskAssistantInteractor(
+          new TimedAssistantGateway(new GeminiAssistantGateway()), decks, session, presenter);
     final AskAssistantController controller = new AskAssistantController(interactor);
 
     chatbotPanel.setAssistant(controller, viewModel);
