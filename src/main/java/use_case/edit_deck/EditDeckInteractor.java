@@ -1,27 +1,22 @@
 package use_case.edit_deck;
 
 import entity.Deck;
-import use_case.session.CurrentUserAccess;
 
 import java.util.Optional;
 
 public class EditDeckInteractor implements EditDeckInputBoundary {
   private final EditDeckDataAccessInterface dataAccess;
   private final EditDeckOutputBoundary presenter;
-  private final CurrentUserAccess currentUserAccess;
 
   public EditDeckInteractor(
-      EditDeckDataAccessInterface dataAccess,
-      EditDeckOutputBoundary presenter,
-      CurrentUserAccess currentUserAccess) {
+      EditDeckDataAccessInterface dataAccess, EditDeckOutputBoundary presenter) {
     this.dataAccess = dataAccess;
     this.presenter = presenter;
-    this.currentUserAccess = currentUserAccess;
   }
 
   @Override
   public void execute(EditDeckInputData inputData) {
-    String username = currentUserAccess.getCurrentUserName();
+    String username = inputData.getUsername();
 
     if (username == null || username.isEmpty()) {
       presenter.prepareFailureView("Please login first.");
@@ -49,7 +44,7 @@ public class EditDeckInteractor implements EditDeckInputBoundary {
       if (extracted(inputData, deck)) return;
 
       dataAccess.renameDeck(deck.getId(), deck.getName(), username);
-    } catch (EditDeckDataAccessException exception) {
+    } catch (EditDeckException exception) {
       presenter.prepareFailureView("Unable to rename the deck. Please try again.");
       return;
     }

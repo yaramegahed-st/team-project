@@ -1,25 +1,20 @@
 package use_case.add_deck;
 
 import entity.Deck;
-import use_case.session.CurrentUserAccess;
 
 public class AddDeckInteractor implements AddDeckInputBoundary {
   private final AddDeckDataAccessInterface dataAccess;
   private final AddDeckOutputBoundary presenter;
-  private final CurrentUserAccess currentUserAccess;
 
   public AddDeckInteractor(
-      AddDeckDataAccessInterface dataAccess,
-      AddDeckOutputBoundary presenter,
-      CurrentUserAccess currentUserAccess) {
+      AddDeckDataAccessInterface dataAccess, AddDeckOutputBoundary presenter) {
     this.dataAccess = dataAccess;
     this.presenter = presenter;
-    this.currentUserAccess = currentUserAccess;
   }
 
   @Override
   public void execute(AddDeckInputData inputData) {
-    String owner = currentUserAccess.getCurrentUserName();
+    String owner = inputData.getUsername();
 
     if (owner == null || owner.isEmpty()) {
       presenter.prepareFailureView("Please sign in before creating a deck.");

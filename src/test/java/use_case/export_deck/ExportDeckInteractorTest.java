@@ -29,18 +29,22 @@ class ExportDeckInteractorTest {
         presenter = new FakePresenter();
         currentUser = "alice";
         allowed = new HashSet<>(Set.of("alice"));
-        interactor =
-                new ExportDeckInteractor(
-                        id -> id == 1 ? Optional.of(deck) : Optional.empty(),
-                        writer,
-                        presenter,
-                        () -> currentUser,
-                        (deckId, username) -> allowed.contains(username));
+        ExportDeckDataAccessInterface dao =
+                new ExportDeckDataAccessInterface() {
+                    public Optional<Deck> findDeck(int id) {
+                        return id == 1 ? Optional.of(deck) : Optional.empty();
+                    }
+
+                    public boolean canEditDeck(int deckId, String username) {
+                        return allowed.contains(username);
+                    }
+                };
+        interactor = new ExportDeckInteractor(dao, writer, presenter);
     }
 
     @Test
     void owner_exportsDeck() {
-        interactor.execute(new ExportDeckInputData(1, "/tmp/spanish.csv"));
+        interactor.execute(new ExportDeckInputData(currentUser, 1, "/tmp/spanish.csv"));
 
         assertNull(presenter.error);
         assertNotNull(presenter.success);
@@ -59,7 +63,7 @@ class ExportDeckInteractorTest {
     void memberWhoMayEdit_canExport() {
         currentUser = "dave";
         allowed.add("dave");
-        interactor.execute(new ExportDeckInputData(1, "/tmp/spanish.csv"));
+        interactor.execute(new ExportDeckInputData(currentUser, 1, "/tmp/spanish.csv"));
 
         assertNull(presenter.error);
         assertNotNull(presenter.success);
@@ -69,7 +73,7 @@ class ExportDeckInteractorTest {
     @Test
     void userWithoutEditPermission_isRejected() {
         currentUser = "erin";
-        interactor.execute(new ExportDeckInputData(1, "/tmp/spanish.csv"));
+        interactor.execute(new ExportDeckInputData(currentUser, 1, "/tmp/spanish.csv"));
 
         assertEquals("You do not have permission to export this deck.", presenter.error);
         assertNull(presenter.success);
@@ -79,21 +83,21 @@ class ExportDeckInteractorTest {
     @Test
     void nobodySignedIn_isRejected() {
         currentUser = null;
-        interactor.execute(new ExportDeckInputData(1, "/tmp/spanish.csv"));
+        interactor.execute(new ExportDeckInputData(currentUser, 1, "/tmp/spanish.csv"));
         assertEquals("Please sign in before exporting a deck.", presenter.error);
         assertEquals(0, writer.writeCalls);
     }
 
     @Test
     void blankFilePath_isRejected() {
-        interactor.execute(new ExportDeckInputData(1, "  "));
+        interactor.execute(new ExportDeckInputData(currentUser, 1, "  "));
         assertEquals("Please choose where to save the file.", presenter.error);
         assertEquals(0, writer.writeCalls);
     }
 
     @Test
     void unknownDeck_fails() {
-        interactor.execute(new ExportDeckInputData(99, "/tmp/x.csv"));
+        interactor.execute(new ExportDeckInputData(currentUser, 99, "/tmp/x.csv"));
         assertEquals("Deck does not exist.", presenter.error);
         assertEquals(0, writer.writeCalls);
     }
@@ -101,7 +105,7 @@ class ExportDeckInteractorTest {
     @Test
     void deckWithNoCards_fails() {
         deck.getCards().clear();
-        interactor.execute(new ExportDeckInputData(1, "/tmp/x.csv"));
+        interactor.execute(new ExportDeckInputData(currentUser, 1, "/tmp/x.csv"));
         assertEquals("\"Spanish\" has no cards to export yet.", presenter.error);
         assertNull(presenter.success);
         assertEquals(0, writer.writeCalls);
@@ -110,7 +114,7 @@ class ExportDeckInteractorTest {
     @Test
     void writerFailure_isReportedWithItsMessage() {
         writer.fail = true;
-        interactor.execute(new ExportDeckInputData(1, "/tmp/x.csv"));
+        interactor.execute(new ExportDeckInputData(currentUser, 1, "/tmp/x.csv"));
         assertEquals("Unable to save the file: disk full", presenter.error);
         assertNull(presenter.success);
     }

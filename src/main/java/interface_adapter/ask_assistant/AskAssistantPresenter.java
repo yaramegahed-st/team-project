@@ -2,8 +2,9 @@ package interface_adapter.ask_assistant;
 
 import use_case.ask_assistant.AskAssistantOutputBoundary;
 import use_case.ask_assistant.AskAssistantOutputData;
-import use_case.ask_assistant.AssistantDeck;
+import use_case.ask_assistant.AskAssistantOptionsOutputData;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class AskAssistantPresenter implements AskAssistantOutputBoundary {
@@ -15,19 +16,19 @@ public class AskAssistantPresenter implements AskAssistantOutputBoundary {
 
   @Override
   public void prepareThinkingView(String prompt) {
-    viewModel.addMessage(new ChatMessage(ChatMessage.Role.USER, prompt));
+    viewModel.addMessage(new ChatBubble(ChatBubble.Role.USER, prompt));
     viewModel.setWaiting(true);
   }
 
   @Override
   public void prepareSuccessView(AskAssistantOutputData outputData) {
-    viewModel.addMessage(new ChatMessage(ChatMessage.Role.ASSISTANT, outputData.getAnswer()));
+    viewModel.addMessage(new ChatBubble(ChatBubble.Role.ASSISTANT, outputData.getAnswer()));
     viewModel.setWaiting(false);
   }
 
   @Override
   public void prepareFailView(String error) {
-    viewModel.addMessage(new ChatMessage(ChatMessage.Role.ERROR, error));
+    viewModel.addMessage(new ChatBubble(ChatBubble.Role.ERROR, error));
     viewModel.setWaiting(false);
   }
 
@@ -37,7 +38,13 @@ public class AskAssistantPresenter implements AskAssistantOutputBoundary {
   }
 
   @Override
-  public void prepareDecksView(List<AssistantDeck> decks) {
-    viewModel.setDecks(decks);
+  public void prepareOptionsView(AskAssistantOptionsOutputData outputData) {
+    final List<AskAssistantViewModel.OptionInfo> options = new ArrayList<>();
+    for (AskAssistantOptionsOutputData.Option option : outputData.getOptions()) {
+      options.add(
+          new AskAssistantViewModel.OptionInfo(
+              option.getId(), option.getName(), option.getCardCount()));
+    }
+    viewModel.setOptions(options);
   }
 }

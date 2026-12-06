@@ -33,7 +33,7 @@ public class StudyPanel extends JPanel {
   private static final Color CORRECT_FILL = new Color(0x9A, 0xDF, 0xB0);
   private static final Color FLIP_FILL = new Color(0x52, 0x83, 0xA9);
 
-  private final double s;
+  private final double dim;
   private final ViewManagerModel viewManagerModel;
 
   private final OutlinedLabel titleFlash;
@@ -60,13 +60,13 @@ public class StudyPanel extends JPanel {
   private boolean finished = false;
 
   private int sc(double v) {
-    return (int) Math.round(v * s);
+    return (int) Math.round(v * dim);
   }
 
   private void styleAndFit(
       OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
     label.setFont(f);
-    label.setStrokeWidth((float) (strokeW * s));
+    label.setStrokeWidth((float) (strokeW * dim));
     label.setShadowColor(new Color(0, 20, 40, 150));
     label.setShadowOffset(sc(shadowX), sc(shadowY));
     FontMetrics fm = label.getFontMetrics(f);
@@ -76,7 +76,7 @@ public class StudyPanel extends JPanel {
 
   public StudyPanel(int width, ViewManagerModel viewManagerModel) {
     this.viewManagerModel = viewManagerModel;
-    s = width / BASE_W;
+    dim = width / BASE_W;
     int height = sc(BASE_H);
 
     setLayout(null);
@@ -84,13 +84,13 @@ public class StudyPanel extends JPanel {
 
     // --- Flash title (top-left, click to go home) ---
     titleFlash = new OutlinedLabel("FlashShare");
-    Font f1 = FontLoader.loadDamion((float) (26f * s));
+    Font f1 = FontLoader.loadDamion((float) (26f * dim));
     styleAndFit(titleFlash, 0.9, f1, 2, 3);
     titleFlash.setLocation(0, 0);
     LabelHoverZoom.attach(
         titleFlash,
         f1,
-        (float) (0.9 * s),
+        (float) (0.9 * dim),
         sc(2),
         sc(3),
         sc(8),
@@ -115,23 +115,23 @@ public class StudyPanel extends JPanel {
         e -> viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
 
     // --- The card ---
-    cardFont = FontLoader.loadAdlam((float) (20f * s)).deriveFont(Font.BOLD);
-    titleFont = FontLoader.loadAdlam((float) (24f * s)).deriveFont(Font.BOLD);
+    cardFont = FontLoader.loadAdlam((float) (20f * dim)).deriveFont(Font.BOLD);
+    titleFont = FontLoader.loadAdlam((float) (24f * dim)).deriveFont(Font.BOLD);
     int cardW = sc(366);
     int cardH = sc(216);
     card = new StudyCard();
     card.setBounds((width - cardW) / 2, sc(50), cardW, cardH);
 
     // --- Counter line under the card ---
-    Font labelFont = FontLoader.loadAdlam((float) (16f * s)).deriveFont(Font.BOLD);
+    Font labelFont = FontLoader.loadAdlam((float) (16f * dim)).deriveFont(Font.BOLD);
     rightLabel.setFont(labelFont);
     rightLabel.setBounds(card.getX() + sc(62), sc(280), sc(220), sc(28));
-    progressLabel.setFont(FontLoader.loadAdlam((float) (13f * s)));
+    progressLabel.setFont(FontLoader.loadAdlam((float) (13f * dim)));
     progressLabel.setBounds(card.getX() + cardW - sc(140), sc(282), sc(140), sc(26));
 
     // --- Wrong / Correct / Flip ---
-    Font buttonFont = FontLoader.loadAdlam((float) (16f * s)).deriveFont(Font.BOLD);
-    float stroke = (float) (1.6 * s);
+    Font buttonFont = FontLoader.loadAdlam((float) (16f * dim)).deriveFont(Font.BOLD);
+    float stroke = (float) (1.6 * dim);
     int bw = sc(93);
     int bh = sc(34);
     int gap = sc(46);
@@ -311,7 +311,7 @@ public class StudyPanel extends JPanel {
         drawOutlined(g2, t, titleFont, w / 2f, sc(8), true);
 
         g2.setColor(new Color(0, 0, 0, 170));
-        g2.setStroke(new BasicStroke(Math.max(1f, (float) s)));
+        g2.setStroke(new BasicStroke(Math.max(1f, (float) dim)));
         int lineY = sc(46);
         g2.drawLine(sc(49), lineY, w - sc(49), lineY);
       }
@@ -322,7 +322,7 @@ public class StudyPanel extends JPanel {
     /** Wraps the text to the area, shrinking the font until it fits, and centres it. */
     private void drawBody(Graphics2D g2, String text, Rectangle area) {
       float size = cardFont.getSize2D();
-      float min = (float) (11f * s);
+      float min = (float) (11f * dim);
       Font font = cardFont;
       List<String> lines = wrap(text, g2.getFontMetrics(font), area.width);
       while (size > min && lines.size() * g2.getFontMetrics(font).getHeight() > area.height) {
@@ -355,7 +355,7 @@ public class StudyPanel extends JPanel {
       Shape outline = tl.getOutline(AffineTransform.getTranslateInstance(x, base));
       g2.setStroke(
           new BasicStroke(
-              (float) (1.4 * s), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+              (float) (1.4 * dim), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
       g2.setColor(new Color(0, 0, 0, 220));
       g2.draw(outline);
       g2.setColor(Color.WHITE);

@@ -3,7 +3,6 @@ package data_access;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import use_case.ask_assistant.AskAssistantDataAccessInterface;
 import use_case.ask_assistant.AskAssistantException;
 import use_case.ask_assistant.AssistantReply;
 
@@ -36,7 +35,8 @@ import java.util.Locale;
  * <p>The conversation lives on Google's side: every reply carries an id, and sending that id with
  * the next question ("previous_interaction_id") is how Gemini remembers what was said.
  */
-public class GeminiAssistantGateway implements AskAssistantDataAccessInterface {
+/** Talks to Gemini. {@link AskAssistantDataAccessObject} adds the deck lookups on top of it. */
+public class GeminiAssistantGateway {
   static final String DEFAULT_ENDPOINT =
       "https://generativelanguage.googleapis.com/v1beta/interactions";
 
@@ -120,7 +120,6 @@ public class GeminiAssistantGateway implements AskAssistantDataAccessInterface {
     this.retryDelayMillis = retryDelayMillis;
   }
 
-  @Override
   public AssistantReply ask(String prompt, String previousConversationId, String deckContext) {
     final String apiKey = findApiKey();
 

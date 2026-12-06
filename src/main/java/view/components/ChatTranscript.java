@@ -1,9 +1,16 @@
 package view.components;
 
-import view.style.Theme;
-
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.HeadlessException;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
+import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -18,6 +25,15 @@ import java.text.AttributedCharacterIterator;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.JComponent;
+import javax.swing.JScrollBar;
+import javax.swing.JScrollPane;
+import javax.swing.Scrollable;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+
+import view.style.Theme;
+
 /**
  * The conversation, drawn like an AI chat: the user's messages in a rounded bubble on the right,
  * the assistant's answers on the left next to a small sparkle avatar (typed out letter by letter as
@@ -29,19 +45,82 @@ import java.util.List;
  * the UI thread.
  */
 public class ChatTranscript extends JComponent implements Scrollable {
+
+  private static final String COPY_LABEL = "Copy";
+  private static final String COPIED_LABEL = "Copied";
+
+  // timing
+  private static final int TYPING_DELAY_MS = 16;
+  private static final int DOTS_DELAY_MS = 90;
+  private static final int COPY_RESET_MS = 1500;
+  private static final int STICK_MS = 400;
+  private static final int MIN_TYPING_STEP = 2;
+  private static final int TYPING_STEP_DIVISOR = 150;
+
+  // sizes, in units that are scaled to the window
+  private static final int EDGE_UNITS = 2;
+  private static final int GAP_UNITS = 16;
+  private static final int PAD_X_UNITS = 14;
+  private static final int PAD_Y_UNITS = 9;
+  private static final int AVATAR_UNITS = 26;
+  private static final int AVATAR_GAP_UNITS = 10;
+  private static final int COPY_HEIGHT_UNITS = 22;
+  private static final int TOP_MARGIN_UNITS = 4;
+  private static final int ERROR_RIGHT_MARGIN_UNITS = 30;
+  private static final int BODY_EXTRA_UNITS = 6;
+  private static final int COPY_EXTRA_WIDTH_UNITS = 8;
+  private static final int COPY_TEXT_OFFSET_UNITS = 4;
+  private static final int TEXT_TOP_UNITS = 3;
+  private static final int USER_RADIUS_UNITS = 24;
+  private static final int ERROR_RADIUS_UNITS = 18;
+  private static final int SCROLL_UNIT_UNITS = 24;
+  private static final int VIEWPORT_HEIGHT_UNITS = 300;
+  private static final int NEAR_BOTTOM_UNITS = 80;
+  private static final int DOT_RADIUS_UNITS = 4;
+  private static final int DOT_LEFT_UNITS = 4;
+  private static final int DOT_SPACING_UNITS = 15;
+
+  // proportions
+  private static final float COPY_FONT_FACTOR = 0.78f;
+  private static final float BLANK_LINE_FACTOR = 1.1f;
+  private static final float FORMULA_PAD_FACTOR = 0.35f;
+  private static final float MIN_WRAP_WIDTH = 20f;
+  private static final double USER_WIDTH_FRACTION = 0.80;
+  private static final double STAR_RADIUS_FACTOR = 0.30;
+
+  // pulsing dots
+  private static final int DOT_COUNT = 3;
+  private static final int DOT_PHASE_STEP = 3;
+  private static final int DOT_CYCLE = 12;
+  private static final double DOT_MIN_STRENGTH = 0.30;
+  private static final double DOT_STRENGTH_RANGE = 0.70;
+  private static final int MAX_ALPHA = 255;
+  private static final int COPY_ALPHA = 200;
+
+  // colours
+  private static final Color DARK_ASSISTANT_TEXT = new Color(0xF1FBFE);
+  private static final Color AVATAR_DISC = new Color(0x8AD1D1);
+  private static final Color AVATAR_STAR = new Color(0x1F3A4D);
+  private static final Color ERROR_FILL_DARK = new Color(0x5A2B33);
+  private static final Color ERROR_FILL_LIGHT = new Color(0xFDE8E8);
+  private static final Color ERROR_BORDER_DARK = new Color(0xE29AA5);
+  private static final Color ERROR_BORDER_LIGHT = new Color(0xD99A9A);
+  private static final Color ERROR_TEXT_DARK = new Color(0xFFDDE0);
+  private static final Color ERROR_TEXT_LIGHT = new Color(0x8A1F1F);
+
   private enum Kind {
     USER,
     ASSISTANT,
     ERROR
   }
 
-  /** One wrapped line of text. layout is null for an empty line (a gap between paragraphs). */
+  /** One wrapped line of text. The layout is null for an empty line (a gap between paragraphs). */
   private static final class Line {
-    final TextLayout layout;
-    final float ascent;
-    final float below; // descent + leading
-    final float height;
-    final boolean center; // a display formula, centred on its own line
+    private final TextLayout layout;
+    private final float ascent;
+    private final float below; // descent + leading
+    private final float height;
+    private final boolean center; // a display formula, centred on its own line
 
     Line(TextLayout layout, float ascent, float below, float height, boolean center) {
       this.layout = layout;
@@ -52,29 +131,31 @@ public class ChatTranscript extends JComponent implements Scrollable {
     }
   }
 
+  /** Text that has been wrapped to a given width. */
   private static final class Wrapped {
-    final List<Line> lines = new ArrayList<>();
-    float height;
-    float maxWidth;
-    float wrapWidth;
+    private final List<Line> lines = new ArrayList<>();
+    private float height;
+    private float maxWidth;
+    private float wrapWidth;
   }
 
+  /** One message in the conversation. */
   private static final class Entry {
-    final Kind kind;
-    final String raw;
-    final MarkdownLite.Parsed parsed;
-    int visible; // how many characters are shown so far (all, unless still typing)
-    boolean animating;
-    boolean copied;
+    private final Kind kind;
+    private final String raw;
+    private final MarkdownLite.Parsed parsed;
+    private int visible; // how many characters are shown so far (all, unless still typing)
+    private boolean animating;
+    private boolean copied;
 
-    Wrapped wrapped; // cache, valid for wrappedWidth / wrappedVisible
-    int wrappedWidth = -1;
-    int wrappedVisible = -1;
+    private Wrapped wrapped; // cache, valid for wrappedWidth / wrappedVisible
+    private int wrappedWidth = -1;
+    private int wrappedVisible = -1;
 
-    int y;
-    int height;
-    int bubbleWidth;
-    Rectangle copyRect;
+    private int y;
+    private int height;
+    private int bubbleWidth;
+    private Rectangle copyRect;
 
     Entry(Kind kind, String raw, MarkdownLite.Parsed parsed) {
       this.kind = kind;
@@ -98,8 +179,8 @@ public class ChatTranscript extends JComponent implements Scrollable {
   private int thinkingY;
   private long stickUntil; // until then, growing keeps the view pinned to the bottom
 
-  private final javax.swing.Timer typingTimer;
-  private final javax.swing.Timer dotsTimer;
+  private final Timer typingTimer;
+  private final Timer dotsTimer;
 
   // sizes, scaled to the window
   private final int edge;
@@ -109,67 +190,76 @@ public class ChatTranscript extends JComponent implements Scrollable {
   private final int avatar;
   private final int avatarGap;
   private final int copyHeight;
+  private final int textX;
 
+  /**
+   * Creates an empty transcript.
+   *
+   * @param baseFont the font the messages are drawn in
+   * @param scale how much to scale the built-in sizes by
+   * @param preferredWidth the width to use before the component has been laid out
+   */
   public ChatTranscript(Font baseFont, double scale, int preferredWidth) {
     this.scale = scale;
     this.preferredWidth = preferredWidth;
     this.markdown = new MarkdownLite(baseFont);
-    this.copyFont = baseFont.deriveFont(baseFont.getSize2D() * 0.78f);
+    this.copyFont = baseFont.deriveFont(baseFont.getSize2D() * COPY_FONT_FACTOR);
 
-    edge = sc(2);
-    gap = sc(16);
-    padX = sc(14);
-    padY = sc(9);
-    avatar = sc(26);
-    avatarGap = sc(10);
-    copyHeight = sc(22);
+    edge = sc(EDGE_UNITS);
+    gap = sc(GAP_UNITS);
+    padX = sc(PAD_X_UNITS);
+    padY = sc(PAD_Y_UNITS);
+    avatar = sc(AVATAR_UNITS);
+    avatarGap = sc(AVATAR_GAP_UNITS);
+    copyHeight = sc(COPY_HEIGHT_UNITS);
+    textX = avatar + avatarGap;
 
     setOpaque(false);
 
-    typingTimer = new javax.swing.Timer(16, e -> typeNextChunk());
-    dotsTimer =
-        new javax.swing.Timer(
-            90,
-            e -> {
-              dotPhase++;
-              repaint();
-            });
+    typingTimer = new Timer(TYPING_DELAY_MS, e -> typeNextChunk());
+    dotsTimer = new Timer(DOTS_DELAY_MS, e -> {
+      dotPhase++;
+      repaint();
+    });
 
-    addComponentListener(
-        new ComponentAdapter() {
-          @Override
-          public void componentResized(ComponentEvent e) {
-            revalidate();
-            repaint();
-            if (System.currentTimeMillis() < stickUntil) {
-              SwingUtilities.invokeLater(ChatTranscript.this::scrollNow);
-            }
-          }
-        });
-    addMouseMotionListener(
-        new MouseAdapter() {
-          @Override
-          public void mouseMoved(MouseEvent e) {
-            setCursor(
-                copyEntryAt(e.getPoint()) != null
-                    ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
-                    : Cursor.getDefaultCursor());
-          }
-        });
-    addMouseListener(
-        new MouseAdapter() {
-          @Override
-          public void mouseClicked(MouseEvent e) {
-            final Entry entry = copyEntryAt(e.getPoint());
-            if (entry != null) {
-              copyToClipboard(entry);
-            }
-          }
-        });
+    addListeners();
   }
 
-  private int sc(double v) {
-    return (int) Math.round(v * scale);
+  private void addListeners() {
+    addComponentListener(new ComponentAdapter() {
+      @Override
+      public void componentResized(ComponentEvent e) {
+        revalidate();
+        repaint();
+        if (System.currentTimeMillis() < stickUntil) {
+          SwingUtilities.invokeLater(ChatTranscript.this::scrollNow);
+        }
+      }
+    });
+    addMouseMotionListener(new MouseAdapter() {
+      @Override
+      public void mouseMoved(MouseEvent e) {
+        if (copyEntryAt(e.getPoint()) != null) {
+          setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        }
+        else {
+          setCursor(Cursor.getDefaultCursor());
+        }
+      }
+    });
+    addMouseListener(new MouseAdapter() {
+      @Override
+      public void mouseClicked(MouseEvent e) {
+        final Entry entry = copyEntryAt(e.getPoint());
+        if (entry != null) {
+          copyToClipboard(entry);
+        }
+      }
+    });
+  }
+
+  private int sc(double value) {
+    return (int) Math.round(value * scale);
   }
 
   /** Prepares the maths font in the background (call once when the chat screen is created). */
@@ -179,10 +269,16 @@ public class ChatTranscript extends JComponent implements Scrollable {
 
   // ----- what the panel can do -----
 
+  /**
+   * Returns how many messages are in the conversation.
+   *
+   * @return the number of messages
+   */
   public int getEntryCount() {
     return entries.size();
   }
 
+  /** Removes every message from the conversation. */
   public void clear() {
     stopTyping();
     entries.clear();
@@ -191,26 +287,44 @@ public class ChatTranscript extends JComponent implements Scrollable {
     repaint();
   }
 
+  /**
+   * Adds a message written by the user.
+   *
+   * @param text the message
+   */
   public void addUser(String text) {
     add(new Entry(Kind.USER, text, markdown.plain(text)), true);
   }
 
   /**
+   * Adds an answer from the assistant.
+   *
+   * @param text the answer, in the simple markdown that the assistant writes
    * @param animate true to type the answer out; false to show it at once
    */
   public void addAssistant(String text, boolean animate) {
     final Entry entry = new Entry(Kind.ASSISTANT, text, markdown.parse(text));
-    if (animate && entry.parsed.text.length() > 0) {
+    if (animate && !entry.parsed.text.isEmpty()) {
       entry.visible = 0;
       entry.animating = true;
     }
     add(entry, nearBottom());
   }
 
+  /**
+   * Adds an error message.
+   *
+   * @param text the message
+   */
   public void addError(String text) {
     add(new Entry(Kind.ERROR, text, markdown.plain(text)), true);
   }
 
+  /**
+   * Shows or hides the pulsing dots that mean the assistant is thinking.
+   *
+   * @param on true to show the dots
+   */
   public void setThinking(boolean on) {
     if (thinking == on) {
       return;
@@ -219,7 +333,8 @@ public class ChatTranscript extends JComponent implements Scrollable {
     thinking = on;
     if (on) {
       dotsTimer.start();
-    } else {
+    }
+    else {
       dotsTimer.stop();
     }
     revalidate();
@@ -251,8 +366,8 @@ public class ChatTranscript extends JComponent implements Scrollable {
       return;
     }
     final int length = typing.parsed.text.length();
-    final int step =
-        Math.max(2, length / 150); // long answers speed up: about 2.5 seconds at most
+    // long answers speed up: about 2.5 seconds at most
+    final int step = Math.max(MIN_TYPING_STEP, length / TYPING_STEP_DIVISOR);
     final boolean stick = nearBottom();
     typing.visible = Math.min(length, typing.visible + step);
     if (typing.visible >= length) {
@@ -291,7 +406,7 @@ public class ChatTranscript extends JComponent implements Scrollable {
       return true;
     }
     final JScrollBar bar = pane.getVerticalScrollBar();
-    return bar.getValue() + bar.getVisibleAmount() >= bar.getMaximum() - sc(80);
+    return bar.getValue() + bar.getVisibleAmount() >= bar.getMaximum() - sc(NEAR_BOTTOM_UNITS);
   }
 
   /**
@@ -300,7 +415,7 @@ public class ChatTranscript extends JComponent implements Scrollable {
    * short while every resize of the transcript scrolls to the bottom again.
    */
   private void scrollToBottom() {
-    stickUntil = System.currentTimeMillis() + 400;
+    stickUntil = System.currentTimeMillis() + STICK_MS;
     SwingUtilities.invokeLater(() -> SwingUtilities.invokeLater(this::scrollNow));
   }
 
@@ -314,16 +429,18 @@ public class ChatTranscript extends JComponent implements Scrollable {
 
   // ----- copy -----
 
-  private Entry copyEntryAt(Point p) {
+  private Entry copyEntryAt(Point point) {
+    Entry found = null;
     for (Entry entry : entries) {
       if (entry.kind == Kind.ASSISTANT
           && !entry.animating
           && entry.copyRect != null
-          && entry.copyRect.contains(p)) {
-        return entry;
+          && entry.copyRect.contains(point)) {
+        found = entry;
+        break;
       }
     }
-    return null;
+    return found;
   }
 
   private void copyToClipboard(Entry entry) {
@@ -331,20 +448,29 @@ public class ChatTranscript extends JComponent implements Scrollable {
       Toolkit.getDefaultToolkit()
           .getSystemClipboard()
           .setContents(new StringSelection(entry.raw), null);
-    } catch (IllegalStateException | HeadlessException ignored) {
+    }
+    catch (IllegalStateException | HeadlessException ignored) {
       return;
     }
     entry.copied = true;
     repaint();
-    final javax.swing.Timer reset =
-        new javax.swing.Timer(
-            1500,
-            e -> {
-              entry.copied = false;
-              repaint();
-            });
+    final Timer reset = new Timer(COPY_RESET_MS, e -> {
+      entry.copied = false;
+      repaint();
+    });
     reset.setRepeats(false);
     reset.start();
+  }
+
+  private static String copyLabel(Entry entry) {
+    final String label;
+    if (entry.copied) {
+      label = COPIED_LABEL;
+    }
+    else {
+      label = COPY_LABEL;
+    }
+    return label;
   }
 
   // ----- text wrapping -----
@@ -353,46 +479,58 @@ public class ChatTranscript extends JComponent implements Scrollable {
     final Wrapped result = new Wrapped();
     final String text = parsed.text;
     final int end = Math.min(visible, text.length());
-    final float blankHeight = copyFont.getSize2D() * 1.1f;
-    final float formulaPad =
-        copyFont.getSize2D() * 0.35f; // breathing room above and below a display formula
-    final float width = Math.max(20f, wrapWidth);
-    result.wrapWidth = width;
+    result.wrapWidth = Math.max(MIN_WRAP_WIDTH, wrapWidth);
 
     int start = 0;
-    while (true) {
+    boolean last = false;
+    while (!last) {
       final int newline = text.indexOf('\n', start);
-      final boolean last = newline < 0 || newline >= end;
-      final int stop = last ? end : newline;
+      last = newline < 0 || newline >= end;
+      final int stop;
+      if (last) {
+        stop = end;
+      }
+      else {
+        stop = newline;
+      }
 
       if (stop > start) {
-        final AttributedCharacterIterator iterator =
-            parsed.attributed.getIterator(null, start, stop);
-        final boolean displayFormula =
-            stop - start == 1
-                && text.charAt(start) == MarkdownLite.FORMULA
-                && isDisplayFormula(iterator);
-        final LineBreakMeasurer measurer = new LineBreakMeasurer(iterator, frc);
-        while (measurer.getPosition() < stop) {
-          final TextLayout layout = measurer.nextLayout(width);
-          final float pad = displayFormula ? formulaPad : 0f;
-          final float ascent = layout.getAscent() + pad;
-          final float below = layout.getDescent() + layout.getLeading() + pad;
-          result.lines.add(
-              new Line(layout, ascent, below, ascent + below, displayFormula));
-          result.height += ascent + below;
-          result.maxWidth = Math.max(result.maxWidth, layout.getVisibleAdvance());
-        }
-      } else {
+        wrapParagraph(result, parsed, start, stop);
+      }
+      else {
+        final float blankHeight = copyFont.getSize2D() * BLANK_LINE_FACTOR;
         result.lines.add(new Line(null, 0, 0, blankHeight, false));
         result.height += blankHeight;
-      }
-      if (last) {
-        break;
       }
       start = newline + 1;
     }
     return result;
+  }
+
+  private void wrapParagraph(Wrapped result, MarkdownLite.Parsed parsed, int start, int stop) {
+    final AttributedCharacterIterator iterator =
+        parsed.attributed.getIterator(null, start, stop);
+    final boolean displayFormula = stop - start == 1
+        && parsed.text.charAt(start) == MarkdownLite.FORMULA
+        && isDisplayFormula(iterator);
+    // breathing room above and below a display formula
+    final float pad;
+    if (displayFormula) {
+      pad = copyFont.getSize2D() * FORMULA_PAD_FACTOR;
+    }
+    else {
+      pad = 0f;
+    }
+
+    final LineBreakMeasurer measurer = new LineBreakMeasurer(iterator, frc);
+    while (measurer.getPosition() < stop) {
+      final TextLayout layout = measurer.nextLayout(result.wrapWidth);
+      final float ascent = layout.getAscent() + pad;
+      final float below = layout.getDescent() + layout.getLeading() + pad;
+      result.lines.add(new Line(layout, ascent, below, ascent + below, displayFormula));
+      result.height += ascent + below;
+      result.maxWidth = Math.max(result.maxWidth, layout.getVisibleAdvance());
+    }
   }
 
   private static boolean isDisplayFormula(AttributedCharacterIterator iterator) {
@@ -413,41 +551,19 @@ public class ChatTranscript extends JComponent implements Scrollable {
   // ----- layout -----
 
   private void layoutEntries(int width) {
-    final int textX = avatar + avatarGap;
-    int y = sc(4);
+    int y = sc(TOP_MARGIN_UNITS);
     for (Entry entry : entries) {
       entry.y = y;
       switch (entry.kind) {
         case USER:
-        {
-          final int maxBubble = (int) (width * 0.80);
-          ensureWrapped(entry, maxBubble - 2 * padX);
-          entry.bubbleWidth = (int) Math.ceil(entry.wrapped.maxWidth) + 2 * padX;
-          entry.height = (int) Math.ceil(entry.wrapped.height) + 2 * padY;
+          layoutBubble(entry, (int) (width * USER_WIDTH_FRACTION));
           break;
-        }
         case ERROR:
-        {
-          final int maxBubble = width - textX - sc(30);
-          ensureWrapped(entry, maxBubble - 2 * padX);
-          entry.bubbleWidth = (int) Math.ceil(entry.wrapped.maxWidth) + 2 * padX;
-          entry.height = (int) Math.ceil(entry.wrapped.height) + 2 * padY;
+          layoutBubble(entry, width - textX - sc(ERROR_RIGHT_MARGIN_UNITS));
           break;
-        }
         default:
-        {
-          ensureWrapped(entry, width - textX - edge);
-          final int body =
-              Math.max(avatar, (int) Math.ceil(entry.wrapped.height) + sc(6));
-          entry.height = body + (entry.animating ? 0 : copyHeight);
-          entry.copyRect =
-              new Rectangle(
-                  textX,
-                  entry.y + body,
-                  copyWidth(entry) + sc(8),
-                  copyHeight);
+          layoutAssistant(entry, width);
           break;
-        }
       }
       y += entry.height + gap;
     }
@@ -458,14 +574,40 @@ public class ChatTranscript extends JComponent implements Scrollable {
     totalHeight = y;
   }
 
+  private void layoutBubble(Entry entry, int maxBubble) {
+    ensureWrapped(entry, maxBubble - 2 * padX);
+    entry.bubbleWidth = (int) Math.ceil(entry.wrapped.maxWidth) + 2 * padX;
+    entry.height = (int) Math.ceil(entry.wrapped.height) + 2 * padY;
+  }
+
+  private void layoutAssistant(Entry entry, int width) {
+    ensureWrapped(entry, width - textX - edge);
+    final int body = Math.max(
+        avatar, (int) Math.ceil(entry.wrapped.height) + sc(BODY_EXTRA_UNITS));
+    entry.height = body;
+    if (!entry.animating) {
+      entry.height += copyHeight;
+    }
+    entry.copyRect = new Rectangle(
+        textX,
+        entry.y + body,
+        copyWidth(entry) + sc(COPY_EXTRA_WIDTH_UNITS),
+        copyHeight);
+  }
+
   private int copyWidth(Entry entry) {
-    final String label = entry.copied ? "Copied" : "Copy";
-    return (int) Math.ceil(new TextLayout(label, copyFont, frc).getAdvance());
+    return (int) Math.ceil(new TextLayout(copyLabel(entry), copyFont, frc).getAdvance());
   }
 
   @Override
   public Dimension getPreferredSize() {
-    final int width = getWidth() > 0 ? getWidth() : preferredWidth;
+    final int width;
+    if (getWidth() > 0) {
+      width = getWidth();
+    }
+    else {
+      width = preferredWidth;
+    }
     layoutEntries(width);
     return new Dimension(width, Math.max(1, totalHeight));
   }
@@ -473,7 +615,14 @@ public class ChatTranscript extends JComponent implements Scrollable {
   // ----- painting -----
 
   private static Color assistantText() {
-    return Theme.isDark() ? new Color(0xF1FBFE) : Theme.inputText();
+    final Color color;
+    if (Theme.isDark()) {
+      color = DARK_ASSISTANT_TEXT;
+    }
+    else {
+      color = Theme.inputText();
+    }
+    return color;
   }
 
   @Override
@@ -503,52 +652,62 @@ public class ChatTranscript extends JComponent implements Scrollable {
   }
 
   private void paintEntry(Graphics2D g2, Entry entry, int width) {
-    final int textX = avatar + avatarGap;
     switch (entry.kind) {
       case USER:
-      {
-        final int x = width - entry.bubbleWidth - edge;
-        g2.setColor(Theme.pill());
-        g2.fillRoundRect(x, entry.y, entry.bubbleWidth, entry.height, sc(24), sc(24));
-        g2.setColor(Theme.pillText());
-        drawLines(g2, entry.wrapped, x + padX, entry.y + padY);
+        paintUser(g2, entry, width);
         break;
-      }
       case ERROR:
-      {
-        final boolean dark = Theme.isDark();
-        drawAvatar(g2, edge, entry.y);
-        g2.setColor(dark ? new Color(0x5A2B33) : new Color(0xFDE8E8));
-        g2.fillRoundRect(
-            textX, entry.y, entry.bubbleWidth, entry.height, sc(18), sc(18));
-        g2.setColor(dark ? new Color(0xE29AA5) : new Color(0xD99A9A));
-        g2.drawRoundRect(
-            textX,
-            entry.y,
-            entry.bubbleWidth - 1,
-            entry.height - 1,
-            sc(18),
-            sc(18));
-        g2.setColor(dark ? new Color(0xFFDDE0) : new Color(0x8A1F1F));
-        drawLines(g2, entry.wrapped, textX + padX, entry.y + padY);
+        paintError(g2, entry);
         break;
-      }
       default:
-      {
-        drawAvatar(g2, edge, entry.y);
-        g2.setColor(assistantText());
-        drawLines(g2, entry.wrapped, textX, entry.y + sc(3));
-        if (!entry.animating && entry.copyRect != null) {
-          final Color muted = Theme.textColor();
-          g2.setColor(
-              new Color(muted.getRed(), muted.getGreen(), muted.getBlue(), 200));
-          final TextLayout label =
-              new TextLayout(entry.copied ? "Copied" : "Copy", copyFont, frc);
-          label.draw(
-              g2, entry.copyRect.x, entry.copyRect.y + sc(4) + label.getAscent());
-        }
+        paintAssistant(g2, entry);
         break;
-      }
+    }
+  }
+
+  private void paintUser(Graphics2D g2, Entry entry, int width) {
+    final int x = width - entry.bubbleWidth - edge;
+    g2.setColor(Theme.pill());
+    g2.fillRoundRect(x, entry.y, entry.bubbleWidth, entry.height,
+        sc(USER_RADIUS_UNITS), sc(USER_RADIUS_UNITS));
+    g2.setColor(Theme.pillText());
+    drawLines(g2, entry.wrapped, x + padX, entry.y + padY);
+  }
+
+  private void paintError(Graphics2D g2, Entry entry) {
+    final boolean dark = Theme.isDark();
+    final int radius = sc(ERROR_RADIUS_UNITS);
+    drawAvatar(g2, edge, entry.y);
+    g2.setColor(pick(dark, ERROR_FILL_DARK, ERROR_FILL_LIGHT));
+    g2.fillRoundRect(textX, entry.y, entry.bubbleWidth, entry.height, radius, radius);
+    g2.setColor(pick(dark, ERROR_BORDER_DARK, ERROR_BORDER_LIGHT));
+    g2.drawRoundRect(
+        textX, entry.y, entry.bubbleWidth - 1, entry.height - 1, radius, radius);
+    g2.setColor(pick(dark, ERROR_TEXT_DARK, ERROR_TEXT_LIGHT));
+    drawLines(g2, entry.wrapped, textX + padX, entry.y + padY);
+  }
+
+  private static Color pick(boolean dark, Color darkColor, Color lightColor) {
+    final Color color;
+    if (dark) {
+      color = darkColor;
+    }
+    else {
+      color = lightColor;
+    }
+    return color;
+  }
+
+  private void paintAssistant(Graphics2D g2, Entry entry) {
+    drawAvatar(g2, edge, entry.y);
+    g2.setColor(assistantText());
+    drawLines(g2, entry.wrapped, textX, entry.y + sc(TEXT_TOP_UNITS));
+    if (!entry.animating && entry.copyRect != null) {
+      final Color muted = Theme.textColor();
+      g2.setColor(new Color(muted.getRed(), muted.getGreen(), muted.getBlue(), COPY_ALPHA));
+      final TextLayout label = new TextLayout(copyLabel(entry), copyFont, frc);
+      label.draw(g2, entry.copyRect.x,
+          entry.copyRect.y + sc(COPY_TEXT_OFFSET_UNITS) + label.getAscent());
     }
   }
 
@@ -558,7 +717,8 @@ public class ChatTranscript extends JComponent implements Scrollable {
       if (line.layout != null) {
         if (line.center) {
           drawCentered(g2, line, wrapped.wrapWidth, x, y + line.ascent);
-        } else {
+        }
+        else {
           line.layout.draw(g2, x, y + line.ascent);
         }
       }
@@ -573,13 +733,14 @@ public class ChatTranscript extends JComponent implements Scrollable {
       Graphics2D g2, Line line, float columnWidth, float x, float baseline) {
     final float advance = line.layout.getAdvance();
     if (advance > columnWidth && advance > 0) {
-      final float k = columnWidth / advance;
+      final float shrink = columnWidth / advance;
       final Graphics2D shrunk = (Graphics2D) g2.create();
       shrunk.translate(x, baseline);
-      shrunk.scale(k, k);
+      shrunk.scale(shrink, shrink);
       line.layout.draw(shrunk, 0, 0);
       shrunk.dispose();
-    } else {
+    }
+    else {
       line.layout.draw(g2, x + (columnWidth - advance) / 2, baseline);
     }
   }
@@ -587,31 +748,31 @@ public class ChatTranscript extends JComponent implements Scrollable {
   private void paintThinking(Graphics2D g2) {
     drawAvatar(g2, edge, thinkingY);
     final Color base = assistantText();
-    final int radius = sc(4);
-    final int spacing = sc(15);
+    final int radius = sc(DOT_RADIUS_UNITS);
+    final int spacing = sc(DOT_SPACING_UNITS);
     final int cy = thinkingY + avatar / 2;
-    for (int i = 0; i < 3; i++) {
-      final double t = ((dotPhase + i * 3) % 12) / 12.0;
-      final double strength = 0.30 + 0.70 * Math.abs(Math.sin(t * Math.PI));
-      g2.setColor(
-          new Color(
-              base.getRed(),
-              base.getGreen(),
-              base.getBlue(),
-              (int) (255 * strength)));
-      final int cx = avatar + avatarGap + radius + sc(4) + i * spacing;
+    for (int i = 0; i < DOT_COUNT; i++) {
+      final double t = ((dotPhase + i * DOT_PHASE_STEP) % DOT_CYCLE) / (double) DOT_CYCLE;
+      final double strength =
+          DOT_MIN_STRENGTH + DOT_STRENGTH_RANGE * Math.abs(Math.sin(t * Math.PI));
+      g2.setColor(new Color(
+          base.getRed(),
+          base.getGreen(),
+          base.getBlue(),
+          (int) (MAX_ALPHA * strength)));
+      final int cx = textX + radius + sc(DOT_LEFT_UNITS) + i * spacing;
       g2.fillOval(cx - radius, cy - radius, 2 * radius, 2 * radius);
     }
   }
 
   /** A teal disc with a four-point sparkle. */
   private void drawAvatar(Graphics2D g2, int x, int y) {
-    g2.setColor(new Color(0x8AD1D1));
+    g2.setColor(AVATAR_DISC);
     g2.fillOval(x, y, avatar, avatar);
 
     final double cx = x + avatar / 2.0;
     final double cy = y + avatar / 2.0;
-    final double r = avatar * 0.30;
+    final double r = avatar * STAR_RADIUS_FACTOR;
     final Path2D star = new Path2D.Double();
     star.moveTo(cx, cy - r);
     star.quadTo(cx, cy, cx + r, cy);
@@ -619,7 +780,7 @@ public class ChatTranscript extends JComponent implements Scrollable {
     star.quadTo(cx, cy, cx - r, cy);
     star.quadTo(cx, cy, cx, cy - r);
     star.closePath();
-    g2.setColor(new Color(0x1F3A4D));
+    g2.setColor(AVATAR_STAR);
     g2.fill(star);
   }
 
@@ -627,17 +788,17 @@ public class ChatTranscript extends JComponent implements Scrollable {
 
   @Override
   public Dimension getPreferredScrollableViewportSize() {
-    return new Dimension(preferredWidth, sc(300));
+    return new Dimension(preferredWidth, sc(VIEWPORT_HEIGHT_UNITS));
   }
 
   @Override
   public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
-    return sc(24);
+    return sc(SCROLL_UNIT_UNITS);
   }
 
   @Override
   public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
-    return Math.max(sc(24), visibleRect.height - sc(24));
+    return Math.max(sc(SCROLL_UNIT_UNITS), visibleRect.height - sc(SCROLL_UNIT_UNITS));
   }
 
   @Override

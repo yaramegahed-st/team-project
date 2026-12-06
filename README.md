@@ -69,8 +69,7 @@ study decks I have on my computer/so I can study decks that other people have cr
 ---
 
 ## Use Cases - add as we go
-### 
-access_deck\
+###
 add_card\
 add_deck\
 ask_assistant\
@@ -81,6 +80,7 @@ edit_card\
 edit_deck\
 export_deck\
 import_deck\
+join_deck\
 grant_editor\
 login\
 logout\

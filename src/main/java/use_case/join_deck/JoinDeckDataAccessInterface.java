@@ -1,10 +1,10 @@
-package use_case.access_deck;
+package use_case.join_deck;
 
 import entity.Deck;
 
 import java.util.List;
 
-public interface AccessDeckDataAccessInterface {
+public interface JoinDeckDataAccessInterface {
   /** The private decks whose permission is exactly this text. */
   List<Deck> findDecksByPermission(String permission);
 

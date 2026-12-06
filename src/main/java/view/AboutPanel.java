@@ -16,7 +16,7 @@ import java.awt.*;
 public class AboutPanel extends JPanel {
   private static final double BASE_W = 651.0;
   private static final double BASE_H = 394.0;
-  private final double s;
+  private final double dim;
 
   private final JPanel box;
   private final OutlinedLabel title;
@@ -24,14 +24,14 @@ public class AboutPanel extends JPanel {
   private final java.util.List<OutlinedLabel> bodyLabels = new java.util.ArrayList<>();
 
   private int sc(double v) {
-    return (int) Math.round(v * s);
+    return (int) Math.round(v * dim);
   }
 
   // Sizes a label to fit its text; colours come from Theme (see applyTheme)
   private void styleAndFit(
       OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
     label.setFont(f);
-    label.setStrokeWidth((float) (strokeW * s));
+    label.setStrokeWidth((float) (strokeW * dim));
     label.setShadowColor(new Color(0, 20, 40, 150));
     label.setShadowOffset(sc(shadowX), sc(shadowY));
     FontMetrics fm = label.getFontMetrics(f);
@@ -40,7 +40,7 @@ public class AboutPanel extends JPanel {
   }
 
   public AboutPanel(int width, ViewManagerModel viewManagerModel) {
-    s = width / BASE_W;
+    dim = width / BASE_W;
     int height = sc(BASE_H);
 
     setLayout(null);
@@ -52,13 +52,13 @@ public class AboutPanel extends JPanel {
 
     // --- Flash title (top-left) ---
     titleFlash = new OutlinedLabel("FlashShare");
-    Font f1 = FontLoader.loadDamion((float) (26f * s));
+    Font f1 = FontLoader.loadDamion((float) (26f * dim));
     styleAndFit(titleFlash, 0.9, f1, 2, 3);
     titleFlash.setLocation(0, 0);
     LabelHoverZoom.attach(
         titleFlash,
         f1,
-        (float) (0.9 * s),
+        (float) (0.9 * dim),
         sc(2),
         sc(3),
         sc(8),
@@ -67,7 +67,7 @@ public class AboutPanel extends JPanel {
 
     // --- Title (centered at the top) ---
     title = new OutlinedLabel("About");
-    styleAndFit(title, 1.2, FontLoader.loadAdlam((float) (44f * s)), 0, 0);
+    styleAndFit(title, 1.2, FontLoader.loadAdlam((float) (44f * dim)), 0, 0);
     title.setLocation((width - title.getWidth()) / 2, sc(4));
     add(title);
 
@@ -81,7 +81,7 @@ public class AboutPanel extends JPanel {
     add(box);
 
     // --- Text inside the container ---
-    Font bodyFont = FontLoader.loadAdlam((float) (15f * s));
+    Font bodyFont = FontLoader.loadAdlam((float) (15f * dim));
     int maxTextW = boxW - 2 * sc(25);
     int y = sc(14);
     y =

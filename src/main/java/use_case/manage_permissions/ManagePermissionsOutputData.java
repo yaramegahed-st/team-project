@@ -1,7 +1,5 @@
 package use_case.manage_permissions;
 
-import entity.AccessRole;
-
 import java.util.List;
 
 public class ManagePermissionsOutputData {
@@ -15,12 +13,19 @@ public class ManagePermissionsOutputData {
     return rows;
   }
 
+  /** How the signed-in user can reach a deck. */
+  public enum Role {
+    OWNER,
+    EDITOR,
+    MEMBER
+  }
+
   /** One deck and how the signed-in user can reach it. Plain data, no entities. */
   public static class Row {
     private final int deckId;
     private final String deckName;
     private final String folderName; // null = the home screen
-    private final AccessRole role;
+    private final Role role;
     private final boolean isPublic;
     private final String permission; // null unless the user owns this private deck
 
@@ -28,7 +33,7 @@ public class ManagePermissionsOutputData {
         int deckId,
         String deckName,
         String folderName,
-        AccessRole role,
+        Role role,
         boolean isPublic,
         String permission) {
       this.deckId = deckId;
@@ -51,7 +56,7 @@ public class ManagePermissionsOutputData {
       return folderName;
     }
 
-    public AccessRole getRole() {
+    public Role getRole() {
       return role;
     }
 

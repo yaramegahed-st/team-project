@@ -1,7 +1,6 @@
-package use_case.access_deck;
+package use_case.join_deck;
 
 import entity.Deck;
-import use_case.session.CurrentUserAccess;
 
 import java.util.List;
 
@@ -9,25 +8,21 @@ import java.util.List;
  * Lets a signed-in user open somebody else's private deck by entering its permission. The deck is
  * added to their account, so it stays on their home screen next time.
  */
-public class AccessDeckInteractor implements AccessDeckInputBoundary {
-  private final AccessDeckDataAccessInterface dataAccess;
-  private final AccessDeckOutputBoundary presenter;
-  private final CurrentUserAccess currentUserAccess;
+public class JoinDeckInteractor implements JoinDeckInputBoundary {
+  private final JoinDeckDataAccessInterface dataAccess;
+  private final JoinDeckOutputBoundary presenter;
 
-  public AccessDeckInteractor(
-      AccessDeckDataAccessInterface dataAccess,
-      AccessDeckOutputBoundary presenter,
-      CurrentUserAccess currentUserAccess) {
+  public JoinDeckInteractor(
+      JoinDeckDataAccessInterface dataAccess, JoinDeckOutputBoundary presenter) {
     this.dataAccess = dataAccess;
     this.presenter = presenter;
-    this.currentUserAccess = currentUserAccess;
   }
 
   @Override
-  public void execute(AccessDeckInputData inputData) {
-    String username = currentUserAccess.getCurrentUserName();
+  public void execute(JoinDeckInputData inputData) {
+    String username = inputData.getUsername();
     if (username == null || username.isBlank()) {
-      presenter.prepareFailView("Please sign in before accessing a deck.");
+      presenter.prepareFailView("Please sign in before joining a deck.");
       return;
     }
 
@@ -62,12 +57,12 @@ public class AccessDeckInteractor implements AccessDeckInputBoundary {
       try {
         dataAccess.addMember(deck.getId(), username);
       } catch (IllegalArgumentException exception) {
-        presenter.prepareFailView("Unable to access this deck.");
+        presenter.prepareFailView("Unable to join this deck.");
         return;
       }
     }
 
     presenter.prepareSuccessView(
-        new AccessDeckOutputData(deck.getId(), deck.getName(), alreadyHadAccess));
+        new JoinDeckOutputData(deck.getId(), deck.getName(), alreadyHadAccess));
   }
 }

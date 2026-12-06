@@ -1,8 +1,6 @@
 package use_case.export_deck;
 
 import entity.Deck;
-import use_case.access_deck.DeckPermissionAccess;
-import use_case.session.CurrentUserAccess;
 
 import java.util.Optional;
 
@@ -10,25 +8,19 @@ public class ExportDeckInteractor implements ExportDeckInputBoundary {
   private final ExportDeckDataAccessInterface dataAccess;
   private final ExportDeckFileWriter fileWriter;
   private final ExportDeckOutputBoundary presenter;
-  private final CurrentUserAccess currentUserAccess;
-  private final DeckPermissionAccess deckPermissionAccess;
 
   public ExportDeckInteractor(
       ExportDeckDataAccessInterface dataAccess,
       ExportDeckFileWriter fileWriter,
-      ExportDeckOutputBoundary presenter,
-      CurrentUserAccess currentUserAccess,
-      DeckPermissionAccess deckPermissionAccess) {
+      ExportDeckOutputBoundary presenter) {
     this.dataAccess = dataAccess;
     this.fileWriter = fileWriter;
     this.presenter = presenter;
-    this.currentUserAccess = currentUserAccess;
-    this.deckPermissionAccess = deckPermissionAccess;
   }
 
   @Override
   public void execute(ExportDeckInputData inputData) {
-    String username = currentUserAccess.getCurrentUserName();
+    String username = inputData.getUsername();
     if (username == null || username.isBlank()) {
       presenter.prepareFailView("Please sign in before exporting a deck.");
       return;
@@ -46,7 +38,7 @@ public class ExportDeckInteractor implements ExportDeckInputBoundary {
       return;
     }
 
-    if (!deckPermissionAccess.canEditDeck(inputData.getDeckId(), username)) {
+    if (!dataAccess.canEditDeck(inputData.getDeckId(), username)) {
       presenter.prepareFailView("You do not have permission to export this deck.");
       return;
     }

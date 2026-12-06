@@ -3,10 +3,9 @@ package view;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.ask_assistant.AskAssistantController;
 import interface_adapter.ask_assistant.AskAssistantViewModel;
-import interface_adapter.ask_assistant.ChatMessage;
+import interface_adapter.ask_assistant.ChatBubble;
 import interface_adapter.home.HomeViewModel;
 import interface_adapter.settings.SettingsViewModel;
-import use_case.ask_assistant.AssistantDeck;
 import view.components.ChatTranscript;
 import view.components.LabelHoverZoom;
 import view.components.OutlinedLabel;
@@ -58,7 +57,7 @@ public class ChatbotPanel extends JPanel {
       },
   };
 
-  private final double s;
+  private final double dim;
   private final int width;
   private final int height;
 
@@ -79,7 +78,8 @@ public class ChatbotPanel extends JPanel {
 
   private AskAssistantController controller;
   private AskAssistantViewModel viewModel;
-  private List<AssistantDeck> decks = new ArrayList<>(); // the decks the user can choose from
+  // the decks the user can choose from
+  private List<AskAssistantViewModel.OptionInfo> decks = new ArrayList<>();
   private Integer selectedDeckId; // the deck the questions are about; null = general chat
   private boolean waiting; // the assistant is working on an answer
   private boolean chatScreen; // the conversation screen (true) or the empty screen (false)
@@ -87,13 +87,13 @@ public class ChatbotPanel extends JPanel {
   private int shownGeneration = -1; // which "chat" those messages belong to
 
   private int sc(double v) {
-    return (int) Math.round(v * s);
+    return (int) Math.round(v * dim);
   }
 
   private void styleAndFit(
       OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
     label.setFont(f);
-    label.setStrokeWidth((float) (strokeW * s));
+    label.setStrokeWidth((float) (strokeW * dim));
     label.setShadowColor(new Color(0, 20, 40, 150));
     label.setShadowOffset(sc(shadowX), sc(shadowY));
     FontMetrics fm = label.getFontMetrics(f);
@@ -103,7 +103,7 @@ public class ChatbotPanel extends JPanel {
 
   public ChatbotPanel(int width, ViewManagerModel viewManagerModel) {
     this.width = width;
-    s = width / BASE_W;
+    dim = width / BASE_W;
     this.height = sc(BASE_H);
 
     setLayout(null);
@@ -115,13 +115,13 @@ public class ChatbotPanel extends JPanel {
 
     // --- Flash title (top-left) ---
     titleFlash = new OutlinedLabel("FlashShare");
-    Font f1 = FontLoader.loadDamion((float) (26f * s));
+    Font f1 = FontLoader.loadDamion((float) (26f * dim));
     styleAndFit(titleFlash, 0.9, f1, 2, 3);
     titleFlash.setLocation(0, 0);
     LabelHoverZoom.attach(
         titleFlash,
         f1,
-        (float) (0.9 * s),
+        (float) (0.9 * dim),
         sc(2),
         sc(3),
         sc(8),
@@ -143,7 +143,7 @@ public class ChatbotPanel extends JPanel {
         e -> viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
 
     // --- "New chat" (top-right, left of settings; only shown during a conversation) ---
-    newChatButton = new RoundedButton("New chat", FontLoader.loadAdlam((float) (11f * s)));
+    newChatButton = new RoundedButton("New chat", FontLoader.loadAdlam((float) (11f * dim)));
     newChatButton.sizeToText(sc(16), sc(30));
     newChatButton.setLocation(
         settingsButton.getX() - sc(12) - newChatButton.getWidth(),
@@ -156,14 +156,14 @@ public class ChatbotPanel extends JPanel {
         });
 
     // --- Deck chooser (top bar; sits beside "New chat" during a conversation) ---
-    deckButton = new RoundedButton("Choose a deck", FontLoader.loadAdlam((float) (11f * s)));
+    deckButton = new RoundedButton("Choose a deck", FontLoader.loadAdlam((float) (11f * dim)));
     deckButton.setChevron(true);
     deckButton.setToolTipText("Ask about the cards in one of your decks");
     deckButton.addActionListener(e -> showDeckMenu());
 
     // --- Heading ---
     heading = new OutlinedLabel("What can I help you with today?");
-    styleAndFit(heading, 1.0, FontLoader.loadAdlam((float) (26f * s)), 1, 2);
+    styleAndFit(heading, 1.0, FontLoader.loadAdlam((float) (26f * dim)), 1, 2);
     heading.setLocation((width - heading.getWidth()) / 2, (int) (height * 0.17));
 
     // --- Prompt bar ---
@@ -171,7 +171,7 @@ public class ChatbotPanel extends JPanel {
     int barH = (int) Math.round(height * 0.17);
     promptBar =
         new PromptBar(
-            barW, barH, FontLoader.loadAdlam((float) (14f * s)), "Ask Anything....");
+            barW, barH, FontLoader.loadAdlam((float) (14f * dim)), "Ask Anything....");
     barY = heading.getY() + heading.getHeight() + sc(18);
     dockedBarY = height - barH - sc(16);
     promptBar.setLocation((width - barW) / 2, barY);
@@ -179,7 +179,7 @@ public class ChatbotPanel extends JPanel {
     promptBar.setOnAttach(() -> System.out.println("Attach clicked")); // replace later
 
     // --- Suggestions (empty screen only) ---
-    chipFont = FontLoader.loadAdlam((float) (11f * s));
+    chipFont = FontLoader.loadAdlam((float) (11f * dim));
     chipsY = barY + barH + sc(14);
     for (int i = 0; i < GENERAL_SUGGESTIONS.length; i++) {
       RoundedButton chip = new RoundedButton("", chipFont);
@@ -192,7 +192,7 @@ public class ChatbotPanel extends JPanel {
 
     // --- Conversation (chat screen only) ---
     int scrollW = barW + sc(14);
-    transcript = new ChatTranscript(FontLoader.loadAdlam((float) (12f * s)), s, scrollW);
+    transcript = new ChatTranscript(FontLoader.loadAdlam((float) (12f * dim)), dim, scrollW);
     transcriptScroll =
         new JScrollPane(
             transcript,
@@ -280,10 +280,10 @@ public class ChatbotPanel extends JPanel {
   }
 
   private void refreshFromViewModel() {
-    final List<ChatMessage> messages = viewModel.getMessages();
+    final List<ChatBubble> messages = viewModel.getMessages();
     final boolean isWaiting = viewModel.isWaiting();
     final int generation = viewModel.getChatGeneration();
-    decks = viewModel.getDecks();
+    decks = viewModel.getOptions();
     if (selectedDeckId != null && findDeck(selectedDeckId) == null) {
       selectedDeckId = null; // the chosen deck was deleted or is no longer available
       updateChips();
@@ -296,7 +296,7 @@ public class ChatbotPanel extends JPanel {
       shownGeneration = generation;
     }
     for (int i = shownMessages; i < messages.size(); i++) {
-      final ChatMessage message = messages.get(i);
+      final ChatBubble message = messages.get(i);
       switch (message.getRole()) {
         case USER:
           transcript.addUser(message.getText());
@@ -362,8 +362,8 @@ public class ChatbotPanel extends JPanel {
     repaint();
   }
 
-  private AssistantDeck findDeck(int deckId) {
-    for (AssistantDeck deck : decks) {
+  private AskAssistantViewModel.OptionInfo findDeck(int deckId) {
+    for (AskAssistantViewModel.OptionInfo deck : decks) {
       if (deck.getId() == deckId) {
         return deck;
       }
@@ -372,7 +372,8 @@ public class ChatbotPanel extends JPanel {
   }
 
   private void updateDeckButton() {
-    final AssistantDeck deck = selectedDeckId == null ? null : findDeck(selectedDeckId);
+    final AskAssistantViewModel.OptionInfo deck =
+        selectedDeckId == null ? null : findDeck(selectedDeckId);
     String name = deck == null ? "" : deck.getName();
     if (name.length() > 16) {
       name = name.substring(0, 15).trim() + "...";
@@ -403,7 +404,7 @@ public class ChatbotPanel extends JPanel {
       none.setEnabled(false);
       menu.add(none);
     }
-    for (AssistantDeck deck : decks) {
+    for (AskAssistantViewModel.OptionInfo deck : decks) {
       final String cards =
           deck.getCardCount() == 1 ? "1 card" : deck.getCardCount() + " cards";
       final JMenuItem item = new JMenuItem(deck.getName() + "  (" + cards + ")");

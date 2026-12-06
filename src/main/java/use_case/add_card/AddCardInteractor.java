@@ -1,25 +1,15 @@
 package use_case.add_card;
 
 import entity.Card;
-import use_case.access_deck.DeckPermissionAccess;
-import use_case.access_deck.DeckPermissionException;
-import use_case.session.CurrentUserAccess;
 
 public class AddCardInteractor implements AddCardInputBoundary {
   private final AddCardDataAccessInterface dataAccess;
   private final AddCardOutputBoundary presenter;
-  private final CurrentUserAccess currentUserAccess;
-  private final DeckPermissionAccess deckPermissionAccess;
 
   public AddCardInteractor(
-      AddCardDataAccessInterface dataAccess,
-      AddCardOutputBoundary presenter,
-      CurrentUserAccess currentUserAccess,
-      DeckPermissionAccess deckPermissionAccess) {
+      AddCardDataAccessInterface dataAccess, AddCardOutputBoundary presenter) {
     this.dataAccess = dataAccess;
     this.presenter = presenter;
-    this.currentUserAccess = currentUserAccess;
-    this.deckPermissionAccess = deckPermissionAccess;
   }
 
   // check the deck exists first
@@ -27,7 +17,7 @@ public class AddCardInteractor implements AddCardInputBoundary {
   public void execute(AddCardInputData inputData) {
 
     // user must be signed in to add or create cards
-    String username = currentUserAccess.getCurrentUserName();
+    String username = inputData.getUsername();
     if (username == null || username.isBlank()) {
       presenter.prepareFailView("User must be signed in to add cards.");
       return;
@@ -39,7 +29,7 @@ public class AddCardInteractor implements AddCardInputBoundary {
       return;
     }
 
-    if (!deckPermissionAccess.canEditDeck(inputData.getDeckId(), username)) {
+    if (!dataAccess.canEditDeck(inputData.getDeckId(), username)) {
       presenter.prepareFailView("User does not have permission to edit this deck");
       return;
     }
@@ -61,7 +51,7 @@ public class AddCardInteractor implements AddCardInputBoundary {
     // save the card through data access interface
     try {
       dataAccess.saveCard(inputData.getDeckId(), card, username);
-    } catch (DeckPermissionException exception) {
+    } catch (AddCardPermissionException exception) {
       presenter.prepareFailView(exception.getMessage());
       return;
     }

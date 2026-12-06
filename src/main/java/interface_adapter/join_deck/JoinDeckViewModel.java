@@ -1,11 +1,11 @@
-package interface_adapter.access_deck;
+package interface_adapter.join_deck;
 
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
-public class AccessDeckViewModel {
-  public static final String DECK_ACCESSED = "deckAccessed";
-  public static final String ERROR = "accessDeckError";
+public class JoinDeckViewModel {
+  public static final String DECK_JOINED = "deckJoined";
+  public static final String ERROR = "joinDeckError";
 
   private final PropertyChangeSupport support = new PropertyChangeSupport(this);
 
@@ -17,7 +17,7 @@ public class AccessDeckViewModel {
     this.deckId = deckId;
     this.deckName = deckName;
     this.errorMessage = "";
-    support.firePropertyChange(DECK_ACCESSED, null, deckId);
+    support.firePropertyChange(DECK_JOINED, null, deckId);
   }
 
   public void setError(String errorMe) {

@@ -1,5 +1,10 @@
 package use_case.ask_assistant;
 
+import entity.Deck;
+
+import java.util.List;
+import java.util.Optional;
+
 public interface AskAssistantDataAccessInterface {
   /**
    * Sends one question to the assistant.
@@ -12,4 +17,10 @@ public interface AskAssistantDataAccessInterface {
    * @throws AskAssistantException if no answer could be obtained
    */
   AssistantReply ask(String prompt, String previousConversationId, String deckContext);
+
+  /** The decks this user owns, edits or has joined. */
+  List<Deck> findDecksVisibleTo(String username);
+
+  /** The deck with this id, or empty if there is none. */
+  Optional<Deck> findDeck(int deckId);
 }

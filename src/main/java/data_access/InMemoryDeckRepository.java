@@ -3,14 +3,14 @@ package data_access;
 import entity.Card;
 import entity.Deck;
 import use_case.add_card.AddCardDataAccessInterface;
+import use_case.add_card.AddCardPermissionException;
 import use_case.edit_card.EditCardDataAccessInterface;
-import use_case.edit_card.EditCardDataAccessException;
+import use_case.edit_card.EditCardException;
+import use_case.edit_card.EditCardPermissionException;
 import use_case.add_deck.AddDeckDataAccessInterface;
 import use_case.add_deck.AddDeckDataAccessInterfaceException;
 import use_case.edit_deck.EditDeckDataAccessInterface;
-import use_case.edit_deck.EditDeckDataAccessException;
-import use_case.access_deck.DeckPermissionAccess;
-import use_case.access_deck.DeckPermissionException;
+import use_case.edit_deck.EditDeckException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,8 +21,10 @@ public class InMemoryDeckRepository
     implements AddCardDataAccessInterface,
     EditCardDataAccessInterface,
     AddDeckDataAccessInterface,
-    EditDeckDataAccessInterface,
-    DeckPermissionAccess {
+    EditDeckDataAccessInterface {
+
+  private static final String NO_EDIT_PERMISSION =
+      "You do not have permission to edit this deck.";
 
   private final Map<Integer, Deck> decks = new HashMap<>();
   private int nextCardId = 1;
@@ -86,11 +88,11 @@ public class InMemoryDeckRepository
     Deck stored = decks.get(deckId);
 
     if (stored == null) {
-      throw new EditDeckDataAccessException("Deck no longer exists.");
+      throw new EditDeckException("Deck no longer exists.");
     }
 
     if (!stored.getOwner().equals(actingUsername)) {
-      throw new EditDeckDataAccessException("User is no longer allowed to rename this deck.");
+      throw new EditDeckException("User is no longer allowed to rename this deck.");
     }
 
     stored.rename(name);
@@ -115,12 +117,6 @@ public class InMemoryDeckRepository
 
     // editors and people who opened the deck with its permission code can edit cards
     return deck.getEditors().contains(username) || deck.getMembers().contains(username);
-  }
-
-  private void requireEditPermission(int deckId, String username) {
-    if (!canEditDeck(deckId, username)) {
-      throw new DeckPermissionException("You do not have permission to edit this deck.");
-    }
   }
 
   @Override
@@ -152,11 +148,13 @@ public class InMemoryDeckRepository
 
   @Override
   public void updateCard(int deckId, Card updatedCard, String actingUsername) {
-    requireEditPermission(deckId, actingUsername);
+    if (!canEditDeck(deckId, actingUsername)) {
+      throw new EditCardPermissionException(NO_EDIT_PERMISSION);
+    }
     Deck deck = decks.get(deckId);
 
     if (deck == null) {
-      throw new EditCardDataAccessException("Deck with id " + deckId + " not found");
+      throw new EditCardException("Deck with id " + deckId + " not found");
     }
 
     for (Card existingCard : deck.getCards()) {
@@ -167,14 +165,16 @@ public class InMemoryDeckRepository
       }
     }
 
-    throw new EditCardDataAccessException(
+    throw new EditCardException(
         "Card with id " + updatedCard.getId() + " not found in deck");
   }
 
   @Override
   public void saveCard(int deckId, Card card, String actingUsername) {
     // check owner name is on edit list for deck
-    requireEditPermission(deckId, actingUsername);
+    if (!canEditDeck(deckId, actingUsername)) {
+      throw new AddCardPermissionException(NO_EDIT_PERMISSION);
+    }
     Deck deck = decks.get(deckId);
 
     if (deck == null) {

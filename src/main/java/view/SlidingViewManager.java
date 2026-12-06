@@ -14,19 +14,19 @@ public class SlidingViewManager implements ViewManagerModelListener {
   private final JPanel container; // null layout, w x h
   private final ViewManagerModel model;
   private final Map<String, JPanel> views = new HashMap<>();
-  private final int w;
-  private final int h;
+  private final int width;
+  private final int height;
 
   private JPanel current;
   private boolean animating;
   private String pendingName; // latest request that arrived mid-animation
   private boolean pendingForward;
 
-  public SlidingViewManager(JPanel container, ViewManagerModel model, int w, int h) {
+  public SlidingViewManager(JPanel container, ViewManagerModel model, int width, int height) {
     this.container = container;
     this.model = model;
-    this.w = w;
-    this.h = h;
+    this.width = width;
+    this.height = height;
     model.addListener(this);
   }
 
@@ -51,7 +51,7 @@ public class SlidingViewManager implements ViewManagerModelListener {
     }
 
     if (current == null) { // first view: no animation
-      next.setBounds(0, 0, w, h);
+      next.setBounds(0, 0, width, height);
       container.add(next);
       next.validate(); // lay out the view's children now (they were never laid out)
       container.revalidate();
@@ -69,7 +69,7 @@ public class SlidingViewManager implements ViewManagerModelListener {
     final int dir = forward ? 1 : -1;
     final JPanel outgoing = current;
 
-    next.setBounds(dir * w, 0, w, h); // start just off-screen
+    next.setBounds(dir * width, 0, width, height); // start just off-screen
     container.add(next);
     next.validate(); // views using a layout manager would otherwise stay empty
 
@@ -83,7 +83,7 @@ public class SlidingViewManager implements ViewManagerModelListener {
           }
 
           next.setLocation(nx, 0);
-          outgoing.setLocation(nx - dir * w, 0); // outgoing stays one screen-width behind
+          outgoing.setLocation(nx - dir * width, 0); // outgoing stays one screen-width behind
 
           if (done) {
             timer.stop();

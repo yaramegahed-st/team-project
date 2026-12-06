@@ -6,6 +6,7 @@ import entity.Card;
 import entity.Deck;
 import entity.UserFactory;
 import interface_adapter.ViewManagerModel;
+import interface_adapter.accounts.AccountsViewModel;
 import interface_adapter.add_card.AddCardController;
 import interface_adapter.add_card.AddCardPresenter;
 import interface_adapter.add_card.AddCardViewModel;
@@ -67,7 +68,7 @@ class WorkflowIntegrationTest {
         logout.execute();
         assertNull(dao.getCurrentUsername());
         assertEquals("", loggedIn.getState().getUsername());
-        assertEquals(LoginViewModel.VIEW_NAME, vmm.getCurrentViewName());
+        assertEquals(AccountsViewModel.VIEW_NAME, vmm.getCurrentViewName());
 
         login.execute("alice", "wrong");
         assertNull(dao.getCurrentUsername());
@@ -83,12 +84,10 @@ class WorkflowIntegrationTest {
         EditCardViewModel editVm = new EditCardViewModel();
         AddCardController add =
                 new AddCardController(
-                        new AddCardInteractor(
-                                repo, new AddCardPresenter(addVm), () -> "alice", repo));
+                        new AddCardInteractor(repo, new AddCardPresenter(addVm)), () -> "alice");
         EditCardController edit =
                 new EditCardController(
-                        new EditCardInteractor(
-                                repo, new EditCardPresenter(editVm), () -> "alice", repo));
+                        new EditCardInteractor(repo, new EditCardPresenter(editVm)), () -> "alice");
 
         add.execute(1, "Peru", "Capital of Peru?", "Lima");
         assertEquals("", addVm.getError());
@@ -110,12 +109,10 @@ class WorkflowIntegrationTest {
         EditCardViewModel editVm = new EditCardViewModel();
         AddCardController add =
                 new AddCardController(
-                        new AddCardInteractor(
-                                repo, new AddCardPresenter(addVm), () -> "alice", repo));
+                        new AddCardInteractor(repo, new AddCardPresenter(addVm)), () -> "alice");
         EditCardController edit =
                 new EditCardController(
-                        new EditCardInteractor(
-                                repo, new EditCardPresenter(editVm), () -> "alice", repo));
+                        new EditCardInteractor(repo, new EditCardPresenter(editVm)), () -> "alice");
 
         add.execute(1, "T", "", "A");
         assertEquals("Question cannot be blank.", addVm.getError());
@@ -135,7 +132,7 @@ class WorkflowIntegrationTest {
         AddCardViewModel vm = new AddCardViewModel();
         AddCardController add =
                 new AddCardController(
-                        new AddCardInteractor(repo, new AddCardPresenter(vm), () -> "alice", repo));
+                        new AddCardInteractor(repo, new AddCardPresenter(vm)), () -> "alice");
 
         add.execute(1, "t1", "q1", "a1");
         add.execute(2, "t2", "q2", "a2");
@@ -153,12 +150,10 @@ class WorkflowIntegrationTest {
         EditCardViewModel editVm = new EditCardViewModel();
         AddCardController add =
                 new AddCardController(
-                        new AddCardInteractor(
-                                repo, new AddCardPresenter(addVm), () -> "mallory", repo));
+                        new AddCardInteractor(repo, new AddCardPresenter(addVm)), () -> "mallory");
         EditCardController edit =
                 new EditCardController(
-                        new EditCardInteractor(
-                                repo, new EditCardPresenter(editVm), () -> "mallory", repo));
+                        new EditCardInteractor(repo, new EditCardPresenter(editVm)), () -> "mallory");
 
         add.execute(1, "new t", "new q", "new a");
         edit.execute(1, 1, "new t", "hacked", "hacked");
@@ -176,7 +171,7 @@ class WorkflowIntegrationTest {
         AddCardViewModel addVm = new AddCardViewModel();
         AddCardController add =
                 new AddCardController(
-                        new AddCardInteractor(repo, new AddCardPresenter(addVm), () -> null, repo));
+                        new AddCardInteractor(repo, new AddCardPresenter(addVm)), () -> null);
 
         add.execute(1, "t", "q", "a");
 

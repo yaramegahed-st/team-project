@@ -1,6 +1,7 @@
 package app;
 
 import data_access.FileUserDataAccessObject;
+import data_access.AskAssistantDataAccessObject;
 import data_access.CsvDeckFileWriter;
 import data_access.FileDeckRepository;
 import data_access.GeminiAssistantGateway;
@@ -59,14 +60,14 @@ import interface_adapter.delete_account.DeleteAccountController;
 import interface_adapter.delete_account.DeleteAccountViewModel;
 import interface_adapter.delete_account.DeleteAccountPresenter;
 import interface_adapter.study.StudyViewModel;
-import interface_adapter.access_deck.AccessDeckController;
-import interface_adapter.access_deck.AccessDeckPresenter;
-import interface_adapter.access_deck.AccessDeckViewModel;
+import interface_adapter.join_deck.JoinDeckController;
+import interface_adapter.join_deck.JoinDeckPresenter;
+import interface_adapter.join_deck.JoinDeckViewModel;
 import interface_adapter.add_card.AddCardController;
 import interface_adapter.add_card.AddCardPresenter;
 import interface_adapter.add_card.AddCardViewModel;
 
-import use_case.ask_assistant.AskAssistantDeckAccess;
+import use_case.ask_assistant.AskAssistantDataAccessInterface;
 import use_case.ask_assistant.AskAssistantInputBoundary;
 import use_case.ask_assistant.AskAssistantInteractor;
 import use_case.change_password.ChangePasswordInputBoundary;
@@ -98,10 +99,8 @@ import use_case.add_deck.AddDeckOutputBoundary;
 import use_case.edit_deck.EditDeckInputBoundary;
 import use_case.edit_deck.EditDeckInteractor;
 import use_case.edit_deck.EditDeckOutputBoundary;
-import use_case.session.CurrentUserAccess;
-import use_case.access_deck.DeckPermissionAccess;
-import use_case.access_deck.AccessDeckInputBoundary;
-import use_case.access_deck.AccessDeckInteractor;
+import use_case.join_deck.JoinDeckInputBoundary;
+import use_case.join_deck.JoinDeckInteractor;
 import use_case.add_card.AddCardInputBoundary;
 import use_case.add_card.AddCardInteractor;
 
@@ -278,19 +277,8 @@ public class AppBuilder {
 
     final AskAssistantViewModel viewModel = new AskAssistantViewModel();
     final AskAssistantPresenter presenter = new AskAssistantPresenter(viewModel);
-    final CurrentUserAccess session = userDataAccessObject::getCurrentUsername;
-    final AskAssistantDeckAccess decks =
-        new AskAssistantDeckAccess() {
-          @Override
-          public List<Deck> findDecksVisibleTo(String username) {
-            return deckRepository.findDecksVisibleTo(username);
-          }
-
-          @Override
-          public Optional<Deck> findDeck(int deckId) {
-            return deckRepository.findDeck(deckId);
-          }
-        };
+    final AskAssistantDataAccessInterface dataAccess =
+        new AskAssistantDataAccessObject(new GeminiAssistantGateway(), deckRepository);
     final AskAssistantInputBoundary interactor =
         new AskAssistantInteractor(
           new TimedAssistantGateway(new GeminiAssistantGateway()), decks, session, presenter);
@@ -327,16 +315,15 @@ public class AppBuilder {
   }
 
   public AppBuilder addEditCardFeature() {
-    CurrentUserAccess session = userDataAccessObject::getCurrentUsername;
-
     editCardViewModel = new EditCardViewModel();
 
     EditCardPresenter presenter = new EditCardPresenter(editCardViewModel);
 
     EditCardInputBoundary interactor =
-        new EditCardInteractor(deckRepository, presenter, session, deckRepository);
+        new EditCardInteractor(deckRepository, presenter);
 
-    EditCardController controller = new EditCardController(interactor);
+    EditCardController controller =
+        new EditCardController(interactor, userDataAccessObject::getCurrentUsername);
 
     editCardView = new EditCardView(W, viewManagerModel, controller, editCardViewModel);
 
@@ -514,17 +501,13 @@ public class AppBuilder {
       throw new IllegalStateException("Call addEditCardFeature() before addCardUseCase().");
     }
 
-    CurrentUserAccess currentUserAccess = userDataAccessObject::getCurrentUsername;
-
     AddCardViewModel model = new AddCardViewModel();
     AddCardPresenter presenter = new AddCardPresenter(model);
 
-    DeckPermissionAccess deckPermissionAccess = deckRepository;
+    AddCardInputBoundary interactor = new AddCardInteractor(deckRepository, presenter);
 
-    AddCardInputBoundary interactor =
-        new AddCardInteractor(deckRepository, presenter, currentUserAccess, deckRepository);
-
-    AddCardController controller = new AddCardController(interactor);
+    AddCardController controller =
+        new AddCardController(interactor, userDataAccessObject::getCurrentUsername);
 
     // Cards are written on the card editor itself, so there is no separate Add Card screen
     editCardView.setAddCardController(controller, model);
@@ -543,37 +526,34 @@ public class AppBuilder {
           "Call addEditCardFeature() before addDeleteCardUseCase().");
     }
 
-    CurrentUserAccess session = userDataAccessObject::getCurrentUsername;
-
     DeleteCardViewModel model = new DeleteCardViewModel();
     DeleteCardPresenter presenter = new DeleteCardPresenter(model);
     DeleteCardInputBoundary interactor =
-        new DeleteCardInteractor(deckRepository, presenter, session, deckRepository);
+        new DeleteCardInteractor(deckRepository, presenter);
 
     // the Delete button on the card editor
-    editCardView.setDeleteCardController(new DeleteCardController(interactor), model);
+    editCardView.setDeleteCardController(
+        new DeleteCardController(interactor, userDataAccessObject::getCurrentUsername), model);
     return this;
   }
 
-  public AppBuilder addAccessDeckUseCase() {
+  public AppBuilder addJoinDeckUseCase() {
     if (newDeckPanel == null) {
-      throw new IllegalStateException("Call addNewDeckView() before addAccessDeckUseCase().");
+      throw new IllegalStateException("Call addNewDeckView() before addJoinDeckUseCase().");
     }
 
-    CurrentUserAccess session = userDataAccessObject::getCurrentUsername;
-
-    AccessDeckViewModel model = new AccessDeckViewModel();
-    AccessDeckPresenter presenter = new AccessDeckPresenter(model);
-    AccessDeckInputBoundary interactor =
-        new AccessDeckInteractor(deckRepository, presenter, session);
-    AccessDeckController controller = new AccessDeckController(interactor);
+    JoinDeckViewModel model = new JoinDeckViewModel();
+    JoinDeckPresenter presenter = new JoinDeckPresenter(model);
+    JoinDeckInputBoundary interactor = new JoinDeckInteractor(deckRepository, presenter);
+    JoinDeckController controller =
+        new JoinDeckController(interactor, userDataAccessObject::getCurrentUsername);
 
     // "Access new deck" on the New Deck screen: the user types a deck's permission
     newDeckPanel.setOnAccessDeck(controller::execute);
 
     model.addPropertyChangeListener(
         event -> {
-          if (AccessDeckViewModel.DECK_ACCESSED.equals(event.getPropertyName())) {
+          if (JoinDeckViewModel.DECK_JOINED.equals(event.getPropertyName())) {
             reloadDecksForCurrentUser(); // the deck now has a tile on this user's home
             // screen
             deckRepository
@@ -585,7 +565,7 @@ public class AppBuilder {
                           interface_adapter.home.HomeViewModel.VIEW_NAME);
                       viewManagerModel.navigate(DeckPanel.VIEW_NAME, true);
                     });
-          } else if (AccessDeckViewModel.ERROR.equals(event.getPropertyName())) {
+          } else if (JoinDeckViewModel.ERROR.equals(event.getPropertyName())) {
             JOptionPane.showMessageDialog(
                 newDeckPanel,
                 model.getError(),
@@ -602,18 +582,12 @@ public class AppBuilder {
           "Call addTemporaryWiring() before addExportDeckUseCase().");
     }
 
-    CurrentUserAccess session = userDataAccessObject::getCurrentUsername;
-
     ExportDeckViewModel model = new ExportDeckViewModel();
     ExportDeckPresenter presenter = new ExportDeckPresenter(model);
     ExportDeckInputBoundary interactor =
-        new ExportDeckInteractor(
-            deckRepository,
-            new CsvDeckFileWriter(),
-            presenter,
-            session,
-            deckRepository);
-    ExportDeckController controller = new ExportDeckController(interactor);
+        new ExportDeckInteractor(deckRepository, new CsvDeckFileWriter(), presenter);
+    ExportDeckController controller =
+        new ExportDeckController(interactor, userDataAccessObject::getCurrentUsername);
 
     // the Export Deck button on the home menu: picks a deck and a file, then calls the use case
     temporaryWiring.setOnExportDeck(controller::execute);
@@ -700,12 +674,10 @@ public class AppBuilder {
 
     AddDeckOutputBoundary presenter = new AddDeckPresenter(addDeckViewModel);
 
-    CurrentUserAccess currentUserAccess = userDataAccessObject::getCurrentUsername;
+    AddDeckInputBoundary interactor = new AddDeckInteractor(deckRepository, presenter);
 
-    AddDeckInputBoundary interactor =
-        new AddDeckInteractor(deckRepository, presenter, currentUserAccess);
-
-    AddDeckController controller = new AddDeckController(interactor);
+    AddDeckController controller =
+        new AddDeckController(interactor, userDataAccessObject::getCurrentUsername);
     addDeckView.setAddDeckController(controller);
 
     // The "Create new deck" choice on the New Deck screen saves the deck through this use case
@@ -773,12 +745,10 @@ public class AppBuilder {
 
     EditDeckOutputBoundary presenter = new EditDeckPresenter(viewModel);
 
-    CurrentUserAccess session = userDataAccessObject::getCurrentUsername;
+    EditDeckInputBoundary interactor = new EditDeckInteractor(deckRepository, presenter);
 
-    EditDeckInputBoundary interactor =
-        new EditDeckInteractor(deckRepository, presenter, session);
-
-    EditDeckController controller = new EditDeckController(interactor);
+    EditDeckController controller =
+        new EditDeckController(interactor, userDataAccessObject::getCurrentUsername);
 
     editDeckController = controller;
     editDeckViewModel = viewModel;
@@ -844,18 +814,17 @@ public class AppBuilder {
   }
 
   public AppBuilder addManagePermissionsFeature() {
-    CurrentUserAccess session = userDataAccessObject::getCurrentUsername;
     ManagePermissionsViewModel vm = new ManagePermissionsViewModel();
     ManagePermissionsInputBoundary interactor =
-        new ManagePermissionsInteractor(
-            deckRepository, new ManagePermissionsPresenter(vm), session);
+        new ManagePermissionsInteractor(deckRepository, new ManagePermissionsPresenter(vm));
     viewManager.register(
         ManagePermissionsViewModel.VIEW_NAME,
         new ManagePermissionsPanel(
             W,
             viewManagerModel,
             vm,
-            new ManagePermissionsController(interactor),
+            new ManagePermissionsController(
+                interactor, userDataAccessObject::getCurrentUsername),
             (deckId, isPublic, permission) -> {
               deckRepository.changeAccess(
                   deckId,

@@ -1,12 +1,13 @@
 package data_access;
 
+import use_case.delete_card.DeleteCardPermissionException;
+import use_case.edit_card.EditCardPermissionException;
 import entity.Card;
 import entity.Deck;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import use_case.access_deck.DeckPermissionException;
-import use_case.delete_card.DeleteCardDataAccessException;
+import use_case.delete_card.DeleteCardException;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -94,7 +95,7 @@ class FileDeckRepositoryMemberAccessTest {
     @Test
     void updateCard_nonMemberIsRejected_andCardUnchanged() {
         assertThrows(
-                DeckPermissionException.class,
+                EditCardPermissionException.class,
                 () -> repo.updateCard(deckId, new Card(cardId, "x", "x", "x"), "erin"));
         assertEquals("Say hello", reload().findCard(deckId, cardId).orElseThrow().getQuestion());
     }
@@ -118,27 +119,27 @@ class FileDeckRepositoryMemberAccessTest {
 
     @Test
     void deleteCard_strangerIsRejected_andCardStays() {
-        assertThrows(DeckPermissionException.class, () -> repo.deleteCard(deckId, cardId, "erin"));
+        assertThrows(DeleteCardPermissionException.class, () -> repo.deleteCard(deckId, cardId, "erin"));
         assertTrue(reload().findCard(deckId, cardId).isPresent());
     }
 
     @Test
     void deleteCard_nullActingUserIsRejected() {
-        assertThrows(DeckPermissionException.class, () -> repo.deleteCard(deckId, cardId, null));
+        assertThrows(DeleteCardPermissionException.class, () -> repo.deleteCard(deckId, cardId, null));
         assertTrue(repo.findCard(deckId, cardId).isPresent());
     }
 
     @Test
     void deleteCard_unknownCard_throwsDataAccessException() {
         assertThrows(
-                DeleteCardDataAccessException.class, () -> repo.deleteCard(deckId, 999, "owner"));
+                DeleteCardException.class, () -> repo.deleteCard(deckId, 999, "owner"));
         assertEquals(1, repo.findDeck(deckId).orElseThrow().getCards().size());
     }
 
     @Test
     void deleteCard_unknownDeck_isRejectedAsNoPermission() {
         // nobody can edit a deck that does not exist, and permission is checked first
-        assertThrows(DeckPermissionException.class, () -> repo.deleteCard(99, cardId, "owner"));
+        assertThrows(DeleteCardPermissionException.class, () -> repo.deleteCard(99, cardId, "owner"));
     }
 
     @Test
@@ -149,7 +150,7 @@ class FileDeckRepositoryMemberAccessTest {
         repo.saveCard(otherId, new Card(otherCard, "q", "a"), "owner");
 
         assertThrows(
-                DeleteCardDataAccessException.class,
+                DeleteCardException.class,
                 () -> repo.deleteCard(deckId, otherCard, "owner"));
         assertTrue(repo.findCard(otherId, otherCard).isPresent());
     }

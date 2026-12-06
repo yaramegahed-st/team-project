@@ -3,7 +3,6 @@ package use_case.manage_permissions;
 import entity.AccessRole;
 import entity.Deck;
 import entity.Folder;
-import use_case.session.CurrentUserAccess;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -18,20 +17,17 @@ import java.util.Map;
 public class ManagePermissionsInteractor implements ManagePermissionsInputBoundary {
   private final ManagePermissionsDataAccessInterface dataAccess;
   private final ManagePermissionsOutputBoundary presenter;
-  private final CurrentUserAccess currentUserAccess;
 
   public ManagePermissionsInteractor(
       ManagePermissionsDataAccessInterface dataAccess,
-      ManagePermissionsOutputBoundary presenter,
-      CurrentUserAccess currentUserAccess) {
+      ManagePermissionsOutputBoundary presenter) {
     this.dataAccess = dataAccess;
     this.presenter = presenter;
-    this.currentUserAccess = currentUserAccess;
   }
 
   @Override
-  public void execute() {
-    String username = currentUserAccess.getCurrentUserName();
+  public void execute(ManagePermissionsInputData inputData) {
+    String username = inputData.getUsername();
     if (username == null || username.isBlank()) {
       presenter.prepareFailView("Please sign in to manage permissions.");
       return;
@@ -57,7 +53,7 @@ public class ManagePermissionsInteractor implements ManagePermissionsInputBounda
               deck.getId(),
               deck.getName(),
               folderName,
-              role,
+              toOutputRole(role),
               deck.isPublic(),
               permission));
     }
@@ -74,6 +70,17 @@ public class ManagePermissionsInteractor implements ManagePermissionsInputBounda
             .thenComparing(r -> r.getDeckName().toLowerCase()));
 
     presenter.prepareSuccessView(new ManagePermissionsOutputData(rows));
+  }
+
+  private static ManagePermissionsOutputData.Role toOutputRole(AccessRole role) {
+    switch (role) {
+      case OWNER:
+        return ManagePermissionsOutputData.Role.OWNER;
+      case EDITOR:
+        return ManagePermissionsOutputData.Role.EDITOR;
+      default:
+        return ManagePermissionsOutputData.Role.MEMBER;
+    }
   }
 
   private static AccessRole roleOf(Deck deck, String username) {
