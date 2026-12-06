@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 public class NewDeckPanel extends JPanel {
   private static final double BASE_W = 651.0;
   private static final double BASE_H = 394.0;
-  private final double s;
+  private final double dim;
 
   private final OutlinedLabel titleFlash;
   private final OutlinedLabel heading;
@@ -35,13 +35,13 @@ public class NewDeckPanel extends JPanel {
   }
 
   private int sc(double v) {
-    return (int) Math.round(v * s);
+    return (int) Math.round(v * dim);
   }
 
   private void styleAndFit(
       OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
     label.setFont(f);
-    label.setStrokeWidth((float) (strokeW * s));
+    label.setStrokeWidth((float) (strokeW * dim));
     label.setShadowColor(new Color(0, 20, 40, 150));
     label.setShadowOffset(sc(shadowX), sc(shadowY));
     FontMetrics fm = label.getFontMetrics(f);
@@ -51,7 +51,7 @@ public class NewDeckPanel extends JPanel {
 
   public NewDeckPanel(
       int width, ViewManagerModel viewManagerModel, NewDeckViewModel newDeckViewModel) {
-    s = width / BASE_W;
+    dim = width / BASE_W;
     int height = sc(BASE_H);
 
     setLayout(null);
@@ -63,13 +63,13 @@ public class NewDeckPanel extends JPanel {
 
     // --- Flash title (top-left): back to whichever view opened this one ---
     titleFlash = new OutlinedLabel("FlashShare");
-    Font f1 = FontLoader.loadDamion((float) (26f * s));
+    Font f1 = FontLoader.loadDamion((float) (26f * dim));
     styleAndFit(titleFlash, 0.9, f1, 2, 3);
     titleFlash.setLocation(0, 0);
     LabelHoverZoom.attach(
         titleFlash,
         f1,
-        (float) (0.9 * s),
+        (float) (0.9 * dim),
         sc(2),
         sc(3),
         sc(8),
@@ -94,7 +94,7 @@ public class NewDeckPanel extends JPanel {
 
     // --- Heading ---
     heading = new OutlinedLabel("Do you prefer to..?");
-    styleAndFit(heading, 1.2, FontLoader.loadAdlam((float) (34f * s)), 1, 2);
+    styleAndFit(heading, 1.2, FontLoader.loadAdlam((float) (34f * dim)), 1, 2);
     heading.setLocation(
         (width - heading.getWidth()) / 2,
         (int) Math.round(height * 0.22) - heading.getHeight() / 2);
@@ -105,10 +105,10 @@ public class NewDeckPanel extends JPanel {
     int gap = (int) Math.round(width * 0.076);
     int tileX = (width - (2 * tileW + gap)) / 2;
     int tileY = (int) Math.round(height * 0.33);
-    Font tileFont = FontLoader.loadAdlam((float) (26f * s)).deriveFont(Font.BOLD);
+    Font tileFont = FontLoader.loadAdlam((float) (26f * dim)).deriveFont(Font.BOLD);
 
     ChoiceTile create =
-        new ChoiceTile(new String[] {"CREATE", "NEW DECK"}, tileFont, (float) (1.6 * s));
+        new ChoiceTile(new String[] {"CREATE", "NEW DECK"}, tileFont, (float) (1.6 * dim));
     create.setBounds(tileX, tileY, tileW, tileH);
     create.setOnClick(
         () -> {
@@ -120,7 +120,7 @@ public class NewDeckPanel extends JPanel {
         });
 
     ChoiceTile access =
-        new ChoiceTile(new String[] {"ACCESS", "NEW DECK"}, tileFont, (float) (1.6 * s));
+        new ChoiceTile(new String[] {"ACCESS", "NEW DECK"}, tileFont, (float) (1.6 * dim));
     access.setBounds(tileX + tileW + gap, tileY, tileW, tileH);
     access.setOnClick(
         () -> {

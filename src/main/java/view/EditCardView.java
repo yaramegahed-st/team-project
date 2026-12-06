@@ -7,8 +7,6 @@ import interface_adapter.delete_card.DeleteCardController;
 import interface_adapter.delete_card.DeleteCardViewModel;
 import interface_adapter.edit_card.EditCardController;
 import interface_adapter.edit_card.EditCardViewModel;
-import interface_adapter.edit_deck.EditDeckController;
-import interface_adapter.edit_deck.EditDeckViewModel;
 import interface_adapter.home.HomeViewModel;
 import interface_adapter.settings.SettingsViewModel;
 import view.components.CardSummary;
@@ -46,7 +44,7 @@ public class EditCardView extends JPanel {
   private static final double BASE_H = 394.0;
   private static final String DEFAULT_TITLE = "Add title here...";
 
-  private final double s;
+  private final double dim;
   private final ViewManagerModel viewManagerModel;
   private final EditCardController controller;
   private final EditCardViewModel viewModel;
@@ -100,7 +98,7 @@ public class EditCardView extends JPanel {
   private boolean readOnly = false; // someone who may look at the deck but not change it
 
   private int sc(double v) {
-    return (int) Math.round(v * s);
+    return (int) Math.round(v * dim);
   }
 
   private int margin;
@@ -109,7 +107,7 @@ public class EditCardView extends JPanel {
   private void styleAndFit(
       OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
     label.setFont(f);
-    label.setStrokeWidth((float) (strokeW * s));
+    label.setStrokeWidth((float) (strokeW * dim));
     label.setShadowColor(new Color(0, 20, 40, 150));
     label.setShadowOffset(sc(shadowX), sc(shadowY));
     FontMetrics fm = label.getFontMetrics(f);
@@ -125,20 +123,20 @@ public class EditCardView extends JPanel {
     this.viewManagerModel = viewManagerModel;
     this.controller = controller;
     this.viewModel = viewModel;
-    s = width / BASE_W;
+    dim = width / BASE_W;
     int height = sc(BASE_H);
     setLayout(null);
     setPreferredSize(new Dimension(width, height));
 
     // --- Flash title (top-left, click to go home) ---
     titleFlash = new OutlinedLabel("FlashShare");
-    Font f1 = FontLoader.loadDamion((float) (26f * s));
+    Font f1 = FontLoader.loadDamion((float) (26f * dim));
     styleAndFit(titleFlash, 0.9, f1, 2, 3);
     titleFlash.setLocation(0, 0);
     LabelHoverZoom.attach(
         titleFlash,
         f1,
-        (float) (0.9 * s),
+        (float) (0.9 * dim),
         sc(2),
         sc(3),
         sc(8),
@@ -163,16 +161,16 @@ public class EditCardView extends JPanel {
         e -> viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
 
     // --- Back to the deck's card list (top-centre) ---
-    Font buttonFont = FontLoader.loadAdlam((float) (15f * s));
+    Font buttonFont = FontLoader.loadAdlam((float) (15f * dim));
     int backW = sc(120);
     int backH = sc(30);
-    backButton = new PillButton("Back to deck", buttonFont, Theme.pill(), (float) (0.6 * s));
+    backButton = new PillButton("Back to deck", buttonFont, Theme.pill(), (float) (0.6 * dim));
     backButton.setBounds((width - backW) / 2, sc(12), backW, backH);
     backButton.addActionListener(e -> onBackClicked());
 
     // --- The card ---
-    cardFont = FontLoader.loadAdlam((float) (17f * s));
-    titleFont = FontLoader.loadAdlam((float) (24f * s)).deriveFont(Font.BOLD);
+    cardFont = FontLoader.loadAdlam((float) (17f * dim));
+    titleFont = FontLoader.loadAdlam((float) (24f * dim)).deriveFont(Font.BOLD);
     int cardW = sc(366);
     int cardH = sc(216);
     card = new CardFace();
@@ -226,51 +224,51 @@ public class EditCardView extends JPanel {
     // --- Previous / next card (either side of the card) ---
     int arrow = sc(40);
     int arrowY = card.getY() + (cardH - arrow) / 2;
-    prevButton = new PillButton("<", buttonFont, Theme.pill(), (float) (0.6 * s));
+    prevButton = new PillButton("<", buttonFont, Theme.pill(), (float) (0.6 * dim));
     prevButton.setBounds(card.getX() - sc(16) - arrow, arrowY, arrow, arrow);
     prevButton.setToolTipText("Previous card");
     prevButton.addActionListener(e -> showCardAt(index - 1));
 
-    nextButton = new PillButton(">", buttonFont, Theme.pill(), (float) (0.6 * s));
+    nextButton = new PillButton(">", buttonFont, Theme.pill(), (float) (0.6 * dim));
     nextButton.setBounds(card.getX() + cardW + sc(16), arrowY, arrow, arrow);
     nextButton.setToolTipText("Next card");
     nextButton.addActionListener(e -> showCardAt(index + 1));
 
-    counterLabel.setFont(FontLoader.loadAdlam((float) (13f * s)));
+    counterLabel.setFont(FontLoader.loadAdlam((float) (13f * dim)));
     counterLabel.setBounds(0, card.getY() + cardH + sc(4), width, sc(24));
 
     // --- Flip / Add card / Edit buttons ---
     int bw = sc(94);
     int bh = sc(32);
     int by = sc(355);
-    flipButton = new PillButton("Flip", buttonFont, Theme.pill(), (float) (0.6 * s));
+    flipButton = new PillButton("Flip", buttonFont, Theme.pill(), (float) (0.6 * dim));
     flipButton.setBounds(card.getX() + (int) (cardW * 0.2) - bw / 2, by, bw, bh);
     flipButton.addActionListener(e -> onFlip());
 
-    editButton = new PillButton("Edit", buttonFont, Theme.pill(), (float) (0.6 * s));
+    editButton = new PillButton("Edit", buttonFont, Theme.pill(), (float) (0.6 * dim));
     editButton.setBounds(card.getX() + (int) (cardW * 0.8) - bw / 2, by, bw, bh);
     editButton.addActionListener(e -> onEditOrSave());
 
     // Cancel sits between Flip and Edit and only shows while editing
-    cancelButton = new PillButton("Cancel", buttonFont, Theme.pill(), (float) (0.6 * s));
+    cancelButton = new PillButton("Cancel", buttonFont, Theme.pill(), (float) (0.6 * dim));
     cancelButton.setBounds(card.getX() + cardW / 2 - bw / 2, by, bw, bh);
     cancelButton.addActionListener(e -> onCancel());
     cancelButton.setVisible(false);
 
     // "Add card" takes Cancel's place in the middle when not editing
-    addButton = new PillButton("Add card", buttonFont, Theme.pill(), (float) (0.6 * s));
+    addButton = new PillButton("Add card", buttonFont, Theme.pill(), (float) (0.6 * dim));
     addButton.setBounds(card.getX() + cardW / 2 - bw / 2, by, bw, bh);
     addButton.addActionListener(e -> onAddCard());
 
     // "Delete" sits to the right of Edit and only shows on a saved card while not editing
-    deleteButton = new PillButton("Delete", buttonFont, Theme.pill(), (float) (0.6 * s));
+    deleteButton = new PillButton("Delete", buttonFont, Theme.pill(), (float) (0.6 * dim));
     deleteButton.setBounds(editButton.getX() + bw + sc(12), by, bw, bh);
     deleteButton.setToolTipText("Delete this card");
     deleteButton.addActionListener(e -> onDeleteCard());
     deleteButton.setVisible(false);
 
     // --- Message line (errors and confirmations) ---
-    messageLabel.setFont(FontLoader.loadAdlam((float) (13f * s)));
+    messageLabel.setFont(FontLoader.loadAdlam((float) (13f * dim)));
     messageLabel.setBounds(0, sc(72), width, sc(24));
 
     add(titleFlash);
@@ -737,7 +735,7 @@ public class EditCardView extends JPanel {
         }
 
         g2.setColor(new Color(0, 0, 0, 170));
-        g2.setStroke(new BasicStroke(Math.max(1f, (float) s)));
+        g2.setStroke(new BasicStroke(Math.max(1f, (float) dim)));
         int lineY = sc(46);
         g2.drawLine(sc(49), lineY, w - sc(49), lineY);
       }

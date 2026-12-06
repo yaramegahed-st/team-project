@@ -17,7 +17,6 @@ import java.awt.*;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.geom.Path2D;
-import java.awt.geom.RoundRectangle2D;
 import java.util.function.Supplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -25,7 +24,7 @@ import java.util.function.Predicate;
 public class ProfilePanel extends JPanel {
   private static final double BASE_W = 651.0;
   private static final double BASE_H = 394.0;
-  private final double s;
+  private final double dim;
 
   private final OutlinedLabel titleFlash;
   private final OutlinedLabel heading;
@@ -44,13 +43,13 @@ public class ProfilePanel extends JPanel {
   }
 
   private int sc(double v) {
-    return (int) Math.round(v * s);
+    return (int) Math.round(v * dim);
   }
 
   private void styleAndFit(
       OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
     label.setFont(f);
-    label.setStrokeWidth((float) (strokeW * s));
+    label.setStrokeWidth((float) (strokeW * dim));
     label.setShadowColor(new Color(0, 20, 40, 150));
     label.setShadowOffset(sc(shadowX), sc(shadowY));
     FontMetrics fm = label.getFontMetrics(f);
@@ -64,7 +63,7 @@ public class ProfilePanel extends JPanel {
       Supplier<User> currentUserProvider,
       Predicate<String> usernameUpdater,
       Consumer<String> passwordUpdater) {
-    s = width / BASE_W;
+    dim = width / BASE_W;
     int height = sc(BASE_H);
     this.usernameUpdater = usernameUpdater;
     this.passwordUpdater = passwordUpdater;
@@ -74,13 +73,13 @@ public class ProfilePanel extends JPanel {
 
     // --- Flash title (top-left, back to settings) ---
     titleFlash = new OutlinedLabel("FlashShare");
-    Font f1 = FontLoader.loadDamion((float) (26f * s));
+    Font f1 = FontLoader.loadDamion((float) (26f * dim));
     styleAndFit(titleFlash, 0.9, f1, 2, 3);
     titleFlash.setLocation(0, 0);
     LabelHoverZoom.attach(
         titleFlash,
         f1,
-        (float) (0.9 * s),
+        (float) (0.9 * dim),
         sc(2),
         sc(3),
         sc(8),
@@ -89,7 +88,7 @@ public class ProfilePanel extends JPanel {
 
     // --- Heading (centered) ---
     heading = new OutlinedLabel("PROFILE");
-    styleAndFit(heading, 1.2, FontLoader.loadAdlam((float) (36f * s)), 1, 2);
+    styleAndFit(heading, 1.2, FontLoader.loadAdlam((float) (36f * dim)), 1, 2);
     heading.setLocation((width - heading.getWidth()) / 2, sc(4));
 
     // --- Pill groups ---
@@ -115,7 +114,7 @@ public class ProfilePanel extends JPanel {
     profileContent.add(actionsGroup);
 
     // --- Sign Out Button ---
-    PillButton signOutButton = new PillButton("SIGN OUT", rowFont, Theme.pill(), (float) s);
+    PillButton signOutButton = new PillButton("SIGN OUT", rowFont, Theme.pill(), (float) dim);
     signOutButton.setBounds(0, contentHeight + gap, groupW, groupH);
     signOutButton.addActionListener(
         e -> {
@@ -128,7 +127,7 @@ public class ProfilePanel extends JPanel {
     // --- Delete Account Button ---
     int deleteY = y0 + contentHeight + gap + groupH + gap;
     deleteAccountButton =
-        new PillButton("DELETE ACCOUNT", rowFont, Theme.pill(), (float) (0.6 * s));
+        new PillButton("DELETE ACCOUNT", rowFont, Theme.pill(), (float) (0.6 * dim));
     deleteAccountButton.setBounds(x, deleteY, groupW, groupH);
     deleteAccountButton.addActionListener(
         e -> {

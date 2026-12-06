@@ -57,7 +57,7 @@ public class ChatbotPanel extends JPanel {
       },
   };
 
-  private final double s;
+  private final double dim;
   private final int width;
   private final int height;
 
@@ -87,13 +87,13 @@ public class ChatbotPanel extends JPanel {
   private int shownGeneration = -1; // which "chat" those messages belong to
 
   private int sc(double v) {
-    return (int) Math.round(v * s);
+    return (int) Math.round(v * dim);
   }
 
   private void styleAndFit(
       OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
     label.setFont(f);
-    label.setStrokeWidth((float) (strokeW * s));
+    label.setStrokeWidth((float) (strokeW * dim));
     label.setShadowColor(new Color(0, 20, 40, 150));
     label.setShadowOffset(sc(shadowX), sc(shadowY));
     FontMetrics fm = label.getFontMetrics(f);
@@ -103,7 +103,7 @@ public class ChatbotPanel extends JPanel {
 
   public ChatbotPanel(int width, ViewManagerModel viewManagerModel) {
     this.width = width;
-    s = width / BASE_W;
+    dim = width / BASE_W;
     this.height = sc(BASE_H);
 
     setLayout(null);
@@ -115,13 +115,13 @@ public class ChatbotPanel extends JPanel {
 
     // --- Flash title (top-left) ---
     titleFlash = new OutlinedLabel("FlashShare");
-    Font f1 = FontLoader.loadDamion((float) (26f * s));
+    Font f1 = FontLoader.loadDamion((float) (26f * dim));
     styleAndFit(titleFlash, 0.9, f1, 2, 3);
     titleFlash.setLocation(0, 0);
     LabelHoverZoom.attach(
         titleFlash,
         f1,
-        (float) (0.9 * s),
+        (float) (0.9 * dim),
         sc(2),
         sc(3),
         sc(8),
@@ -143,7 +143,7 @@ public class ChatbotPanel extends JPanel {
         e -> viewManagerModel.navigate(SettingsViewModel.VIEW_NAME, true));
 
     // --- "New chat" (top-right, left of settings; only shown during a conversation) ---
-    newChatButton = new RoundedButton("New chat", FontLoader.loadAdlam((float) (11f * s)));
+    newChatButton = new RoundedButton("New chat", FontLoader.loadAdlam((float) (11f * dim)));
     newChatButton.sizeToText(sc(16), sc(30));
     newChatButton.setLocation(
         settingsButton.getX() - sc(12) - newChatButton.getWidth(),
@@ -156,14 +156,14 @@ public class ChatbotPanel extends JPanel {
         });
 
     // --- Deck chooser (top bar; sits beside "New chat" during a conversation) ---
-    deckButton = new RoundedButton("Choose a deck", FontLoader.loadAdlam((float) (11f * s)));
+    deckButton = new RoundedButton("Choose a deck", FontLoader.loadAdlam((float) (11f * dim)));
     deckButton.setChevron(true);
     deckButton.setToolTipText("Ask about the cards in one of your decks");
     deckButton.addActionListener(e -> showDeckMenu());
 
     // --- Heading ---
     heading = new OutlinedLabel("What can I help you with today?");
-    styleAndFit(heading, 1.0, FontLoader.loadAdlam((float) (26f * s)), 1, 2);
+    styleAndFit(heading, 1.0, FontLoader.loadAdlam((float) (26f * dim)), 1, 2);
     heading.setLocation((width - heading.getWidth()) / 2, (int) (height * 0.17));
 
     // --- Prompt bar ---
@@ -171,7 +171,7 @@ public class ChatbotPanel extends JPanel {
     int barH = (int) Math.round(height * 0.17);
     promptBar =
         new PromptBar(
-            barW, barH, FontLoader.loadAdlam((float) (14f * s)), "Ask Anything....");
+            barW, barH, FontLoader.loadAdlam((float) (14f * dim)), "Ask Anything....");
     barY = heading.getY() + heading.getHeight() + sc(18);
     dockedBarY = height - barH - sc(16);
     promptBar.setLocation((width - barW) / 2, barY);
@@ -179,7 +179,7 @@ public class ChatbotPanel extends JPanel {
     promptBar.setOnAttach(() -> System.out.println("Attach clicked")); // replace later
 
     // --- Suggestions (empty screen only) ---
-    chipFont = FontLoader.loadAdlam((float) (11f * s));
+    chipFont = FontLoader.loadAdlam((float) (11f * dim));
     chipsY = barY + barH + sc(14);
     for (int i = 0; i < GENERAL_SUGGESTIONS.length; i++) {
       RoundedButton chip = new RoundedButton("", chipFont);
@@ -192,7 +192,7 @@ public class ChatbotPanel extends JPanel {
 
     // --- Conversation (chat screen only) ---
     int scrollW = barW + sc(14);
-    transcript = new ChatTranscript(FontLoader.loadAdlam((float) (12f * s)), s, scrollW);
+    transcript = new ChatTranscript(FontLoader.loadAdlam((float) (12f * dim)), dim, scrollW);
     transcriptScroll =
         new JScrollPane(
             transcript,

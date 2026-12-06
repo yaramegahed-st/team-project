@@ -34,7 +34,7 @@ public class ManagePermissionsPanel extends JPanel {
   // the CHANGE button sits at the right end of a row, as fractions of the row width
   private static final double BTN_X = 0.84, BTN_W = 0.13;
 
-  private final double s;
+  private final double dim;
   private final ManagePermissionsViewModel viewModel;
   private final ManagePermissionsController controller;
   private final DeckAccessHandler accessHandler; // saves a deck's new access; throws to refuse
@@ -49,7 +49,7 @@ public class ManagePermissionsPanel extends JPanel {
   private final Font rowFont;
 
   private int sc(double v) {
-    return (int) Math.round(v * s);
+    return (int) Math.round(v * dim);
   }
 
   public ManagePermissionsPanel(
@@ -58,7 +58,7 @@ public class ManagePermissionsPanel extends JPanel {
       ManagePermissionsViewModel viewModel,
       ManagePermissionsController controller,
       DeckAccessHandler accessHandler) {
-    this.s = width / BASE_W;
+    this.dim = width / BASE_W;
     this.viewModel = viewModel;
     this.controller = controller;
     this.accessHandler = accessHandler;
@@ -69,13 +69,13 @@ public class ManagePermissionsPanel extends JPanel {
 
     // --- FlashShare title (top-left, back to settings) ---
     titleFlash = new OutlinedLabel("FlashShare");
-    Font f1 = FontLoader.loadDamion((float) (26f * s));
+    Font f1 = FontLoader.loadDamion((float) (26f * dim));
     styleAndFit(titleFlash, 0.9, f1, 2, 3);
     titleFlash.setLocation(0, 0);
     LabelHoverZoom.attach(
         titleFlash,
         f1,
-        (float) (0.9 * s),
+        (float) (0.9 * dim),
         sc(2),
         sc(3),
         sc(8),
@@ -84,7 +84,7 @@ public class ManagePermissionsPanel extends JPanel {
 
     // --- Heading (centered) ---
     heading = new OutlinedLabel("PERMISSIONS");
-    styleAndFit(heading, 1.2, FontLoader.loadAdlam((float) (36f * s)), 1, 2);
+    styleAndFit(heading, 1.2, FontLoader.loadAdlam((float) (36f * dim)), 1, 2);
     heading.setLocation((width - heading.getWidth()) / 2, sc(4));
 
     // --- Container, column titles, scrolling list ---
@@ -160,7 +160,7 @@ public class ManagePermissionsPanel extends JPanel {
   private void styleAndFit(
       OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
     label.setFont(f);
-    label.setStrokeWidth((float) (strokeW * s));
+    label.setStrokeWidth((float) (strokeW * dim));
     label.setShadowColor(new Color(0, 20, 40, 150));
     label.setShadowOffset(sc(shadowX), sc(shadowY));
     FontMetrics fm = label.getFontMetrics(f);

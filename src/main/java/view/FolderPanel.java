@@ -17,7 +17,7 @@ import java.util.ArrayList;
 public class FolderPanel extends JPanel {
   private static final double BASE_W = 651.0;
   private static final double BASE_H = 394.0;
-  private final double s;
+  private final double dim;
 
   private final OutlinedLabel titleFlash;
   private final SpinningIconButton settingsButton;
@@ -66,13 +66,13 @@ public class FolderPanel extends JPanel {
   private final int tileW, tileH, tileGap, tileStartX, tileTopY, viewW, viewH;
 
   private int sc(double v) {
-    return (int) Math.round(v * s);
+    return (int) Math.round(v * dim);
   }
 
   private void styleAndFit(
       OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
     label.setFont(f);
-    label.setStrokeWidth((float) (strokeW * s));
+    label.setStrokeWidth((float) (strokeW * dim));
     label.setShadowColor(new Color(0, 20, 40, 150));
     label.setShadowOffset(sc(shadowX), sc(shadowY));
     FontMetrics fm = label.getFontMetrics(f);
@@ -88,7 +88,7 @@ public class FolderPanel extends JPanel {
       ViewManagerModel viewManagerModel,
       NewDeckViewModel newDeckViewModel,
       String viewName) {
-    s = width / BASE_W;
+    dim = width / BASE_W;
     int height = sc(BASE_H);
 
     setLayout(null);
@@ -100,13 +100,13 @@ public class FolderPanel extends JPanel {
 
     // --- Flash title (top-left, click to go home) ---
     titleFlash = new OutlinedLabel("FlashShare");
-    Font f1 = FontLoader.loadDamion((float) (26f * s));
+    Font f1 = FontLoader.loadDamion((float) (26f * dim));
     styleAndFit(titleFlash, 0.9, f1, 2, 3);
     titleFlash.setLocation(0, 0);
     LabelHoverZoom.attach(
         titleFlash,
         f1,
-        (float) (0.9 * s),
+        (float) (0.9 * dim),
         sc(2),
         sc(3),
         sc(8),
@@ -210,7 +210,7 @@ public class FolderPanel extends JPanel {
 
   /** Adds a deck tile, for a new deck or one loaded from storage. */
   public void addSavedDeck(int deckId, String name, boolean isPublic, String permission) {
-    TileButton tile = new TileButton(name, tileFont, (float) (0.8 * s));
+    TileButton tile = new TileButton(name, tileFont, (float) (0.8 * dim));
     tile.setKind("Deck");
     tile.setDeckId(deckId);
     tile.setAccess(isPublic ? "Public" : "Private");

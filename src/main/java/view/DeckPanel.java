@@ -30,7 +30,7 @@ public class DeckPanel extends JPanel {
   private static final double BASE_W = 651.0;
   private static final double BASE_H = 394.0;
 
-  private final double s;
+  private final double dim;
   private final int width;
   private final ViewManagerModel viewManagerModel;
 
@@ -55,13 +55,13 @@ public class DeckPanel extends JPanel {
   private Consumer<Integer> onEditCards; // gets the position of the card to start on
 
   private int sc(double v) {
-    return (int) Math.round(v * s);
+    return (int) Math.round(v * dim);
   }
 
   private void styleAndFit(
       OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
     label.setFont(f);
-    label.setStrokeWidth((float) (strokeW * s));
+    label.setStrokeWidth((float) (strokeW * dim));
     label.setShadowColor(new Color(0, 20, 40, 150));
     label.setShadowOffset(sc(shadowX), sc(shadowY));
     FontMetrics fm = label.getFontMetrics(f);
@@ -72,7 +72,7 @@ public class DeckPanel extends JPanel {
   public DeckPanel(int width, ViewManagerModel viewManagerModel) {
     this.width = width;
     this.viewManagerModel = viewManagerModel;
-    s = width / BASE_W;
+    dim = width / BASE_W;
     int height = sc(BASE_H);
     setLayout(null);
     setPreferredSize(new Dimension(width, height));
@@ -83,13 +83,13 @@ public class DeckPanel extends JPanel {
 
     // --- Flash title (top-left, click to go home) ---
     titleFlash = new OutlinedLabel("FlashShare");
-    Font f1 = FontLoader.loadDamion((float) (26f * s));
+    Font f1 = FontLoader.loadDamion((float) (26f * dim));
     styleAndFit(titleFlash, 0.9, f1, 2, 3);
     titleFlash.setLocation(0, 0);
     LabelHoverZoom.attach(
         titleFlash,
         f1,
-        (float) (0.9 * s),
+        (float) (0.9 * dim),
         sc(2),
         sc(3),
         sc(8),
@@ -120,7 +120,7 @@ public class DeckPanel extends JPanel {
     heading.setBounds(0, titleRowBottom, width, sc(52));
     heading.setHorizontalAlignment(SwingConstants.CENTER);
 
-    countLabel.setFont(FontLoader.loadAdlam((float) (14f * s)));
+    countLabel.setFont(FontLoader.loadAdlam((float) (14f * dim)));
     countLabel.setBounds(0, heading.getY() + heading.getHeight(), width, sc(24));
 
     // --- Container with the card previews ---
@@ -138,9 +138,9 @@ public class DeckPanel extends JPanel {
     previewGap = sc(24);
     previewStartX = sc(20);
     previewTopY = (viewH - previewH) / 2;
-    questionFont = FontLoader.loadAdlam((float) (13f * s)).deriveFont(Font.BOLD);
-    answerFont = FontLoader.loadAdlam((float) (11f * s));
-    indexFont = FontLoader.loadAdlam((float) (10f * s)).deriveFont(Font.BOLD);
+    questionFont = FontLoader.loadAdlam((float) (13f * dim)).deriveFont(Font.BOLD);
+    answerFont = FontLoader.loadAdlam((float) (11f * dim));
+    indexFont = FontLoader.loadAdlam((float) (10f * dim)).deriveFont(Font.BOLD);
 
     previewBox = new JPanel(null);
     previewBox.setOpaque(false);
@@ -160,22 +160,22 @@ public class DeckPanel extends JPanel {
     previewScroll.setBounds(1, 1, viewW, boxH - 2);
     box.add(previewScroll);
 
-    emptyLabel.setFont(FontLoader.loadAdlam((float) (16f * s)));
+    emptyLabel.setFont(FontLoader.loadAdlam((float) (16f * dim)));
     emptyLabel.setBounds(0, 0, boxW, boxH);
     emptyLabel.setVisible(false);
     box.add(emptyLabel, 0);
 
     // --- Buttons ---
-    Font buttonFont = FontLoader.loadAdlam((float) (15f * s));
+    Font buttonFont = FontLoader.loadAdlam((float) (15f * dim));
     int bh = sc(32);
     int by = sc(355);
     int backW = sc(94);
     int editW = sc(120);
-    backButton = new PillButton("Back", buttonFont, Theme.pill(), (float) (0.6 * s));
+    backButton = new PillButton("Back", buttonFont, Theme.pill(), (float) (0.6 * dim));
     backButton.setBounds(width / 2 - sc(30) - backW, by, backW, bh);
     backButton.addActionListener(e -> viewManagerModel.navigate(originView, false));
 
-    editButton = new PillButton("Edit cards", buttonFont, Theme.pill(), (float) (0.6 * s));
+    editButton = new PillButton("Edit cards", buttonFont, Theme.pill(), (float) (0.6 * dim));
     editButton.setBounds(width / 2 + sc(30), by, editW, bh);
     editButton.addActionListener(
         e -> {
@@ -279,7 +279,7 @@ public class DeckPanel extends JPanel {
   private void setDeckName(String name) {
     deckName = name == null ? "" : name;
     // shrink the name until it fits the width
-    float size = (float) (26f * s);
+    float size = (float) (26f * dim);
     Font f = FontLoader.loadAdlam(size);
     int maxW = width - 2 * sc(40);
     FontMetrics fm = heading.getFontMetrics(f);
@@ -289,7 +289,7 @@ public class DeckPanel extends JPanel {
       fm = heading.getFontMetrics(f);
     }
     heading.setFont(f);
-    heading.setStrokeWidth((float) (1.0 * s));
+    heading.setStrokeWidth((float) (1.0 * dim));
     heading.setShadowColor(new Color(0, 20, 40, 150));
     heading.setShadowOffset(sc(1), sc(2));
     heading.setText(deckName);
@@ -377,7 +377,7 @@ public class DeckPanel extends JPanel {
       // divider, right under the title
       int lineY = y + sc(3);
       g2.setColor(new Color(0, 0, 0, 120));
-      g2.setStroke(new BasicStroke(Math.max(1f, (float) s)));
+      g2.setStroke(new BasicStroke(Math.max(1f, (float) dim)));
       g2.drawLine(side, lineY, w - side, lineY);
 
       // question, below the divider

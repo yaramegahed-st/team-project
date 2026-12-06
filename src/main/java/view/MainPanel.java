@@ -20,7 +20,7 @@ import java.util.function.Consumer;
 public class MainPanel extends JPanel {
   private static final double BASE_W = 651.0;
   private static final double BASE_H = 394.0;
-  private final double s;
+  private final double dim;
 
   private final ViewManagerModel viewManagerModel;
   private final NewDeckViewModel newDeckViewModel;
@@ -95,14 +95,14 @@ public class MainPanel extends JPanel {
   private final int tileW, tileH, tileGap, tileStartX, tileTopY, viewW, viewH;
 
   private int sc(double v) {
-    return (int) Math.round(v * s);
+    return (int) Math.round(v * dim);
   }
 
   // Sizes a label to fit its text; colours come from Theme (see applyTheme)
   private void styleAndFit(
       OutlinedLabel label, double strokeW, Font f, int shadowX, int shadowY) {
     label.setFont(f);
-    label.setStrokeWidth((float) (strokeW * s));
+    label.setStrokeWidth((float) (strokeW * dim));
     label.setShadowColor(new Color(0, 20, 40, 150));
     label.setShadowOffset(sc(shadowX), sc(shadowY));
 
@@ -116,7 +116,7 @@ public class MainPanel extends JPanel {
     this.viewManagerModel = viewManagerModel;
     this.newDeckViewModel = newDeckViewModel;
 
-    s = width / BASE_W;
+    dim = width / BASE_W;
     int height = sc(BASE_H);
 
     setLayout(null);
@@ -129,13 +129,13 @@ public class MainPanel extends JPanel {
 
     // --- Flash title (top-left) ---
     titleFlash = new OutlinedLabel("FlashShare");
-    Font f1 = FontLoader.loadDamion((float) (26f * s));
+    Font f1 = FontLoader.loadDamion((float) (26f * dim));
     styleAndFit(titleFlash, 0.9, f1, 2, 3);
     titleFlash.setLocation(0, 0);
 
     // --- About (top-right, left of the settings slot) ---
     titleAbout = new OutlinedLabel("About");
-    Font f2 = FontLoader.loadAdlam((float) (16f * s));
+    Font f2 = FontLoader.loadAdlam((float) (16f * dim));
     styleAndFit(titleAbout, 0.6, f2, 1, 2);
     int aboutX = width - margin - settingsSlot - gap - titleAbout.getWidth();
     int aboutY = margin - lift + (titleFlash.getHeight() - titleAbout.getHeight()) / 2;
@@ -144,7 +144,7 @@ public class MainPanel extends JPanel {
     LabelHoverZoom.attach(
         titleFlash,
         f1,
-        (float) (0.9 * s),
+        (float) (0.9 * dim),
         sc(2),
         sc(3),
         sc(8),
@@ -153,7 +153,7 @@ public class MainPanel extends JPanel {
     LabelHoverZoom.attach(
         titleAbout,
         f2,
-        (float) (0.6 * s),
+        (float) (0.6 * dim),
         sc(1),
         sc(2),
         sc(8),
@@ -265,7 +265,7 @@ public class MainPanel extends JPanel {
 
     // --- Menu buttons (centered, near the bottom) ---
     String[] labels = {"Explore Decks", "Import Deck", "Export Deck", "Study Mode"};
-    Font menuFont = FontLoader.loadAdlam((float) (17f * s));
+    Font menuFont = FontLoader.loadAdlam((float) (17f * dim));
     Color pillColor = Color.decode("#43687F"); // unused by PillButton, kept for its signature
 
     int btnW = sc(240), btnH = sc(34), btnGap = sc(10);
@@ -276,7 +276,7 @@ public class MainPanel extends JPanel {
 
     for (int i = 0; i < labels.length; i++) {
       final String name = labels[i];
-      PillButton b = new PillButton(name, menuFont, pillColor, (float) (1.6 * s));
+      PillButton b = new PillButton(name, menuFont, pillColor, (float) (1.6 * dim));
       b.setBounds(btnX1, y0 + i * (btnH + btnGap), btnW, btnH);
       b.addActionListener(
           e -> {
@@ -423,7 +423,7 @@ public class MainPanel extends JPanel {
   }
 
   private TileButton addTile(String name, boolean isDeck) {
-    TileButton tile = new TileButton(name, tileFont, (float) (0.8 * s));
+    TileButton tile = new TileButton(name, tileFont, (float) (0.8 * dim));
     tile.setKind(isDeck ? "Deck" : "Folder");
     tile.setOnOpen(
         () -> {

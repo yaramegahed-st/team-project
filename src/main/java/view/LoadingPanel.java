@@ -13,7 +13,7 @@ public class LoadingPanel extends JPanel {
   private static final double BASE_W = 651.0; // the width the layout was designed for
   private static final double BASE_H = 394.0;
 
-  private final double s; // scale factor
+  private final double dim; // scale factor
 
   private final OutlinedLabel title;
   private final JLabel imageLabel;
@@ -21,11 +21,11 @@ public class LoadingPanel extends JPanel {
   private final Point titleStart, titleEnd, imageStart, imageEnd;
 
   private int sc(double v) {
-    return (int) Math.round(v * s);
+    return (int) Math.round(v * dim);
   }
 
   public LoadingPanel(int width) { // pass the frame width
-    s = width / BASE_W;
+    dim = width / BASE_W;
     int height = sc(BASE_H);
 
     setLayout(null);
@@ -34,10 +34,10 @@ public class LoadingPanel extends JPanel {
 
     // --- Title ---
     title = new OutlinedLabel("FlashShare");
-    title.setFont(FontLoader.loadDamion((float) (80f * s)));
+    title.setFont(FontLoader.loadDamion((float) (80f * dim)));
     title.setForeground(Color.decode("#B5FFFF"));
     title.setStrokeColor(Color.decode("#4E54F9"));
-    title.setStrokeWidth((float) (2.5f * s));
+    title.setStrokeWidth((float) (2.5f * dim));
     title.setShadowColor(new Color(0, 20, 40, 150));
     title.setShadowOffset(sc(4), sc(6));
     int titleW = sc(441), titleH = sc(139);
