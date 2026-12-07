@@ -148,6 +148,10 @@ AccessRole
 
 ###  
 
+ChatMessage
+
+###  
+
 Card
 
 ###  
@@ -161,6 +165,10 @@ DeckAccess
 ###  
 
 StudySession
+
+###  
+
+Folder
 
 ###  
 
