@@ -1,19 +1,28 @@
 package use_case.delete_card;
 
 public class DeleteCardInputData {
-    private final int deckId;
-    private final int cardId;
+  private final String username;
+  private final int deckId;
+  private final int cardId;
 
-    public DeleteCardInputData(int deckId, int cardId) {
-        this.deckId = deckId;
-        this.cardId = cardId;
-    }
+  public DeleteCardInputData(String username, int deckId, int cardId) {
+    this.username = username;
+    this.deckId = deckId;
+    this.cardId = cardId;
+  }
 
-    public int getDeckId() {
-        return deckId;
-    }
+  /**
+   * The signed-in user deleting the card (null or blank if nobody is signed in).
+   */
+  public String getUsername() {
+    return username;
+  }
 
-    public int getCardId() {
-        return cardId;
-    }
+  public int getDeckId() {
+    return deckId;
+  }
+
+  public int getCardId() {
+    return cardId;
+  }
 }

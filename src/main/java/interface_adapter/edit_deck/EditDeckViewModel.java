@@ -4,60 +4,60 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
 public class EditDeckViewModel {
-    public static final String VIEW_NAME = "editDeck";
-    public static final String DECK_EDITED = "deckEdited";
-    public static final String ERROR = "error";
+  public static final String VIEW_NAME = "editDeck";
+  public static final String DECK_EDITED = "deckEdited";
+  public static final String ERROR = "error";
 
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
+  private final PropertyChangeSupport support = new PropertyChangeSupport(this);
 
-    private int deckId;
-    private String name = "";
-    private String owner = "";
-    private String message = "";
-    private String error = "";
+  private int deckId;
+  private String name = "";
+  private String owner = "";
+  private String message = "";
+  private String errorMessage = "";
 
-    public void setSuccess(int deckId, String name, String owner, String message) {
-        this.deckId = deckId;
-        this.name = name;
-        this.owner = owner;
-        this.message = message;
-        this.error = "";
+  public void setSuccess(int deckId, String name, String owner, String message) {
+    this.deckId = deckId;
+    this.name = name;
+    this.owner = owner;
+    this.message = message;
+    this.errorMessage = "";
 
-        support.firePropertyChange(DECK_EDITED, null, deckId);
-    }
+    support.firePropertyChange(DECK_EDITED, null, deckId);
+  }
 
-    public void setError(String error) {
-        this.error = error;
-        this.message = "";
+  public void setError(String errorMessage) {
+    this.errorMessage = errorMessage;
+    this.message = "";
 
-        support.firePropertyChange(ERROR, null, error);
-    }
+    support.firePropertyChange(ERROR, null, errorMessage);
+  }
 
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
-    }
+  public void addPropertyChangeListener(PropertyChangeListener listener) {
+    support.addPropertyChangeListener(listener);
+  }
 
-    public void removePropertyChangeListener(PropertyChangeListener listener) {
-        support.removePropertyChangeListener(listener);
-    }
+  public void removePropertyChangeListener(PropertyChangeListener listener) {
+    support.removePropertyChangeListener(listener);
+  }
 
-    public int getDeckId() {
-        return deckId;
-    }
+  public int getDeckId() {
+    return deckId;
+  }
 
-    public String getName() {
-        return name;
-    }
+  public String getName() {
+    return name;
+  }
 
-    public String getOwner() {
-        return owner;
-    }
+  public String getOwner() {
+    return owner;
+  }
 
-    public String getMessage() {
-        return message;
-    }
+  public String getMessage() {
+    return message;
+  }
 
-    public String getError() {
-        return error;
-    }
+  public String getError() {
+    return errorMessage;
+  }
 }

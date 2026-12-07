@@ -19,128 +19,128 @@ import java.awt.event.ActionListener;
  */
 public class LoggedInView extends JPanel implements ActionListener, LoggedInViewModelListener {
 
-    private final LoggedInViewModel loggedInViewModel;
-    private final JLabel passwordErrorField = new JLabel();
-    private ChangePasswordController changePasswordController = null;
+  private final LoggedInViewModel loggedInViewModel;
+  private final JLabel passwordErrorField = new JLabel();
+  private ChangePasswordController changePasswordController = null;
 
-    private final JLabel username;
+  private final JLabel username;
 
-    private final JButton returnToHome;
-    private final ViewManagerModel viewManagerModel;
+  private final JButton returnToHome;
+  private final ViewManagerModel viewManagerModel;
 
-    private final JTextField passwordInputField = new JTextField(15);
-    private final JButton changePassword;
+  private final JTextField passwordInputField = new JTextField(15);
+  private final JButton changePassword;
 
-    public LoggedInView(LoggedInViewModel loggedInViewModel, ViewManagerModel viewManagerModel) {
-        this.loggedInViewModel = loggedInViewModel;
-        this.viewManagerModel = viewManagerModel;
-        this.loggedInViewModel.addListener(this);
+  public LoggedInView(LoggedInViewModel loggedInViewModel, ViewManagerModel viewManagerModel) {
+    this.loggedInViewModel = loggedInViewModel;
+    this.viewManagerModel = viewManagerModel;
+    this.loggedInViewModel.addListener(this);
 
-        final JLabel title = new JLabel("Logged In Screen");
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+    final JLabel title = new JLabel("Logged In Screen");
+    title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        final LabelTextPanel passwordInfo = new LabelTextPanel(
-                new JLabel("Password"), passwordInputField);
+    final LabelTextPanel passwordInfo =
+        new LabelTextPanel(new JLabel("Password"), passwordInputField);
 
-        final JLabel usernameInfo = new JLabel("Currently logged in: ");
-        username = new JLabel();
+    final JLabel usernameInfo = new JLabel("Currently logged in: ");
+    username = new JLabel();
 
-        final JPanel buttons = new JPanel();
+    final JPanel buttons = new JPanel();
 
-        changePassword = new JButton("Change Password");
-        buttons.add(changePassword);
+    changePassword = new JButton("Change Password");
+    buttons.add(changePassword);
 
-        returnToHome = new JButton("Return");
-        buttons.add(returnToHome);
+    returnToHome = new JButton("Return");
+    buttons.add(returnToHome);
 
-        returnToHome.addActionListener(this);
+    returnToHome.addActionListener(this);
 
-        this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+    this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
-        passwordInputField.getDocument().addDocumentListener(new DocumentListener() {
+    passwordInputField
+        .getDocument()
+        .addDocumentListener(
+            new DocumentListener() {
 
-            private void documentListenerHelper() {
+              private void documentListenerHelper() {
                 final LoggedInState currentState = loggedInViewModel.getState();
                 currentState.setPassword(passwordInputField.getText());
                 loggedInViewModel.setState(currentState);
-            }
+              }
 
-            @Override
-            public void insertUpdate(DocumentEvent e) {
+              @Override
+              public void insertUpdate(DocumentEvent e) {
                 documentListenerHelper();
-            }
+              }
 
-            @Override
-            public void removeUpdate(DocumentEvent e) {
+              @Override
+              public void removeUpdate(DocumentEvent e) {
                 documentListenerHelper();
-            }
+              }
 
-            @Override
-            public void changedUpdate(DocumentEvent e) {
+              @Override
+              public void changedUpdate(DocumentEvent e) {
                 documentListenerHelper();
-            }
+              }
+            });
+
+    changePassword.addActionListener(
+        // This creates an anonymous subclass of ActionListener and instantiates it.
+        evt -> {
+          if (evt.getSource().equals(changePassword)) {
+            final LoggedInState currentState = loggedInViewModel.getState();
+
+            this.changePasswordController.execute(
+                currentState.getPassword(), currentState.getUsername());
+          }
         });
 
-        changePassword.addActionListener(
-                // This creates an anonymous subclass of ActionListener and instantiates it.
-                evt -> {
-                    if (evt.getSource().equals(changePassword)) {
-                        final LoggedInState currentState = loggedInViewModel.getState();
+    this.add(title);
+    this.add(usernameInfo);
+    this.add(username);
 
-                        this.changePasswordController.execute(
-                                currentState.getPassword(),
-                                currentState.getUsername()
-                        );
-                    }
-                }
-        );
+    this.add(passwordInfo);
+    this.add(passwordErrorField);
+    this.add(buttons);
+  }
 
-        this.add(title);
-        this.add(usernameInfo);
-        this.add(username);
-
-        this.add(passwordInfo);
-        this.add(passwordErrorField);
-        this.add(buttons);
+  /**
+   * React to a button click that results in evt.
+   *
+   * @param evt the ActionEvent to react to
+   */
+  public void actionPerformed(ActionEvent evt) {
+    if (evt.getSource().equals(returnToHome)) {
+      viewManagerModel.setState(HomeViewModel.VIEW_NAME);
+      viewManagerModel.notifyViewChanged();
     }
+    System.out.println("Click " + evt.getActionCommand());
+  }
 
-    /**
-     * React to a button click that results in evt.
-     * @param evt the ActionEvent to react to
-     */
-    public void actionPerformed(ActionEvent evt) {
-        if (evt.getSource().equals(returnToHome)) {
-            viewManagerModel.setState(HomeViewModel.VIEW_NAME);
-            viewManagerModel.notifyViewChanged();
-        }
-        System.out.println("Click " + evt.getActionCommand());
-    }
+  public void setChangePasswordController(ChangePasswordController changePasswordController) {
+    this.changePasswordController = changePasswordController;
+  }
 
-    public void setChangePasswordController(ChangePasswordController changePasswordController) {
-        this.changePasswordController = changePasswordController;
-    }
+  /**
+   * The logged-in state was updated.
+   */
+  @Override
+  public void stateChanged() {
+    LoggedInState state = loggedInViewModel.getState();
+    username.setText(state.getUsername());
+  }
 
-    /**
-     * The logged-in state was updated.
-     */
-    @Override
-    public void stateChanged() {
-        LoggedInState state = loggedInViewModel.getState();
-        username.setText(state.getUsername());
+  /**
+   * A password change attempt occurred.
+   */
+  @Override
+  public void passwordChanged() {
+    LoggedInState state = loggedInViewModel.getState();
+    if (state.getPasswordError() == null) {
+      JOptionPane.showMessageDialog(this, "password updated for " + state.getUsername());
+      passwordInputField.setText("");
+    } else {
+      JOptionPane.showMessageDialog(this, state.getPasswordError());
     }
-
-    /**
-     * A password change attempt occurred.
-     */
-    @Override
-    public void passwordChanged() {
-        LoggedInState state = loggedInViewModel.getState();
-        if (state.getPasswordError() == null) {
-            JOptionPane.showMessageDialog(this, "password updated for " + state.getUsername());
-            passwordInputField.setText("");
-        }
-        else {
-            JOptionPane.showMessageDialog(this, state.getPasswordError());
-        }
-    }
+  }
 }

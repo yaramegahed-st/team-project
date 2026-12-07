@@ -5,20 +5,23 @@ import entity.Deck;
 import entity.Folder;
 
 import use_case.add_card.AddCardDataAccessInterface;
+import use_case.add_card.AddCardPermissionException;
 import use_case.add_deck.AddDeckDataAccessInterfaceException;
 import use_case.edit_card.EditCardDataAccessInterface;
-import use_case.edit_card.EditCardDataAccessException;
-import use_case.delete_card.DeleteCardDataAccessException;
+import use_case.edit_card.EditCardException;
+import use_case.edit_card.EditCardPermissionException;
+import use_case.delete_card.DeleteCardException;
+import use_case.delete_card.DeleteCardPermissionException;
 import use_case.delete_card.DeleteCardDataAccessInterface;
 import use_case.export_deck.ExportDeckDataAccessInterface;
 import use_case.grant_editor.GrantEditorDataAccessInterface;
+import use_case.delete_account.DeleteAccountDeckDataAccessInterface;
 
 import use_case.add_deck.AddDeckDataAccessInterface;
-import use_case.edit_deck.EditDeckDataAccessException;
+import use_case.edit_deck.EditDeckException;
 import use_case.edit_deck.EditDeckDataAccessInterface;
-import use_case.access_deck.DeckPermissionAccess;
-import use_case.access_deck.AccessDeckDataAccessInterface;
-import use_case.access_deck.DeckPermissionException;
+import use_case.manage_permissions.ManagePermissionsDataAccessInterface;
+import use_case.join_deck.JoinDeckDataAccessInterface;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -27,18 +30,20 @@ import use_case.import_deck.ImportDeckDataAccessInterface;
 import java.io.*;
 import java.util.*;
 
-/** DAO for deck repository data implemented using a File to persist the data. */
+/**
+ * DAO for deck repository data implemented using a File to persist the data.
+ */
 public class FileDeckRepository
     implements AddCardDataAccessInterface,
-        EditCardDataAccessInterface,
-        DeleteCardDataAccessInterface,
-        ExportDeckDataAccessInterface,
-        ImportDeckDataAccessInterface,
-        AddDeckDataAccessInterface,
-        EditDeckDataAccessInterface,
-        AccessDeckDataAccessInterface,
-        DeckPermissionAccess,
-        GrantEditorDataAccessInterface {
+    EditCardDataAccessInterface,
+    DeleteCardDataAccessInterface,
+    ExportDeckDataAccessInterface,
+    ImportDeckDataAccessInterface,
+    AddDeckDataAccessInterface,
+    EditDeckDataAccessInterface,
+    JoinDeckDataAccessInterface,
+    DeleteAccountDeckDataAccessInterface,
+    ManagePermissionsDataAccessInterface {
   private final File jsonFile;
   private final Map<Integer, Deck> inmemoryDecks = new HashMap<>();
   private final Map<Integer, Folder> inmemoryFolders = new HashMap<>();
@@ -271,7 +276,7 @@ public class FileDeckRepository
 
     save();
   }
-
+  
   @Override
   public void grantEditor(int deckId, String editorUsername, String actingUsername) {
     Deck deck = inmemoryDecks.get(deckId);
@@ -329,16 +334,33 @@ public class FileDeckRepository
   }
 
   @Override
+  public List<Deck> findDecksVisibleTo(String username) {
+    List<Deck> result = new ArrayList<>();
+    if (username == null || username.isBlank()) {
+      return result;
+    }
+    for (Deck deck : findAllDecks()) {
+      if (username.equals(deck.getOwner())
+          || deck.getEditors().contains(username)
+          || deck.getMembers().contains(username)) {
+        findDeck(deck.getId())
+            .ifPresent(result::add); // snapshot copy, like findDecksByPermission
+      }
+    }
+    return result;
+  }
+
+  @Override
   public void renameDeck(int deckId, String name, String actingUsername) {
     Deck stored = inmemoryDecks.get(deckId);
 
     if (stored == null) {
-      throw new EditDeckDataAccessException("Deck no longer exists.");
+      throw new EditDeckException("Deck no longer exists.");
     }
 
     // only the owner can rename a deck.
     if (!stored.getOwner().equals(actingUsername)) {
-      throw new EditDeckDataAccessException("User is no longer allowed to rename this deck.");
+      throw new EditDeckException("User is no longer allowed to rename this deck.");
     }
 
     stored.rename(name);
@@ -347,14 +369,18 @@ public class FileDeckRepository
 
   // ----- listing, access and folders (used by the home screen) -----
 
-  /** Every stored deck, ordered by id. */
+  /**
+   * Every stored deck, ordered by id.
+   */
   public List<Deck> findAllDecks() {
     List<Deck> all = new ArrayList<>(inmemoryDecks.values());
     all.sort(Comparator.comparingInt(Deck::getId));
     return all;
   }
 
-  /** Saves whether a deck is public, and the permission code if it is private. */
+  /**
+   * Saves whether a deck is public, and the permission code if it is private.
+   */
   public void setAccess(int deckId, boolean isPublic, String permission) {
     Deck stored = inmemoryDecks.get(deckId);
     if (stored == null) {
@@ -364,14 +390,18 @@ public class FileDeckRepository
     save();
   }
 
-  /** Changes a deck's access (public, or private with a permission code). Only the owner may. */
-  public void changeAccess(int deckId, boolean isPublic, String permission, String actingUsername) {
+  /**
+   * Changes a deck's access (public, or private with a permission code). Only the owner may.
+   */
+  public void changeAccess(
+      int deckId, boolean isPublic, String permission, String actingUsername) {
     Deck stored = inmemoryDecks.get(deckId);
     if (stored == null) {
       throw new IllegalArgumentException("This deck no longer exists.");
     }
     if (actingUsername == null || !actingUsername.equals(stored.getOwner())) {
-      throw new DeckPermissionException("Only the owner can change who can access this deck.");
+      throw new DeckPermissionException(
+          "Only the owner can change who can access this deck.");
     }
     if (!isPublic && permissionInUse(permission, deckId)) {
       throw new IllegalArgumentException(PERMISSION_TAKEN);
@@ -380,12 +410,19 @@ public class FileDeckRepository
     save();
   }
 
+  private static final String NO_EDIT_PERMISSION =
+      "You do not have permission to edit this deck.";
+
   static final String PERMISSION_TAKEN =
       "That permission is already used by another deck. Choose a different one.";
 
-  /** True if a private deck other than exceptDeckId (may be null) already uses this permission. */
+  /**
+   * True if a private deck other than exceptDeckId (may be null) already uses this permission.
+   */
   public boolean permissionInUse(String permission, Integer exceptDeckId) {
-    if (permission == null || permission.isBlank()) return false;
+    if (permission == null || permission.isBlank()) {
+      return false;
+    }
     for (Deck deck : inmemoryDecks.values()) {
       if (!deck.isPublic()
           && permission.equals(deck.getPermission())
@@ -396,11 +433,13 @@ public class FileDeckRepository
     return false;
   }
 
-  // AccessDeckDaoInterface methods
+  // JoinDeckDataAccessInterface methods
   @Override
   public List<Deck> findDecksByPermission(String permission) {
     List<Deck> matches = new ArrayList<>();
-    if (permission == null || permission.isBlank()) return matches;
+    if (permission == null || permission.isBlank()) {
+      return matches;
+    }
     for (Deck deck : inmemoryDecks.values()) {
       if (!deck.isPublic() && permission.equals(deck.getPermission())) {
         findDeck(deck.getId()).ifPresent(matches::add);
@@ -424,7 +463,9 @@ public class FileDeckRepository
     }
   }
 
-  /** Saves which folder a deck is in (null = the home screen). */
+  /**
+   * Saves which folder a deck is in (null = the home screen).
+   */
   public void setDeckFolder(int deckId, Integer folderId) {
     Deck stored = inmemoryDecks.get(deckId);
     if (stored == null) {
@@ -437,7 +478,9 @@ public class FileDeckRepository
     save();
   }
 
-  /** Creates and saves a new folder for this user. */
+  /**
+   * Creates and saves a new folder for this user.
+   */
   public Folder createFolder(String owner, String name) {
     Folder folder = new Folder(nextFolderId++, owner, name);
     inmemoryFolders.put(folder.getId(), folder);
@@ -445,7 +488,9 @@ public class FileDeckRepository
     return folder;
   }
 
-  /** Permanently deletes a deck. Only its owner may. A deck that is already gone is ignored. */
+  /**
+   * Permanently deletes a deck. Only its owner may. A deck that is already gone is ignored.
+   */
   public void deleteDeck(int deckId, String actingUsername) {
     Deck stored = inmemoryDecks.get(deckId);
     if (stored == null) {
@@ -464,7 +509,9 @@ public class FileDeckRepository
     throw new DeckPermissionException("Only the owner can delete this deck.");
   }
 
-  /** Permanently deletes a folder and every deck inside it. Only the folder's owner may. */
+  /**
+   * Permanently deletes a folder and every deck inside it. Only the folder's owner may.
+   */
   public void deleteFolder(int folderId, String actingUsername) {
     Folder folder = inmemoryFolders.get(folderId);
     if (folder == null) {
@@ -473,12 +520,16 @@ public class FileDeckRepository
     if (actingUsername == null || !actingUsername.equals(folder.getOwner())) {
       throw new DeckPermissionException("Only the owner can delete this folder.");
     }
-    inmemoryDecks.values().removeIf(deck -> Integer.valueOf(folderId).equals(deck.getFolderId()));
+    inmemoryDecks
+        .values()
+        .removeIf(deck -> Integer.valueOf(folderId).equals(deck.getFolderId()));
     inmemoryFolders.remove(folderId);
     save();
   }
 
-  /** The folders this user has created, ordered by id. */
+  /**
+   * The folders this user has created, ordered by id.
+   */
   public List<Folder> findFoldersByOwner(String owner) {
     List<Folder> mine = new ArrayList<>();
     for (Folder folder : inmemoryFolders.values()) {
@@ -490,7 +541,7 @@ public class FileDeckRepository
     return mine;
   }
 
-  // DeckPermissionDaoInterface methods, for adding and editing cards.
+  // Who may add, edit, delete and export cards (part of several data access interfaces).
   @Override
   public boolean canEditDeck(int deckId, String username) {
     if (username == null || username.isBlank()) {
@@ -506,16 +557,12 @@ public class FileDeckRepository
     if (username.equals(deck.getOwner())) {
       return true;
     }
+    stored.setAccess(isPublic, permission);
+    save();
+  }
 
     // editors and people who opened the deck with its permission code can edit cards
     return deck.getEditors().contains(username) || deck.getMembers().contains(username);
-  }
-
-  // helper method for managing permission to add and edit cards in a deck.
-  private void requireEditPermission(int deckId, String username) {
-    if (!canEditDeck(deckId, username)) {
-      throw new DeckPermissionException("You do not have permission to edit this deck.");
-    }
   }
 
   // AddCardDaoInterface methods
@@ -527,7 +574,9 @@ public class FileDeckRepository
   @Override
   public void saveCard(int deckId, Card card, String actingUsername) {
     // check owner name is on edit list for deck
-    requireEditPermission(deckId, actingUsername);
+    if (!canEditDeck(deckId, actingUsername)) {
+      throw new AddCardPermissionException(NO_EDIT_PERMISSION);
+    }
     Deck deck = inmemoryDecks.get(deckId);
 
     if (deck == null) {
@@ -541,6 +590,9 @@ public class FileDeckRepository
         }
       }
     }
+    stored.setAccess(isPublic, permission);
+    save();
+  }
 
     deck.add_card(card);
 
@@ -550,11 +602,13 @@ public class FileDeckRepository
   // EditCardDaoInterface methods
   @Override
   public void updateCard(int deckId, Card updatedCard, String actingUsername) {
-    requireEditPermission(deckId, actingUsername);
+    if (!canEditDeck(deckId, actingUsername)) {
+      throw new EditCardPermissionException(NO_EDIT_PERMISSION);
+    }
     Deck deck = inmemoryDecks.get(deckId);
 
     if (deck == null) {
-      throw new EditCardDataAccessException("Deck with id " + deckId + " not found");
+      throw new EditCardException("Deck with id " + deckId + " not found");
     }
 
     for (Card existingCard : deck.getCards()) {
@@ -565,7 +619,7 @@ public class FileDeckRepository
         return;
       }
     }
-    throw new EditCardDataAccessException(
+    throw new EditCardException(
         "Card with id " + updatedCard.getId() + " not found in deck");
   }
 
@@ -580,7 +634,11 @@ public class FileDeckRepository
     for (Card card : deck.getCards()) {
       if (card.getId() == cardId) {
         return Optional.of(
-            new Card(card.getId(), card.getTitle(), card.getQuestion(), card.getAnswer()));
+            new Card(
+                card.getId(),
+                card.getTitle(),
+                card.getQuestion(),
+                card.getAnswer()));
       }
     }
 
@@ -590,18 +648,48 @@ public class FileDeckRepository
   // DeleteCardDaoInterface methods
   @Override
   public void deleteCard(int deckId, int cardId, String actingUsername) {
-    requireEditPermission(deckId, actingUsername);
+    if (!canEditDeck(deckId, actingUsername)) {
+      throw new DeleteCardPermissionException(NO_EDIT_PERMISSION);
+    }
     Deck deck = inmemoryDecks.get(deckId);
 
     if (deck == null) {
-      throw new DeleteCardDataAccessException("Deck with id " + deckId + " not found");
+      throw new DeleteCardException("Deck with id " + deckId + " not found");
     }
 
     boolean removed = deck.getCards().removeIf(card -> card.getId() == cardId);
     if (!removed) {
-      throw new DeleteCardDataAccessException("Card with id " + cardId + " not found in deck");
+      throw new DeleteCardException(
+          "Card with id " + cardId + " not found in deck");
     }
 
+    save();
+  }
+
+  @Override
+  public void deleteAllDataOf(String username) {
+    if (username == null || username.isBlank()) {
+      return;
+    }
+    throw new EditCardDataAccessException(
+        "Card with id " + updatedCard.getId() + " not found in deck");
+  }
+
+    inmemoryDecks.values().removeIf(deck -> username.equals(deck.getOwner()));
+    Set<Integer> removedFolderIds = new HashSet<>();
+    for (Folder folder : new ArrayList<>(inmemoryFolders.values())) {
+      if (username.equals(folder.getOwner())) {
+        removedFolderIds.add(folder.getId());
+        inmemoryFolders.remove(folder.getId());
+      }
+    }
+    for (Deck deck : inmemoryDecks.values()) {
+      deck.getEditors().remove(username);
+      deck.getMembers().remove(username);
+      if (deck.getFolderId() != null && removedFolderIds.contains(deck.getFolderId())) {
+        deck.setFolderId(null);
+      }
+    }
     save();
   }
 }

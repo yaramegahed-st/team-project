@@ -4,43 +4,45 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Model for the View Manager. Its state is the name of the View which
- * is currently active. An initial state of "" is used.
+ * Model for the View Manager. Its state is the name of the View which is currently active. An
+ * initial state of "" is used.
  */
 public class ViewManagerModel {
 
-    private final List<ViewManagerModelListener> listeners = new ArrayList<>();
+  private final List<ViewManagerModelListener> listeners = new ArrayList<>();
 
-    private String currentViewName = "";
-    private boolean forward = true;
+  private String currentViewName = "";
+  private boolean forward = true;
 
-    public String getCurrentViewName() {
-        return this.currentViewName;
+  public String getCurrentViewName() {
+    return this.currentViewName;
+  }
+
+  public boolean isForward() {
+    return this.forward;
+  }
+
+  public void setState(String currentViewName) {
+    this.currentViewName = currentViewName;
+  }
+
+  public void setState(String currentViewName, boolean forward) {
+    this.currentViewName = currentViewName;
+    this.forward = forward;
+  }
+
+  public void addListener(ViewManagerModelListener listener) {
+    listeners.add(listener);
+  }
+
+  public void notifyViewChanged() {
+    for (ViewManagerModelListener listener : listeners) {
+      listener.viewChanged();
     }
+  }
 
-    public boolean isForward() { return this.forward; }
-
-    public void setState(String currentViewName) {
-        this.currentViewName = currentViewName;
-    }
-
-    public void setState(String currentViewName, boolean forward) {
-        this.currentViewName = currentViewName;
-        this.forward = forward;
-    }
-
-    public void addListener(ViewManagerModelListener listener) {
-        listeners.add(listener);
-    }
-
-    public void notifyViewChanged() {
-        for (ViewManagerModelListener listener : listeners) {
-            listener.viewChanged();
-        }
-    }
-
-    public void navigate(String name, boolean forward) {
-        setState(name, forward);
-        notifyViewChanged();
-    }
+  public void navigate(String name, boolean forward) {
+    setState(name, forward);
+    notifyViewChanged();
+  }
 }

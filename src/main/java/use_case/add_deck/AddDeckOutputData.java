@@ -4,10 +4,10 @@ public class AddDeckOutputData {
 
   // provide values to the presenter for updating into view model
   private final int deckId;
-  private String deckName;
-  private String owner;
+  private final String deckName;
+  private final String owner;
 
-  public AddDeckOutputData (int deckId, String deckName, String owner) {
+  public AddDeckOutputData(int deckId, String deckName, String owner) {
     this.deckId = deckId;
     this.deckName = deckName;
     this.owner = owner;

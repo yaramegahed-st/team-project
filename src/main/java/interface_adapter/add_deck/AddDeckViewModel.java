@@ -13,7 +13,7 @@ public class AddDeckViewModel {
   private int deckId;
   private String name = "";
   private String owner = "";
-  private String error = "";
+  private String errorMessage = "";
   private String message = "";
 
   public void setSuccess(int deckId, String name, String owner, String message) {
@@ -21,16 +21,16 @@ public class AddDeckViewModel {
     this.name = name;
     this.owner = owner;
     this.message = message;
-    this.error = "";
+    this.errorMessage = "";
 
     support.firePropertyChange(DECK_ADDED, null, deckId);
   }
 
-  public void setError(String error) {
-    this.error = error;
+  public void setError(String errorMessage) {
+    this.errorMessage = errorMessage;
     this.message = "";
 
-    support.firePropertyChange(ERROR, null, error);
+    support.firePropertyChange(ERROR, null, errorMessage);
   }
 
   public void addPropertyChangeListener(PropertyChangeListener listener) {
@@ -54,7 +54,7 @@ public class AddDeckViewModel {
   }
 
   public String getError() {
-    return error;
+    return errorMessage;
   }
 
   public String getMessage() {

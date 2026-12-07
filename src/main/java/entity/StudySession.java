@@ -4,62 +4,60 @@ import java.util.List;
 import java.util.Objects;
 
 public class StudySession {
-    private final int sessionId;
-    private final int userId;
-    private final int deckId;
+  private final int sessionId;
+  private final int userId;
+  private final int deckId;
 
-    private final List<Integer> cardIds;
-    private int currentCardIndex;
+  private final List<Integer> cardIds;
+  private int currentCardIndex;
 
-    public StudySession(int sessionId, int userId, int deckId, List<Integer> cardIds) {
-        Objects.requireNonNull(cardIds, "Card IDs are required");
+  public StudySession(int sessionId, int userId, int deckId, List<Integer> cardIds) {
+    Objects.requireNonNull(cardIds, "Card IDs are required");
 
-
-        if (cardIds.isEmpty()) {
-            throw new IllegalArgumentException("Cannot study an empty deck");
-        }
-
-        this.sessionId = sessionId;
-        this.userId = userId;
-        this.deckId = deckId;
-        this.cardIds = List.copyOf(cardIds);
-        this.currentCardIndex = 0;
+    if (cardIds.isEmpty()) {
+      throw new IllegalArgumentException("Cannot study an empty deck");
     }
 
-    public int getCurrentCardIndex() {
-        return currentCardIndex;
-    }
+    this.sessionId = sessionId;
+    this.userId = userId;
+    this.deckId = deckId;
+    this.cardIds = List.copyOf(cardIds);
+    this.currentCardIndex = 0;
+  }
 
-    public void completeCurrentCard() {
-        if (currentCardIndex >= cardIds.size()) {
-            throw new IllegalStateException("All cards have already been completed");
-        }
-        currentCardIndex++;
-    }
+  public int getCurrentCardIndex() {
+    return currentCardIndex;
+  }
 
-    public boolean isSessionComplete() {
-        return currentCardIndex >= cardIds.size();
+  public void completeCurrentCard() {
+    if (currentCardIndex >= cardIds.size()) {
+      throw new IllegalStateException("All cards have already been completed");
     }
+    currentCardIndex++;
+  }
 
-    public int getProgress() {
-        return (int)((currentCardIndex * 100) / cardIds.size());
-    }
+  public boolean isSessionComplete() {
+    return currentCardIndex >= cardIds.size();
+  }
 
-    // get the list of card ids we are study sessioning 
-    public List<Integer> getCardIds() {
-        return cardIds;
-    }
+  public int getProgress() {
+    return (int) ((currentCardIndex * 100) / cardIds.size());
+  }
 
-    public int getUserId() {
-        return userId;
-    }
+  // get the list of card ids we are study sessioning
+  public List<Integer> getCardIds() {
+    return cardIds;
+  }
 
-        public int getDeckId() {
-        return deckId;
-    }
+  public int getUserId() {
+    return userId;
+  }
 
-    public int getSessionId() {
-        return sessionId;
-    }
+  public int getDeckId() {
+    return deckId;
+  }
 
+  public int getSessionId() {
+    return sessionId;
+  }
 }

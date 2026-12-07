@@ -1,5 +1,9 @@
 package interface_adapter.about;
 
 public class AboutViewModel {
-    public static final String VIEW_NAME = "about";
+  private AboutViewModel() {
+    /* This utility class should not be instantiated */
+  }
+
+  public static final String VIEW_NAME = "about";
 }

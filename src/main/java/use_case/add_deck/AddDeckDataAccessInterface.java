@@ -1,7 +1,6 @@
 package use_case.add_deck;
 
 import entity.Deck;
-import entity.Card;
 
 public interface AddDeckDataAccessInterface {
   /**

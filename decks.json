@@ -34,6 +34,12 @@
           "title": "public 1",
           "question": "First public flashcard",
           "answer": "yay"
+        },
+        {
+          "id": 4,
+          "title": "Question",
+          "question": "Why is the sky blue?",
+          "answer": "It is what it is."
         }
       ],
       "isPublic": true,
@@ -123,5 +129,6 @@
       "owner": "Charles",
       "name": "New folder"
     }
-  ]
+  ],
+  "folders": []
 }

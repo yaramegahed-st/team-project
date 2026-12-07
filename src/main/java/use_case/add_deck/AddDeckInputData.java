@@ -1,25 +1,22 @@
 package use_case.add_deck;
 
-import entity.Card;
-import entity.User;
-
-// import java.util.ArrayList;
-
 public class AddDeckInputData {
-  private String deckName;
-  // private String owner;
-  // private ArrayList<User> editors;
-  // private ArrayList<Card> cards;
+  private final String username;
+  private final String deckName;
 
-  public AddDeckInputData (String deckName){
+  public AddDeckInputData(String username, String deckName) {
+    this.username = username;
     this.deckName = deckName;
-    // this.owner = owner;
-    // this.editors = new ArrayList<>();
-    // this.cards = new ArrayList<>();
+  }
+
+  /**
+   * The signed-in user creating the deck (null or blank if nobody is signed in).
+   */
+  public String getUsername() {
+    return username;
   }
 
   public String getDeckName() {
     return deckName;
   }
-
 }

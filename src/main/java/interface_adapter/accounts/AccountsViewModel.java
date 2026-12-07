@@ -4,5 +4,9 @@ package interface_adapter.accounts;
  * View model information for the Accounts view.
  */
 public class AccountsViewModel {
-    public static final String VIEW_NAME = "accounts";
+  private AccountsViewModel() {
+    /* This utility class should not be instantiated */
+  }
+
+  public static final String VIEW_NAME = "accounts";
 }

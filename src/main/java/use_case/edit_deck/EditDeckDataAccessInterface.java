@@ -5,7 +5,8 @@ import entity.Deck;
 import java.util.Optional;
 
 public interface EditDeckDataAccessInterface {
-    Optional<Deck> findDeck(int deckId);
-    // rename of existing deck
-    void renameDeck(int deckId, String name, String username);
+  Optional<Deck> findDeck(int deckId);
+
+  // rename of existing deck
+  void renameDeck(int deckId, String name, String username);
 }

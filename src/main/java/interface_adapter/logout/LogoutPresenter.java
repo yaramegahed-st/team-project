@@ -14,28 +14,29 @@ import use_case.logout.LogoutOutputData;
  */
 public class LogoutPresenter implements LogoutOutputBoundary {
 
-    private LoggedInViewModel loggedInViewModel;
-    private ViewManagerModel viewManagerModel;
-    private LoginViewModel loginViewModel;
+  private final LoggedInViewModel loggedInViewModel;
+  private final ViewManagerModel viewManagerModel;
+  private final LoginViewModel loginViewModel;
 
-    public LogoutPresenter(ViewManagerModel viewManagerModel,
-                          LoggedInViewModel loggedInViewModel,
-                           LoginViewModel loginViewModel) {
-        this.viewManagerModel = viewManagerModel;
-        this.loggedInViewModel = loggedInViewModel;
-        this.loginViewModel = loginViewModel;
-    }
+  public LogoutPresenter(
+      ViewManagerModel viewManagerModel,
+      LoggedInViewModel loggedInViewModel,
+      LoginViewModel loginViewModel) {
+    this.viewManagerModel = viewManagerModel;
+    this.loggedInViewModel = loggedInViewModel;
+    this.loginViewModel = loginViewModel;
+  }
 
-    @Override
-    public void prepareSuccessView(LogoutOutputData response) {
-        final LoggedInState loggedInState = loggedInViewModel.getState();
-        loggedInState.setUsername("");
-        loggedInViewModel.notifyStateChanged();
+  @Override
+  public void prepareSuccessView(LogoutOutputData response) {
+    final LoggedInState loggedInState = loggedInViewModel.getState();
+    loggedInState.setUsername("");
+    loggedInViewModel.notifyStateChanged();
 
-        loginViewModel.setState(new LoginState());
-        loginViewModel.notifyStateChanged();
+    loginViewModel.setState(new LoginState());
+    loginViewModel.notifyStateChanged();
 
-        this.viewManagerModel.setState(AccountsViewModel.VIEW_NAME);
-        this.viewManagerModel.notifyViewChanged();
-    }
+    this.viewManagerModel.setState(AccountsViewModel.VIEW_NAME);
+    this.viewManagerModel.notifyViewChanged();
+  }
 }
