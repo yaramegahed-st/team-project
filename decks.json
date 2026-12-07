@@ -45,6 +45,89 @@
       "isPublic": true,
       "permission": "",
       "members": []
+    },
+    {
+      "deckId": 3,
+      "deckName": "Basic French",
+      "owner": "Charles",
+      "editors": [],
+      "cards": [
+        {
+          "id": 4,
+          "title": "Add titles...",
+          "question": "Bonjour",
+          "answer": "Hello"
+        },
+        {
+          "id": 5,
+          "title": "Add title here...",
+          "question": "Bonsoir",
+          "answer": "Good evening"
+        }
+      ],
+      "isPublic": true,
+      "permission": "",
+      "folderId": 1,
+      "members": []
+    },
+    {
+      "deckId": 4,
+      "deckName": "Geo",
+      "owner": "Charles",
+      "editors": [],
+      "cards": [],
+      "isPublic": true,
+      "permission": "",
+      "folderId": 1,
+      "members": []
+    },
+    {
+      "deckId": 5,
+      "deckName": "fwef",
+      "owner": "Charles",
+      "editors": [],
+      "cards": [],
+      "isPublic": true,
+      "permission": "",
+      "members": []
+    },
+    {
+      "deckId": 6,
+      "deckName": "fwef",
+      "owner": "Charles",
+      "editors": [],
+      "cards": [],
+      "isPublic": true,
+      "permission": "",
+      "members": []
+    },
+    {
+      "deckId": 7,
+      "deckName": "Basic French",
+      "owner": "Charles",
+      "editors": [],
+      "cards": [],
+      "isPublic": true,
+      "permission": "",
+      "folderId": 1,
+      "members": []
+    },
+    {
+      "deckId": 8,
+      "deckName": "names",
+      "owner": "billy",
+      "editors": [],
+      "cards": [],
+      "isPublic": false,
+      "permission": "Charles",
+      "members": []
+    }
+  ],
+  "folders": [
+    {
+      "folderId": 1,
+      "owner": "Charles",
+      "name": "New folder"
     }
   ],
   "folders": []

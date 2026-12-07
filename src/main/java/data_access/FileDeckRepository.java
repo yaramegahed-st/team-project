@@ -25,6 +25,7 @@ import use_case.join_deck.JoinDeckDataAccessInterface;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import use_case.import_deck.ImportDeckDataAccessInterface;
 
 import java.io.*;
 import java.util.*;
@@ -37,6 +38,7 @@ public class FileDeckRepository
     EditCardDataAccessInterface,
     DeleteCardDataAccessInterface,
     ExportDeckDataAccessInterface,
+    ImportDeckDataAccessInterface,
     AddDeckDataAccessInterface,
     EditDeckDataAccessInterface,
     JoinDeckDataAccessInterface,
@@ -57,9 +59,8 @@ public class FileDeckRepository
       save();
     } else {
       try (Reader reader =
-               new InputStreamReader(
-                   new FileInputStream(jsonFile),
-                   java.nio.charset.StandardCharsets.UTF_8)) {
+          new InputStreamReader(
+              new FileInputStream(jsonFile), java.nio.charset.StandardCharsets.UTF_8)) {
         DeckStoreDto root = gson.fromJson(reader, DeckStoreDto.class);
         if (root != null && root.decks != null) {
           for (DeckDto deckDto : root.decks) {
@@ -123,8 +124,8 @@ public class FileDeckRepository
 
   private void save() {
     try (Writer writer =
-             new OutputStreamWriter(
-                 new FileOutputStream(jsonFile), java.nio.charset.StandardCharsets.UTF_8)) {
+        new OutputStreamWriter(
+            new FileOutputStream(jsonFile), java.nio.charset.StandardCharsets.UTF_8)) {
 
       ArrayList<DeckDto> deckStore = new ArrayList<>();
 
@@ -275,7 +276,8 @@ public class FileDeckRepository
 
     save();
   }
-
+  
+  @Override
   public void grantEditor(int deckId, String editorUsername, String actingUsername) {
     Deck deck = inmemoryDecks.get(deckId);
 
@@ -555,6 +557,9 @@ public class FileDeckRepository
     if (username.equals(deck.getOwner())) {
       return true;
     }
+    stored.setAccess(isPublic, permission);
+    save();
+  }
 
     // editors and people who opened the deck with its permission code can edit cards
     return deck.getEditors().contains(username) || deck.getMembers().contains(username);
@@ -585,6 +590,9 @@ public class FileDeckRepository
         }
       }
     }
+    stored.setAccess(isPublic, permission);
+    save();
+  }
 
     deck.add_card(card);
 
@@ -663,6 +671,9 @@ public class FileDeckRepository
     if (username == null || username.isBlank()) {
       return;
     }
+    throw new EditCardDataAccessException(
+        "Card with id " + updatedCard.getId() + " not found in deck");
+  }
 
     inmemoryDecks.values().removeIf(deck -> username.equals(deck.getOwner()));
     Set<Integer> removedFolderIds = new HashSet<>();
