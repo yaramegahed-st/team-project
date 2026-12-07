@@ -1,10 +1,5 @@
 package data_access;
 
-import use_case.import_deck.ImportDeckException;
-import use_case.import_deck.ImportDeckFileReader;
-import use_case.import_deck.ImportedCardData;
-import use_case.import_deck.ImportedDeckFileData;
-
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -12,20 +7,24 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import use_case.import_deck.ImportDeckException;
+import use_case.import_deck.ImportDeckFileReader;
+import use_case.import_deck.ImportedCardData;
+import use_case.import_deck.ImportedDeckFileData;
 
 /**
  * Read a deck from a CSV file (UTF-8): a table with three columns, Title, Front and Back. The first
- * row is the header, then there is one row per card (so a deck of 5 cards gives 5 rows under the header).
- * Fields with commas, quotes or line breaks are quoted, with quotes doubled (RFC 4180), so the file
- * opens correctly in spreadsheets and can be read back in later.
+ * row is the header, then there is one row per card (so a deck of 5 cards gives 5 rows under the
+ * header). Fields with commas, quotes or line breaks are quoted, with quotes doubled (RFC 4180), so
+ * the file opens correctly in spreadsheets and can be read back in later.
  */
 public class CsvDeckFileReader implements ImportDeckFileReader {
 
-    @Override
-    public ImportedDeckFileData read(String filePath) {
+  @Override
+  public ImportedDeckFileData read(String filePath) {
 
-        try {
-            Path path = Paths.get(filePath);
+    try {
+      Path path = Paths.get(filePath);
 
       try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
 
@@ -63,9 +62,9 @@ public class CsvDeckFileReader implements ImportDeckFileReader {
         }
 
         return new ImportedDeckFileData(deckName, importedCards);
-            }
-        } catch (IOException | InvalidPathException e) {
-            throw new ImportDeckException("Cannot read deck file.", e);
-        }
+      }
+    } catch (IOException | InvalidPathException e) {
+      throw new ImportDeckException("Cannot read deck file.", e);
     }
+  }
 }

@@ -1,7 +1,5 @@
 package use_case.import_deck;
 
-
-
 /** Read a deck from a file. Implemented in the data access layer. */
 public interface ImportDeckFileReader {
   /**
