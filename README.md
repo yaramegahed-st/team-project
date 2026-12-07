@@ -207,6 +207,8 @@ TBD
 
 ## How to Run
 
+Install JDK 17+ (and Maven if not using IntelliJ). Open the project, let Maven download dependencies (Gson), and run app.Main. For the AI assistant, set GEMINI_API_KEY or create gemini_api_key.txt with your key.
+
 Run the Main.java.\
 Login or signup with a new account\
 Start exploring public decks or creating your own.\
