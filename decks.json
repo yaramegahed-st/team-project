@@ -121,13 +121,23 @@
       "isPublic": false,
       "permission": "Charles",
       "members": []
-    }
-  ],
-  "folders": [
+    },
     {
-      "folderId": 1,
-      "owner": "Charles",
-      "name": "New folder"
+      "deckId": 9,
+      "deckName": "hi",
+      "owner": "w",
+      "editors": [],
+      "cards": [
+        {
+          "id": 6,
+          "title": "hi2",
+          "question": "hi",
+          "answer": "helooo"
+        }
+      ],
+      "isPublic": false,
+      "permission": "",
+      "members": []
     }
   ],
   "folders": []
