@@ -210,7 +210,7 @@ https://www.figma.com/community/file/1705311968683862257
 
 ### Sequence Diagrams
 
-TBD
+![Sequence Diagram for Chatbot use case](images/seq_diagram.png)
 ---
 
 ## How to Run
