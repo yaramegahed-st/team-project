@@ -6,6 +6,7 @@ import data_access.CsvDeckFileWriter;
 import data_access.FileDeckRepository;
 import data_access.GeminiAssistantGateway;
 import data_access.TimedAssistantGateway;
+import data_access.CsvDeckFileReader;
 
 import entity.Card;
 import entity.Deck;
@@ -30,6 +31,9 @@ import interface_adapter.edit_card.EditCardController;
 import interface_adapter.export_deck.ExportDeckController;
 import interface_adapter.export_deck.ExportDeckPresenter;
 import interface_adapter.export_deck.ExportDeckViewModel;
+import interface_adapter.import_deck.ImportDeckController;
+import interface_adapter.import_deck.ImportDeckPresenter;
+import interface_adapter.import_deck.ImportDeckViewModel;
 import interface_adapter.edit_card.EditCardPresenter;
 import interface_adapter.edit_card.EditCardViewModel;
 import interface_adapter.edit_deck.EditDeckViewModel;
@@ -78,6 +82,8 @@ import use_case.delete_card.DeleteCardInteractor;
 import use_case.edit_card.EditCardInputBoundary;
 import use_case.export_deck.ExportDeckInputBoundary;
 import use_case.export_deck.ExportDeckInteractor;
+import use_case.import_deck.ImportDeckInputBoundary;
+import use_case.import_deck.ImportDeckInteractor;
 import use_case.edit_card.EditCardInteractor;
 import use_case.login.LoginInputBoundary;
 import use_case.login.LoginInteractor;
@@ -614,6 +620,36 @@ public class AppBuilder {
                 model.getError(),
                 "Could not export deck",
                 JOptionPane.WARNING_MESSAGE);
+          }
+        });
+    return this;
+  }
+
+  public AppBuilder addImportDeckUseCase() {
+    if (temporaryWiring == null) {
+      throw new IllegalStateException(
+          "Call addTemporaryWiring() before addImportDeckUseCase().");
+    }
+
+    ImportDeckViewModel model = new ImportDeckViewModel();
+    ImportDeckPresenter presenter = new ImportDeckPresenter(model);
+    ImportDeckInputBoundary interactor =
+        new ImportDeckInteractor(deckRepository, new CsvDeckFileReader(), presenter);
+    ImportDeckController controller =
+        new ImportDeckController(interactor, userDataAccessObject::getCurrentUsername);
+
+    // the Import Deck button on the home menu: picks a CSV file, then calls the use case
+    temporaryWiring.setOnImportDeck(controller::execute);
+
+    model.addPropertyChangeListener(
+        event -> {
+          if (ImportDeckViewModel.DECK_IMPORTED.equals(event.getPropertyName())) {
+            reloadDecksForCurrentUser(); // the imported deck now gets a tile on the home screen
+            JOptionPane.showMessageDialog(
+                mainPanel, model.getMessage(), "Import Deck", JOptionPane.INFORMATION_MESSAGE);
+          } else if (ImportDeckViewModel.ERROR.equals(event.getPropertyName())) {
+            JOptionPane.showMessageDialog(
+                mainPanel, model.getError(), "Could not import deck", JOptionPane.WARNING_MESSAGE);
           }
         });
     return this;

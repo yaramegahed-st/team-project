@@ -37,6 +37,7 @@ public class Main {
         .addCardUseCase()
         .addDeleteCardUseCase()
         .addExportDeckUseCase()
+        .addImportDeckUseCase()
         .addJoinDeckUseCase()
         .addAddDeckUseCase()
         .addAskAssistantUseCase()

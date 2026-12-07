@@ -37,6 +37,7 @@ public class TemporaryWiring {
   private java.util.function.Function<Integer, List<CardSummary>>
       cardsOfDeck; // set by AppBuilder
   private java.util.function.BiConsumer<Integer, String> deckExporter; // set by AppBuilder
+  private java.util.function.Consumer<String> deckImporter; // set by AppBuilder
 
   private final Map<TileButton, String> folderViewNames = new HashMap<>();
   private final Map<String, FolderPanel> folderPanels = new HashMap<>();
@@ -83,6 +84,8 @@ public class TemporaryWiring {
             startStudyFlow();
           } else if (name.equals("Export Deck")) {
             startExportFlow();
+          } else if (name.equals("Import Deck")) {
+            startImportFlow();
           } else {
             System.out.println(name);
           } // Import Deck for now
@@ -369,6 +372,24 @@ public class TemporaryWiring {
     }
     if (deckExporter != null) {
       deckExporter.accept(choice.deckId, file.getAbsolutePath());
+    }
+  }
+
+  /** Set by AppBuilder: imports the deck in the file at this path (the Import Deck use case). */
+  public void setOnImportDeck(java.util.function.Consumer<String> importer) {
+    this.deckImporter = importer;
+  }
+
+  /** Import Deck: choose a CSV file, then hand its path to the use case. */
+  private void startImportFlow() {
+    JFileChooser chooser = new JFileChooser(downloadsFolder());
+    chooser.setDialogTitle("Import Deck");
+    chooser.setFileFilter(new FileNameExtensionFilter("CSV file (*.csv)", "csv"));
+    if (chooser.showOpenDialog(mainPanel) != JFileChooser.APPROVE_OPTION) {
+      return;
+    }
+    if (deckImporter != null) {
+      deckImporter.accept(chooser.getSelectedFile().getAbsolutePath());
     }
   }
 
